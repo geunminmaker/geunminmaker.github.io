@@ -20,7 +20,7 @@ window.PLACES = [
     { id: 'p_rokkatei', type: 'dessert', title: '롯카테이 삿포로 본점', sub: '버터샌드 · 2층 카페 본점 한정 메뉴', lat: 43.0664, lon: 141.3524, wiki: '六花亭', hours: { o: '10:30', c: '17:30' }, check: true },
     { id: 'p_kitakaro', type: 'dessert', title: '기타카로 삿포로 본관', sub: '슈크림·바움쿠헨 · 옛 도서관 건물 카페', lat: 43.0640, lon: 141.3490, wiki: '北菓楼', hours: { o: '10:00', c: '18:00' }, check: true },
     { id: 'p_yukijirushi', type: 'dessert', title: '유키지루시 파라 본점', sub: '1961년부터 이어온 홋카이도 우유 파르페', lat: 43.0636, lon: 141.3536, wiki: '雪印パーラー', hours: { o: '10:00', c: '19:00' }, check: true },
-    { id: 'p_kinotoya', type: 'dessert', title: '키노토야 오도리공원점', sub: '진한 우유 소프트크림 · 구운 치즈타르트', lat: 43.0605, lon: 141.3540, wiki: 'きのとや', check: true },
+    { id: 'p_kinotoya', type: 'dessert', title: '키노토야 오도리공원점', sub: '오도리 빗세 1층 · 한정 오무 파르페 ¥880 · 우유 소프트크림', lat: 43.0607, lon: 141.3547, wiki: 'きのとや', hours: { o: '10:00', c: '20:00' }, check: true },
     { id: 'p_ishiya', type: 'dessert', title: '이시야 카페', sub: '시로이 코이비토 만드는 회사의 카페 · 수플레 팬케이크', lat: 43.0607, lon: 141.3520, wiki: '石屋製菓', check: true },
     { id: 'p_morihico', type: 'dessert', title: '모리히코 본점', sub: '숲속 오두막 같은 낡은 목조 커피집 · 마루야마', lat: 43.0545, lon: 141.3285, wiki: '円山 (札幌市)', check: true }
   ] },
@@ -30,7 +30,7 @@ window.PLACES = [
     { id: 'p_shingen', type: 'food', title: '라멘 신겐', sub: '현지인 줄 서는 미소라멘', lat: 43.0538, lon: 141.3480, wiki: '味噌ラーメン', check: true },
     { id: 'p_kani', type: 'food', title: '카니 혼케 삿포로역 앞 본점', sub: '게 코스 요리 · 특별한 저녁', lat: 43.0658, lon: 141.3524, wiki: 'かに本家', hours: { o: '11:30', c: '22:00' }, check: true },
     { id: 'p_beergarden', type: 'food', title: '삿포로 맥주원 징기스칸', sub: '붉은 벽돌 홀 · 생맥주', lat: 43.0711, lon: 141.3690, wiki: 'サッポロビール博物館', hours: { o: '11:30', c: '22:00' }, check: true },
-    { id: 'p_hanamaru', type: 'food', title: '네무로 하나마루 (스텔라플레이스)', sub: '회전초밥 · 번호표 먼저', lat: 43.0679, lon: 141.3522, wiki: '回転寿司', hours: { o: '11:00', c: '23:00' }, check: true },
+    { id: 'p_hanamaru', type: 'food', title: '네무로 하나마루 (스텔라플레이스)', sub: '회전초밥 · 6층 · 번호표(10시부터) 또는 전화 대기 등록', lat: 43.0679, lon: 141.3522, wiki: '回転寿司', hours: { o: '11:00', c: '23:00' }, check: true },
     { id: 'p_seico', type: 'food', title: '세이코마트', sub: '홋카이도 편의점 · 핫셰프 가츠동', lat: 43.0670, lon: 141.3520, wiki: 'セイコーマート' }
   ] },
   { g: '오타루 (반나절 대안)', items: [
