@@ -14,7 +14,10 @@ window.PLACES = [
     { id: 'p_tanuki', type: 'shop', title: '다누키코지 상점가', sub: '지붕 덮인 약 900m 상점가 · 눈 와도 OK', desc: '오도리와 스스키노 사이, 지붕이 덮인 긴 상점가. 드럭스토어·기념품·돈키호테·라멘집이 몰려 있어서 비 오거나 눈 올 때 걷기 좋아요.', lat: 43.0576, lon: 141.3530, wiki: '狸小路商店街' },
     { id: 'p_factory', type: 'shop', title: '삿포로 팩토리', sub: '옛 맥주공장 쇼핑몰 · 유리 아트리움', desc: '붉은 벽돌 옛 삿포로 맥주 공장을 고친 쇼핑몰. 거대한 유리 지붕 아트리움이 있고, 겨울엔 대형 크리스마스트리를 세우기도 해요. 실내라 날씨 나쁜 날 대안.', lat: 43.0650, lon: 141.3630, wiki: 'サッポロファクトリー', hours: { o: '10:00', c: '20:00' }, check: true },
     { id: 'p_maruyamazoo', type: 'sight', title: '마루야마 동물원', sub: '북극곰·눈표범 · 시내 지하철로 15분', desc: '아사히카와에 못 가는 날(폭설 등)의 대안. 북극곰관 수중 터널이 유명해요. 지하철 도자이선 마루야마코엔역에서 버스 또는 도보 15분.', lat: 43.0510, lon: 141.3070, wiki: '札幌市円山動物園', hours: { o: '09:30', c: '16:00' }, check: true },
-    { id: 'p_shiroi', type: 'sight', title: '시로이 코이비토 파크', sub: '과자 공장 견학 · 쿠키 그리기 체험', lat: 43.0886, lon: 141.2718, wiki: '白い恋人パーク', hours: { o: '10:00', c: '17:00' }, check: true }
+    { id: 'p_shiroi', type: 'sight', title: '시로이 코이비토 파크', sub: '과자 공장 견학 · 쿠키 그리기 체험', lat: 43.0886, lon: 141.2718, wiki: '白い恋人パーク', hours: { o: '10:00', c: '17:00' }, check: true },
+    { id: 'p_pokemon', type: 'shop', title: '포켓몬센터 삿포로', sub: '다이마루 삿포로점 8층 · 삿포로역 바로 옆', desc: '홋카이도 한정 굿즈가 나오는 공식 포켓몬 숍. 같은 8층이 식당가예요. 영업시간은 다이마루 기준이라 방문 전 확인.', lat: 43.0679, lon: 141.3505, hours: { o: '10:00', c: '20:00', note: '다이마루 영업시간 기준, 추정' }, check: true },
+    { id: 'p_daimaru', type: 'shop', title: '다이마루 삿포로 지하 식품관', sub: '삿포로역 남쪽 출구 바로 옆 · 지하 1층', desc: '로이스·롯카테이·기타카로 등 홋카이도 과자와 도시락을 한 번에 살 수 있어요. 마지막 날 기념품 쇼핑이나 비 오는 날 구경하기 좋아요. 면세 카운터는 8층.', lat: 43.0679, lon: 141.3505, hours: { o: '10:00', c: '20:00' } },
+    { id: 'p_hokudai', type: 'sight', title: '홋카이도 대학 캠퍼스 설경', sub: '삿포로역 북쪽 도보 10분 · 무료', desc: '넓은 캠퍼스에 눈이 쌓여서 조용히 산책하기 좋아요. 포플러 가로수길과 오래된 건물 사이 설경이 예뻐요. 학생들 공간이니 건물 안에는 들어가지 말고, 해 지기 전(16:40 전)에 가기.', lat: 43.0730, lon: 141.3460, wiki: '北海道大学' }
   ] },
   { g: '삿포로 디저트 · 카페', items: [
     { id: 'p_rokkatei', type: 'dessert', title: '롯카테이 삿포로 본점', sub: '버터샌드 · 2층 카페 본점 한정 메뉴', lat: 43.0664, lon: 141.3524, wiki: '六花亭', hours: { o: '10:30', c: '17:30' }, check: true },
@@ -22,7 +25,8 @@ window.PLACES = [
     { id: 'p_yukijirushi', type: 'dessert', title: '유키지루시 파라 본점', sub: '1961년부터 이어온 홋카이도 우유 파르페', lat: 43.0636, lon: 141.3536, wiki: '雪印パーラー', hours: { o: '10:00', c: '19:00' }, check: true },
     { id: 'p_kinotoya', type: 'dessert', title: '키노토야 오도리공원점', sub: '오도리 빗세 1층 · 한정 오무 파르페 ¥880 · 우유 소프트크림', lat: 43.0607, lon: 141.3547, wiki: 'きのとや', hours: { o: '10:00', c: '20:00' }, check: true },
     { id: 'p_ishiya', type: 'dessert', title: '이시야 카페', sub: '시로이 코이비토 만드는 회사의 카페 · 수플레 팬케이크', lat: 43.0607, lon: 141.3520, wiki: '石屋製菓', check: true },
-    { id: 'p_morihico', type: 'dessert', title: '모리히코 본점', sub: '숲속 오두막 같은 낡은 목조 커피집 · 마루야마', lat: 43.0545, lon: 141.3285, wiki: '円山 (札幌市)', check: true }
+    { id: 'p_morihico', type: 'dessert', title: '모리히코 본점', sub: '숲속 오두막 같은 낡은 목조 커피집 · 마루야마', lat: 43.0545, lon: 141.3285, wiki: '円山 (札幌市)', check: true },
+    { id: 'p_milkmura', type: 'dessert', title: '아이스크림 바 밀크무라', sub: '스스키노 · 남4조 서3 뉴호쿠세이 빌딩 6층 · 스스키노역 1번 출구 2분', desc: '홋카이도 우유 아이스크림에 리큐르를 골라 뿌려 먹는 어른용 디저트 바. 저녁 먹고 2차로 가기 좋아요. 월요일 휴무, 수요일은 17:00부터.', lat: 43.0563, lon: 141.3540, hours: { o: '13:30', c: '23:30', off: [1], note: '수요일 17:00~23:00, 주문 마감 30분 전' }, check: true }
   ] },
   { g: '삿포로 맛집 더 보기', items: [
     { id: 'p_sumire', type: 'food', title: '스미레 스스키노점', sub: '진한 미소라멘의 대표', lat: 43.0552, lon: 141.3540, wiki: 'すみれ (ラーメン)', hours: { o: '11:00', c: '24:00' }, check: true },
@@ -31,7 +35,8 @@ window.PLACES = [
     { id: 'p_kani', type: 'food', title: '카니 혼케 삿포로역 앞 본점', sub: '게 코스 요리 · 특별한 저녁', lat: 43.0658, lon: 141.3524, wiki: 'かに本家', hours: { o: '11:30', c: '22:00' }, check: true },
     { id: 'p_beergarden', type: 'food', title: '삿포로 맥주원 징기스칸', sub: '붉은 벽돌 홀 · 생맥주', lat: 43.0711, lon: 141.3690, wiki: 'サッポロビール博物館', hours: { o: '11:30', c: '22:00' }, check: true },
     { id: 'p_hanamaru', type: 'food', title: '네무로 하나마루 (스텔라플레이스)', sub: '회전초밥 · 6층 · 번호표(10시부터) 또는 전화 대기 등록', lat: 43.0679, lon: 141.3522, wiki: '回転寿司', hours: { o: '11:00', c: '23:00' }, check: true },
-    { id: 'p_seico', type: 'food', title: '세이코마트', sub: '홋카이도 편의점 · 핫셰프 가츠동', lat: 43.0670, lon: 141.3520, wiki: 'セイコーマート' }
+    { id: 'p_seico', type: 'food', title: '세이코마트', sub: '홋카이도 편의점 · 핫셰프 가츠동', lat: 43.0670, lon: 141.3520, wiki: 'セイコーマート' },
+    { id: 'p_ichigen', type: 'food', title: '에비소바 이치겐 총본점', sub: '새우 국물 라멘 · 남7조 서9 · 시덴 히가시혼간지마에 도보 3분', desc: '새우 머리를 우려낸 진한 국물이 유명한 라멘집. 국물 농도(진하게·보통·연하게)와 면을 골라요. 새벽 3시까지 열어서 늦은 밤에도 갈 수 있어요. 줄이 길면 신치토세 공항점도 있어요.', lat: 43.0505, lon: 141.3460, hours: { o: '11:00', c: '03:00', note: '부정기 휴무, 주문 마감 02:30' }, check: true }
   ] },
   { g: '오타루 (반나절 대안)', items: [
     { id: 'p_otaru', type: 'sight', title: '오타루 운하', sub: '삿포로에서 JR 약 35~45분 · 해 질 녘 가스등', desc: '삿포로역에서 JR 하코다테선 쾌속으로 약 35~45분(약 ¥750). 운하 산책 → 사카이마치 거리 → 오르골당 → 르타오 순서가 정석이에요.', lat: 43.1990, lon: 141.0020, wiki: '小樽運河', check: true,
