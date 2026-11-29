@@ -242,3 +242,5 @@ body>*:not(#printArea){display:none!important}
 #printArea figcaption{font-size:10px;color:#555}
 .qrbox{background:#fff;padding:12px;border-radius:12px;max-width:320px;margin:8px auto}
 .qrbox svg{display:block;width:100%;height:auto}
+
+.stars{display:flex;align-items:center;gap:2px;margin:4px 0}.stars span{width:44px;font-size:14px;color:var(--mut)}.stars .st{border:0;background:none;font-size:28px;line-height:1;padding:4px 3px;color:var(--line);cursor:pointer}.stars .st.on{color:#f5a623}.chip.star{background:var(--ambbg);color:var(--amb)}
