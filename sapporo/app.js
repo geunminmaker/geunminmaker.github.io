@@ -1096,7 +1096,7 @@ function cashHtml(ex) {
 
 /* ---------- 교통카드 잔액 계획 ---------- */
 // 교통카드(IC)로 낼 수 있는 일정 이동 요금 (1인). 특급 지정석·카파 라이너·아사히카와 버스·로프웨이는 제외
-const ICF = { d1c: 1230, d1h: 210, d4b: 900, d4f: 200, d5c: 1230, b3b: 290, o4b: 750, o4i: 750 };
+const ICF = { d1c: 1230, d1h: 210, d4b: 900, d4f: 230, d5c: 1230, b3b: 290, o4b: 750, o4i: 750 };
 function icHtml() {
   const today = jstDate(); let sum = 0; const rows = [];
   TRIP.days.forEach((_, i) => { const d = getDay(i); if (d.date < today) return; dayItems(d).forEach(it => { if (ICF[it.id]) { sum += ICF[it.id]; rows.push((i + 1) + '일 ' + esc(it.id === 'd4f' ? '로프웨이 가는 노면전차' : it.title.replace(/\s*[·(].*$/, '')) + ' ' + yen(ICF[it.id])); } }); });
