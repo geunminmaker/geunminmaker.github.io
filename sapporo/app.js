@@ -1335,13 +1335,21 @@ function wallpaper(day, items, w) {
 }
 
 /* ---------- 지갑 속 현금 ---------- */
+/* 동전 세기: 남은 동전 합계를 알면 귀국 전에 딱 맞춰 쓰기 쉬움 */
+const COINS = [500, 100, 50, 10, 5, 1];
+function coinHtml() { const c = S.coins || {}, tot = COINS.reduce((a, v) => a + v * (c[v] || 0), 0);
+  return '<details class="coins"' + (tot ? ' open' : '') + '><summary>동전 세기' + (tot ? ' · <b id="coinTot">' + yen(tot) + '</b>' : '') + '</summary><p class="muted" style="margin:4px 0 6px">한국에선 엔화 동전을 거의 바꿔 주지 않아요. 몇 개씩 있는지 적으면 합계가 나와요. 마지막 날 편의점·공항에서 동전부터 내고 모자란 건 카드로.</p><div class="coing">' +
+    COINS.map(v => '<label><span>¥' + v + '</span><input inputmode="numeric" data-coin="' + v + '" value="' + (c[v] || '') + '" placeholder="0"></label>').join('') + '</div>' +
+    (tot ? '<div class="btns"><button type="button" class="btn sm" id="coinClr">다 썼어요 (지우기)</button></div>' : '') + '</details>'; }
+document.addEventListener('change', e => { const i = e.target.closest('[data-coin]'); if (!i) return; const n = Math.min(999, Number(i.value.replace(/[^\d]/g, '')) || 0); S.coins = S.coins || {}; if (n) S.coins[i.dataset.coin] = n; else delete S.coins[i.dataset.coin]; save(); const y = window.scrollY; renderWallet(); window.scrollTo(0, y); });
+document.addEventListener('click', e => { if (e.target.closest('#coinClr')) { delete S.coins; save(); const y = window.scrollY; renderWallet(); window.scrollTo(0, y); toast('동전 기록을 지웠어요'); } });
 function cashHtml(ex) {
   const c = S.cash || {}, used = { 근민: 0, 호원: 0 };
   ex.forEach(e => { if (e.pay === 'cash' && used[e.who] != null) used[e.who] += e.jpy; });
   const row = w => { const has = c[w] != null, left = (c[w] || 0) - used[w];
     return '<div class="bagr icr"><span>' + w + '</span><input inputmode="numeric" data-cash="' + w + '" value="' + (has ? c[w] : '') + '" placeholder="가진 엔"><b' + (has && left < 3000 ? ' style="color:var(--red)"' : '') + '>' + (has ? '남은 현금 ' + yen(left) : '현금 쓴 돈 ' + yen(used[w])) + '</b></div>'; };
   return '<div class="box cash"><h4>지갑 속 현금</h4><p class="muted" style="margin:0 0 6px">가져온(환전한) 엔 합계를 적으면, 결제를 "현금"으로 기록한 지출을 빼서 남은 현금을 보여 줘요. ATM에서 더 뽑으면 숫자를 늘려 주세요.</p>' + row('근민') + row('호원') +
-    '<p class="muted" style="margin:6px 0 0">¥3,000 아래로 내려가면 빨간색. 아사히카와 버스·니조 시장·라멘집 일부는 현금만 받아요. 세븐일레븐 ATM에서 해외 카드로 엔을 뽑을 수 있어요.</p></div>';
+    '<p class="muted" style="margin:6px 0 0">¥3,000 아래로 내려가면 빨간색. 아사히카와 버스·니조 시장·라멘집 일부는 현금만 받아요. 세븐일레븐 ATM에서 해외 카드로 엔을 뽑을 수 있어요.</p>' + coinHtml() + '</div>';
 }
 
 /* ---------- 교통카드 잔액 계획 ---------- */
