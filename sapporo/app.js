@@ -821,13 +821,13 @@ function renderSaved() {
 document.addEventListener('input', e => { if (e.target.id === 'plq') { S.q = e.target.value; const pos = e.target.selectionStart; renderSaved(); const n = $('#plq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
 /* ---------- 숙소 후보 비교 ---------- */
 const HOTEL_SPOTS = [['삿포로역', 43.0687, 141.3508], ['오도리역', 43.0603, 141.3544], ['스스키노역', 43.0556, 141.3530]];
-const HOTEL_BATH = { h_keihan: '대욕장', h_cross: '전망 대욕장', h_gracery: '미확인', h_jrinn: '대욕장' };
+const HOTEL_BATH = { h_keihan: '있음', h_cross: '전망', h_gracery: '?', h_jrinn: '있음' };
 function hotelCmpHtml() {
   const g = (window.PLACES || []).find(x => x.items.some(p => p.type === 'hotel')); if (!g) return '';
   const hs = g.items.filter(p => p.type === 'hotel' && p.lat), wm = (a, b, c, d) => Math.max(1, Math.round(distKm(a, b, c, d) * 1300 / 75));
-  return '<details class="box hcmp"' + (S.hotel ? '' : ' open') + '><summary><b>숙소 후보 한눈에 비교</b> <span class="muted">걸어서 몇 분</span></summary><div class="hcw"><table><thead><tr><th></th>' + HOTEL_SPOTS.map(x => '<th>' + x[0] + '</th>').join('') + '<th>목욕</th></tr></thead><tbody>' +
+  return '<details class="box hcmp"' + (S.hotel ? '' : ' open') + '><summary><b>숙소 후보 한눈에 비교</b> <span class="muted">걸어서 몇 분</span></summary><div class="hcw"><table><thead><tr><th></th>' + HOTEL_SPOTS.map(x => '<th>' + x[0] + '</th>').join('') + '<th>대욕장</th></tr></thead><tbody>' +
     hs.map(p => '<tr' + (S.hotel === p.id ? ' class="on"' : '') + '><th><button type="button" class="hcn" data-place="' + esc(p.id) + '">' + esc(p.title.replace(/^호텔 /, '').replace(/ \(.*$/, '')) + '</button>' + (S.hotel === p.id ? ' <span class="chip">우리 숙소</span>' : '') + '</th>' + HOTEL_SPOTS.map(x => '<td>' + wm(p.lat, p.lon, x[1], x[2]) + '분</td>').join('') + '<td>' + esc(HOTEL_BATH[p.id] || '-') + '</td></tr>').join('') +
-    '</tbody></table></div><p class="muted" style="margin:6px 0 0;font-size:13px">지도상 거리 × 1.3, 분당 75m로 계산한 대략값이에요. 1·5일차는 삿포로역, 저녁은 스스키노·오도리를 자주 오가요. 이름을 누르면 자세히 보고 "우리 숙소로 정하기"를 할 수 있어요.</p></details>';
+    '</tbody></table></div><p class="muted" style="margin:6px 0 0;font-size:13px">지도상 거리 × 1.3, 분당 75m로 계산한 대략값이에요. 대욕장 "?"는 예약 사이트마다 표기가 달라요. 1·5일차는 삿포로역, 저녁은 스스키노·오도리를 자주 오가요. 이름을 누르면 자세히 보고 "우리 숙소로 정하기"를 할 수 있어요.</p></details>';
 }
 function setHotel(p) {
   const loc = { lat: p.lat, lon: p.lon, place: p.title, ja: (window.JA || {})[p.id] };
