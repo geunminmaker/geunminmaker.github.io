@@ -10,6 +10,10 @@ window.PLACES = [
     { id: 'p_akarenga', type: 'sight', title: '홋카이도청 구본청사 (아카렌가)', sub: '붉은 벽돌 건물 · 역에서 도보 7분', desc: '리뉴얼 공사 뒤 재개관 일정이 바뀔 수 있어요. 겉에서 보는 설경도 예뻐요.', lat: 43.0637, lon: 141.3480, wiki: '北海道庁旧本庁舎', check: true },
     { id: 'p_moerenuma', type: 'activity', title: '모에레누마 공원', sub: '썰매 언덕 무료 · 유리 피라미드', lat: 43.1225, lon: 141.4270, wiki: 'モエレ沼公園', hours: { o: '09:00', c: '17:00' }, check: true },
     { id: 'p_beer', type: 'sight', title: '삿포로 맥주박물관', sub: '무료 관람 · 월요일 휴관', lat: 43.0717, lon: 141.3685, wiki: 'サッポロビール博物館', hours: { o: '11:00', c: '18:00', off: [1] }, check: true },
+    { id: 'p_nikka', type: 'sight', title: '스스키노 닛카 간판', sub: '스스키노 교차로 · 밤 사진 명소', desc: '스스키노역 바로 위 교차로의 커다란 닛카 위스키 네온 간판. 삿포로 밤 사진의 정석이에요. 교차로 대각선 쪽에서 찍으면 간판이 다 나와요.', lat: 43.0555, lon: 141.3536, wiki: 'すすきの' },
+    { id: 'p_tanuki', type: 'shop', title: '다누키코지 상점가', sub: '지붕 덮인 약 900m 상점가 · 눈 와도 OK', desc: '오도리와 스스키노 사이, 지붕이 덮인 긴 상점가. 드럭스토어·기념품·돈키호테·라멘집이 몰려 있어서 비 오거나 눈 올 때 걷기 좋아요.', lat: 43.0576, lon: 141.3530, wiki: '狸小路商店街' },
+    { id: 'p_factory', type: 'shop', title: '삿포로 팩토리', sub: '옛 맥주공장 쇼핑몰 · 유리 아트리움', desc: '붉은 벽돌 옛 삿포로 맥주 공장을 고친 쇼핑몰. 거대한 유리 지붕 아트리움이 있고, 겨울엔 대형 크리스마스트리를 세우기도 해요. 실내라 날씨 나쁜 날 대안.', lat: 43.0650, lon: 141.3630, wiki: 'サッポロファクトリー', hours: { o: '10:00', c: '20:00' }, check: true },
+    { id: 'p_maruyamazoo', type: 'sight', title: '마루야마 동물원', sub: '북극곰·눈표범 · 시내 지하철로 15분', desc: '아사히카와에 못 가는 날(폭설 등)의 대안. 북극곰관 수중 터널이 유명해요. 지하철 도자이선 마루야마코엔역에서 버스 또는 도보 15분.', lat: 43.0510, lon: 141.3070, wiki: '札幌市円山動物園', hours: { o: '09:30', c: '16:00' }, check: true },
     { id: 'p_shiroi', type: 'sight', title: '시로이 코이비토 파크', sub: '과자 공장 견학 · 쿠키 그리기 체험', lat: 43.0886, lon: 141.2718, wiki: '白い恋人パーク', hours: { o: '10:00', c: '17:00' }, check: true }
   ] },
   { g: '삿포로 디저트 · 카페', items: [
@@ -33,6 +37,7 @@ window.PLACES = [
     { id: 'p_otaru', type: 'sight', title: '오타루 운하', sub: '삿포로에서 JR 약 35~45분 · 해 질 녘 가스등', desc: '삿포로역에서 JR 하코다테선 쾌속으로 약 35~45분(약 ¥750). 운하 산책 → 사카이마치 거리 → 오르골당 → 르타오 순서가 정석이에요.', lat: 43.1990, lon: 141.0020, wiki: '小樽運河', check: true,
       ride: { mode: 'train', line: 'JR 하코다테선 쾌속', from: { name: '삿포로', lat: 43.0687, lon: 141.3508 }, to: { name: '오타루', lat: 43.1975, lon: 140.9940 }, min: 40, fare: '약 ¥750', freq: 15, first: '06:00', last: '23:00', official: 'jrInfo' } },
     { id: 'p_orgel', type: 'shop', title: '오타루 오르골당 본관', sub: '증기 시계 · 오르골 쇼핑', lat: 43.1925, lon: 141.0073, wiki: '小樽オルゴール堂', hours: { o: '09:00', c: '18:00' }, check: true },
+    { id: 'p_kitaichi', type: 'shop', title: '기타이치 가라스 3호관', sub: '석유 램프 167개로 밝힌 카페 · 유리 공예', desc: '오타루 사카이마치 거리의 유리공예 가게. 옛 창고를 고친 3호관 안쪽 "기타이치 홀" 카페는 석유 램프만으로 불을 밝혀서 분위기가 정말 좋아요.', lat: 43.1928, lon: 141.0045, wiki: '北一硝子', hours: { o: '09:00', c: '18:00' }, check: true },
     { id: 'p_letao', type: 'dessert', title: '르타오 본점', sub: '더블 프로마주 치즈케이크', lat: 43.1923, lon: 141.0078, wiki: 'ルタオ', hours: { o: '09:00', c: '18:00' }, check: true }
   ] },
   { g: '아사히카와 · 비에이 더 보기', items: [
