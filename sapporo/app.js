@@ -249,7 +249,7 @@ function render() {
   const cost = items.reduce((a, it) => a + (it.cost || 0), 0) * 2;
   const rides = items.filter(it => it.ride), rideMin = rides.reduce((a, it) => a + (it.ride.min || 0), 0);
   const ss = w && w.sunset ? w.sunset : '16:40경';
-  $('#costSlot').innerHTML = '<div class="brief"><div><span>시작</span><b>' + esc(items[0] ? items[0].time : '-') + '</b></div><div><span>끝</span><b>' + esc(items.length ? items[items.length - 1].time : '-') + '</b></div><div><span>이동</span><b>' + rides.length + '회 · ' + dur(rideMin) + '</b></div><div><span>일몰</span><b>' + esc(ss) + '</b></div><div class="wide"><span>예상 경비 (2인, 쇼핑 제외)</span><b>' + yen(cost) + ' · 약 ' + won(cost * rate) + '</b></div></div>';
+  $('#costSlot').innerHTML = '<div class="brief"><div><span>시작</span><b>' + esc(items[0] ? items[0].time : '-') + '</b></div><div><span>끝</span><b>' + esc(items.length ? items[items.length - 1].time : '-') + '</b></div><div><span>이동</span><b>' + rides.length + '회 · ' + dur(rideMin) + '</b></div><div><span>일몰</span><b>' + esc(ss) + '</b></div><div class="wide"><span>걷기 (추정)</span><b>' + walkEst(items) + '</b></div><div class="wide"><span>예상 경비 (2인, 쇼핑 제외)</span><b>' + yen(cost) + ' · 약 ' + won(cost * rate) + '</b></div></div>';
   const iss = checkDay(day, items);
   $('#issueSlot').innerHTML = iss.length ? '<details class="issues"><summary>일정 점검: 확인할 것 ' + iss.length + '개</summary><ul>' + iss.map(x => '<li><button type="button" class="lnk" data-open="' + esc(x.id) + '">' + esc(x.time + ' ' + x.title) + '</button> ' + esc(x.msg) + '</li>').join('') + '</ul></details>' : '<p class="okline">일정 점검: 영업시간·막차·이동시간 문제 없음</p>';
   $('#copySlot').innerHTML = copyBtn + '<button type="button" class="btn sm" id="shiftBtn">늦어졌어요: 시간 밀기</button><button type="button" class="btn sm" id="printBtn">전체 일정표 인쇄·PDF</button>';
@@ -414,6 +414,18 @@ function showMe(c) {
   dayItems(day).filter(it => it.lat).forEach(it => { const d = distKm(c.latitude, c.longitude, it.lat, it.lon); if (!best || d < best.d) best = { d, it }; });
   if (bigMap && window.L) { const ll = [c.latitude, c.longitude]; if (!meMarker) meMarker = L.circleMarker(ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#1e6bff', fillOpacity: 1 }).addTo(bigMap).bindPopup('내 위치'); else meMarker.setLatLng(ll); }
   $('#meInfo').textContent = best ? '가장 가까운 ' + (cur + 1) + '일차 일정: ' + best.it.title + ' · 약 ' + (best.d < 1 ? Math.round(best.d * 1000) + 'm' : best.d.toFixed(1) + 'km') : '';
+}
+/* 하루 걷는 거리 추정: 도보 이동 + 가까운(1.5km 미만) 장소 사이를 걸었다고 보고 직선거리 x1.3 */
+function walkEst(items) {
+  let km = 0, prev = null;
+  items.forEach(it => {
+    if (it.ride && it.ride.mode === 'walk') km += (it.ride.min || 0) * 0.07;
+    else if (!it.ride && prev && it.lat && prev.lat && it.type !== 'flight') { const d = distKm(prev.lat, prev.lon, it.lat, it.lon); if (d < 1.5) km += d * 1.3; }
+    if (it.lat) prev = it;
+  });
+  km += items.filter(it => /sight|shop|activity/.test(it.type)).length * 0.8;
+  const steps = Math.round(km * 1400 / 500) * 500;
+  return km.toFixed(1) + 'km · 약 ' + steps.toLocaleString() + '보';
 }
 function distKm(a, b, c, d) { const R = 6371, r = Math.PI / 180; const x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
 function toggleMe() {
