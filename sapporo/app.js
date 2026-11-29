@@ -35,7 +35,8 @@ const dayOf = iso => DOW[new Date(iso + 'T00:00:00Z').getUTCDay()];
 const order = () => (Array.isArray(S.order) && S.order.length === TRIP.days.length ? S.order : TRIP.days.map((_, i) => i));
 function getDay(i) { const c = TRIP.days[order()[i]]; return Object.assign({}, c, { date: TRIP.days[i].date, slot: i, moved: order()[i] !== i }); }
 function dayItems(day) {
-  const B = planOf(day) === 'B' && TRIP.planB && TRIP.planB[day.id];
+  const pl = planOf(day);
+  const B = (pl === 'B' && TRIP.planB && TRIP.planB[day.id]) || (TRIP.variants && TRIP.variants[day.id] && TRIP.variants[day.id][pl]);
   const src = B ? B.items.map(x => Object.assign({ isAlt: true }, x)) : day.items;
   const base = src.filter(it => !S.deleted[it.id]);
   const list = base.concat(S.added[day.id] || []).map(it => {
@@ -58,6 +59,7 @@ function dayItems(day) {
 function planOf(day) {
   const p = S.plan[day.id] || 'auto';
   if (p === 'A' || p === 'B') return p;
+  if (TRIP.variants && TRIP.variants[day.id] && TRIP.variants[day.id][p]) return p;
   const w = wxDay(day);
   return w && w.storm ? 'B' : 'A';
 }
@@ -229,11 +231,12 @@ function render() {
   const extra = (day.items.some(it => it.type === 'activity') ? ' · 썰매: 방수 바지·여벌 양말' : '') + (day.items.some(it => it.type === 'onsen') ? ' · 온천: 작은 수건' : '');
   alert += '<div class="wear"><b>옷차림</b> ' + esc(wear + extra) + '</div>';
   const hasAlt = !!(TRIP.planB && TRIP.planB[day.id]);
+  const V = (TRIP.variants || {})[day.id]; if (V && V[plan]) alert += '<div class="alert note"><b>' + esc(V[plan].label) + ' 버전.</b> ' + esc(V[plan].why) + '</div>';
   if (plan === 'B' && hasAlt) alert += '<div class="alert red"><b>Plan B 진행 중.</b> ' + esc(TRIP.planB[day.id].why) + '</div>';
   if (day.moved) alert += '<div class="alert amb">원래 ' + (order()[cur] + 1) + '일차 일정을 이 날로 옮겨 왔어요.</div>';
   const copyBtn = '<button type="button" class="btn sm" id="copyDay">이 날 일정 텍스트 복사</button>';
   $('#dayHead').innerHTML = '<div class="date">' + day.date.replace(/-/g, '.') + ' (' + dayOf(day.date) + ') · ' + (cur + 1) + '일차</div><h2>' + esc(day.title) + '</h2>' + wxHtml + alert +
-    (hasAlt ? '<div class="planbar"><span class="muted" style="font-size:14px">날씨 대체 일정</span><div class="seg" id="planSeg">' + [['auto', '자동'], ['A', 'Plan A'], ['B', 'Plan B']].map(([v, l]) => '<button type="button" data-plan="' + v + '" class="' + (p === v ? 'on' : '') + '">' + l + (v === 'auto' ? ' (' + plan + ')' : '') + '</button>').join('') + '</div></div>' : '') +
+    (hasAlt ? '<div class="planbar"><span class="muted" style="font-size:14px">일정 버전</span><div class="seg" id="planSeg">' + [['auto', '자동'], ['A', 'Plan A'], ['B', 'Plan B']].concat(Object.entries((TRIP.variants || {})[day.id] || {}).map(([k, v]) => [k, v.label])).map(([v, l]) => '<button type="button" data-plan="' + v + '" class="' + (p === v ? 'on' : '') + '">' + l + (v === 'auto' ? ' (' + plan + ')' : '') + '</button>').join('') + '</div></div>' : '') +
     (day.note && plan !== 'B' ? '<div class="alert note">' + esc(day.note) + '</div>' : '');
   const today = isTripToday(day), nowM = jstMin();
   const items = dayItems(day).map(it => resolve(day, it));
