@@ -258,9 +258,18 @@ function render() {
   $('#costSlot').innerHTML = '<div class="brief"><div><span>시작</span><b>' + esc(items[0] ? items[0].time : '-') + '</b></div><div><span>끝</span><b>' + esc(items.length ? items[items.length - 1].time : '-') + '</b></div><div><span>이동</span><b>' + rides.length + '회 · ' + dur(rideMin) + '</b></div><div><span>일몰</span><b>' + esc(ss) + '</b></div><div class="wide"><span>걷기 (추정)</span><b>' + walkEst(items) + '</b></div><div class="wide"><span>예상 경비 (2인, 쇼핑 제외)</span><b>' + yen(cost) + ' · 약 ' + won(cost * rate) + '</b></div></div>';
   const iss = checkDay(day, items);
   $('#issueSlot').innerHTML = iss.length ? '<details class="issues"><summary>일정 점검: 확인할 것 ' + iss.length + '개</summary><ul>' + iss.map(x => '<li><button type="button" class="lnk" data-open="' + esc(x.id) + '">' + esc(x.time + ' ' + x.title) + '</button> ' + esc(x.msg) + '</li>').join('') + '</ul></details>' : '<p class="okline">일정 점검: 영업시간·막차·이동시간 문제 없음</p>';
-  $('#copySlot').innerHTML = copyBtn + '<button type="button" class="btn sm" id="shiftBtn">늦어졌어요: 시간 밀기</button><button type="button" class="btn sm" id="printBtn">전체 일정표 인쇄·PDF</button><button type="button" class="btn sm" id="wallBtn">잠금화면용 일정 이미지</button>';
+  $('#copySlot').innerHTML = copyBtn + '<button type="button" class="btn sm" id="shiftBtn">늦어졌어요: 시간 밀기</button><button type="button" class="btn sm" id="printBtn">전체 일정표 인쇄·PDF</button><button type="button" class="btn sm" id="wallBtn">잠금화면용 일정 이미지</button><button type="button" class="btn sm" id="readBtn">🔊 일정 읽어 주기</button>';
   $('#printBtn').onclick = printPlan;
   $('#wallBtn').onclick = () => wallpaper(day, items, w);
+  $('#readBtn').onclick = () => {
+    if (!('speechSynthesis' in window)) { toast('이 브라우저는 읽어 주기를 못 해요'); return; }
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+    const m = jstMin(), today = isTripToday(day), rest = today ? items.filter(it => toMin(it.time) >= m - 30) : items;
+    const say = n => n.replace(/[·→()（）「」]/g, ' ').replace(/[ぁ-んァ-ン一-龥]+/g, '').replace(/\s+/g, ' ').trim();
+    const t = (today ? '오늘 ' : (TRIP.days.findIndex(x => x.id === day.id) + 1) + '일차, ') + say(day.title) + '. ' + (w && w.hi != null ? '최고 ' + Math.round(w.hi) + '도, 최저 ' + Math.round(w.lo) + '도' + (w.snow >= 1 ? ', 눈 ' + Math.round(w.snow) + '센티' : '') + '. ' : '') +
+      (rest.length ? rest.slice(0, 6).map(it => it.time.replace(/^0/, '').replace(':00', '시').replace(/^(\d+):(\d+)$/, '$1시 $2분') + ', ' + say(it.title)).join('. ') + '.' : '오늘 남은 일정은 없어요.');
+    try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 1; const v = speechSynthesis.getVoices().find(x => /^ko/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); toast('읽는 중이에요. 한 번 더 누르면 멈춰요'); } catch (x) { toast('읽어 주기를 못 했어요'); }
+  };
   $('#shiftBtn').onclick = () => shiftForm(day, items);
   renderDiary(day);
   $('#copyDay').onclick = async () => { const t = day.date + ' (' + dayOf(day.date) + ') ' + day.title + '\n' + items.map(it => it.time + ' ' + it.title + (it.place ? ' - ' + it.place : '')).join('\n'); try { await navigator.clipboard.writeText(t); toast('복사했어요'); } catch (e) { toast('복사가 안 되는 브라우저예요'); } };
