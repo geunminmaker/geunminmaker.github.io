@@ -247,6 +247,7 @@ function render() {
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
   $('#nowSlot').innerHTML = nowCard(day, items);
   const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
+  $('#nowSlot').querySelectorAll('[data-gap]').forEach(b => b.onclick = () => detail(b.dataset.gap));
   const er = $('#endRecap'); if (er) er.onclick = printRecap;
   const gc = $('#goCheck'); if (gc) gc.onclick = () => document.querySelector('.tabs [data-view="viewInfo"]').click();
   const cost = items.reduce((a, it) => a + (it.cost || 0), 0) * 2;
@@ -904,6 +905,7 @@ function nowCard(day, items) {
   if (next) {
     const left = toMin(next.time) - m;
     h += '<div>다음: <b>' + esc(next.time) + ' ' + esc(next.title) + '</b> · ' + dur(left) + ' 남음</div>';
+    if (left >= 75) { const here = meP || (curIt && curIt.lat ? curIt : null); if (here) { const sug = (window.PLACES || []).flatMap(g => g.items).filter(p => p.lat && p.type !== 'hotel').map(p => ({ p, km: distKm(here.lat, here.lon, p.lat, p.lon) })).filter(x => x.km < 1.5 && x.km > 0.12 && (!x.p.hours || (openState(x.p.hours, m, jstDate()) || {}).open)).sort((a, b) => a.km - b.km).slice(0, 3); if (sug.length) h += '<div class="gap">빈 시간 ' + dur(left) + ' · 근처에서 갈 만한 곳: ' + sug.map(x => '<button type="button" class="lnk" data-gap="' + esc(x.p.id) + '">' + esc(x.p.title) + ' (' + (x.km < 1 ? Math.round(x.km * 1000) + 'm' : x.km.toFixed(1) + 'km') + ')</button>').join(', ') + '</div>'; } }
     if (next.ride && next.ride.freq) { const d = nextDeps(next.ride, m, 1)[0]; if (d != null) h += '<div>' + esc(next.ride.line) + ' 다음 출발 약 ' + fmt(d) + ' (' + (d - m) + '분 후, 추정)</div>'; }
     const tgt = next.ride ? { lat: next.ride.to.lat, lon: next.ride.to.lon } : (next.lat ? next : null);
     if (tgt) h += '<div class="btns" style="margin-top:8px"><a class="btn sm" href="' + esc(gdir(null, tgt, next.ride && next.ride.mode === 'walk' ? 'walking' : 'transit')) + '" target="_blank" rel="noopener">지금 위치에서 다음 장소 길찾기</a><button type="button" class="btn sm" data-open="' + esc(next.id) + '">다음 일정 자세히</button></div>';

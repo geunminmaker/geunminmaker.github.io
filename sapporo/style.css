@@ -254,3 +254,4 @@ body>*:not(#printArea){display:none!important}
 .due .dd{font-weight:700;color:var(--jr);margin-right:2px}.due .no{color:var(--red)}
 .hello{white-space:pre-wrap;font:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
 a.pfb{text-decoration:none;display:inline-flex;align-items:center}
+.nowcard .gap{margin-top:8px;font-size:15px}.nowcard .gap .lnk{font-size:15px}
