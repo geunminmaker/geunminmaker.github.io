@@ -357,7 +357,7 @@ TRIP.planB = {
     items: [
       { id: 'b4a', time: '09:00', type: 'food', title: '아침: 호텔 조식', lat: 43.0687, lon: 141.3508, wiki: '札幌駅' },
       { id: 'b4b', time: '10:00', type: 'sight', title: '삿포로 시계탑',
-        sub: '오도리 근처 · 실내 전시',
+        sub: '오도리 근처 · 실내 전시 · 성인 ¥350',
         lat: 43.0625, lon: 141.3536, wiki: '札幌市時計台', hours: { o: '08:45', c: '17:10' }, check: true },
       { id: 'b4c', time: '11:00', type: 'shop', title: '지하보도 치카호·오로라타운 산책',
         sub: '눈 맞지 않고 삿포로역~스스키노 이동',
