@@ -525,7 +525,7 @@ function renderInfo() {
 }
 
 /* ---------- 공유 링크 (수정 내용만 압축) ---------- */
-const SHARE_KEYS = ['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'order', 'fav', 'check', 'rate', 'bingo'];
+const SHARE_KEYS = ['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'order', 'fav', 'check', 'rate', 'bingo', 'gifts'];
 let qrLib = null;
 function loadQr() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
@@ -854,11 +854,12 @@ function renderWallet() {
     (fxTrendHtml() ? '<div class="box"><h4>환율 흐름</h4>' + fxTrendHtml() + '</div>' : '') + '<div class="box"><h4>지출 기록</h4><form id="exf"><div class="row2"><label class="fld"><span>금액 (엔)</span><input id="ex_y" inputmode="numeric" required placeholder="1230"></label><label class="fld"><span>분류</span><select id="ex_c">' + CATS.map(c => '<option>' + c + '</option>').join('') + '</select></label></div><label class="fld"><span>내용</span><input id="ex_t" placeholder="예: 다루마 징기스칸"></label><div class="row2"><label class="fld"><span>누가 냈나요</span><select id="ex_w"><option>근민</option><option>호원</option></select></label><label class="fld"><span>나눠 내기</span><select id="ex_s"><option value="1">반반</option><option value="0">각자 (정산 제외)</option></select></label><label class="fld"><span>면세 구매</span><select id="ex_tf"><option value="0">아니오</option><option value="1">예 (출국 때 세관 확인)</option></select></label></div><div class="btns"><button class="btn pri" type="submit">기록</button></div></form></div>' +
     (() => { const est = TRIP.days.map((_, i) => { const d = getDay(i); return dayItems(d).reduce((a, it) => a + (it.cost || 0), 0) * 2; }); const all = est.reduce((a, b) => a + b, 0); return '<div class="box"><h4>현지 예상 경비 (2인, 쇼핑 제외)</h4>' + est.map((v, i) => '<div class="bar"><span>' + (i + 1) + '일차</span><i style="width:' + (v / Math.max(1, ...est) * 100).toFixed(1) + '%;background:var(--iceink)"></i><b>' + yen(v) + '</b></div>').join('') + '<p style="margin:8px 0 0"><b>합계 ' + yen(all) + ' · 약 ' + won(all * rate) + '</b><br><span class="muted">지금까지 쓴 돈 ' + yen(tot) + ' (' + (all ? Math.round(tot / all * 100) : 0) + '%)</span></p></div>'; })() +
     '<div class="box"><h4>합계 ' + yen(tot) + ' · ' + won(tot * rate) + '</h4>' + (byCat.length ? byCat.map(([c, v]) => '<div class="bar"><span>' + c + '</span><i style="width:' + (v / max * 100).toFixed(1) + '%"></i><b>' + yen(v) + '</b></div>').join('') : '<p class="muted" style="margin:0">아직 기록이 없어요.</p>') + '<p style="margin:10px 0 0"><b>정산:</b> ' + settle + '</p></div>' + budgetBox(tot) +
-    taxFreeBox(ex) + docsHtml() +
+    taxFreeBox(ex) + giftHtml() + docsHtml() +
     (ex.length ? '<div class="box"><h4>기록 ' + ex.length + '건</h4><div class="tbl"><table><tbody>' + ex.slice().reverse().map(e => '<tr><td>' + esc(e.d.slice(5).replace('-', '/')) + '</td><td>' + esc(e.t || e.cat) + '<br><span class="muted">' + esc(e.cat) + ' · ' + esc(e.who) + (e.split ? ' · 반반' : '') + (e.tf ? ' · 면세' : '') + '</span></td><td style="text-align:right;white-space:nowrap">' + yen(e.jpy) + '<br><span class="muted">' + won(e.jpy * rate) + '</span></td><td><button class="btn" type="button" data-exdel="' + esc(e.id) + '" aria-label="삭제">×</button></td></tr>').join('') + '</tbody></table></div></div>' : '') +
     (ex.length ? '<div class="btns"><button type="button" class="btn" id="exCsv">지출 기록 엑셀(CSV)로 저장</button></div>' : '') +
     '<p class="muted">사전 결제한 항공권·보험은 결제내역 엑셀에 있어요. 여기는 현지에서 쓴 돈만 적어요.</p></div>';
   const bf = $('#bdForm'); if (bf) bf.addEventListener('submit', e => { e.preventDefault(); const v = Number($('#bd_y').value.replace(/[^\d.]/g, '')); if (v) S.budget = v; else delete S.budget; save(); renderWallet(); toast(v ? '예산을 저장했어요' : '예산을 지웠어요'); });
+  bindGifts();
   const cb = $('#exCsv'); if (cb) cb.onclick = () => {
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const rows = [['날짜', '내용', '분류', '낸 사람', '반반', '엔', '원(환산)']].concat(ex.map(e => [e.d, e.t || '', e.cat, e.who, e.split ? 'O' : '', e.jpy, Math.round(e.jpy * rate)]));
@@ -875,6 +876,27 @@ function renderWallet() {
     save(); renderWallet(); toast('기록했어요');
   });
   $('#viewWallet').querySelectorAll('[data-exdel]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '삭제?'; return; } S.exp = (S.exp || []).filter(e => e.id !== b.dataset.exdel); save(); renderWallet(); });
+}
+
+/* ---------- 선물 장부 ---------- */
+const GIFT_IDEAS = ['롯카테이 마르세이 버터샌드', '로이스 생초콜릿', '시로이 코이비토', '자가포쿠루', '기타카로 바움쿠헨', '오타루 유리 공예'];
+function giftHtml() {
+  const g = S.gifts || [];
+  const plan = g.reduce((a, x) => a + (x.yen || 0), 0), got = g.filter(x => x.got), gotY = got.reduce((a, x) => a + (x.yen || 0), 0);
+  const who = [...new Set(g.map(x => x.to).filter(Boolean))];
+  return '<div class="box gifts"><h4>선물 장부 ' + (g.length ? '<span class="muted">' + got.length + '/' + g.length + ' 샀어요</span>' : '') + '</h4>' +
+    (g.length ? '<p class="muted" style="margin:0 0 6px">예상 ' + yen(plan) + ' (' + won(plan * rate) + ') · 산 것 ' + yen(gotY) + (who.length ? ' · ' + who.length + '명' : '') + '</p>' +
+      '<ul class="gl">' + g.map(x => '<li class="' + (x.got ? 'got' : '') + '"><label><input type="checkbox" data-gift="' + x.id + '"' + (x.got ? ' checked' : '') + '><span><b>' + esc(x.to || '누구') + '</b> ' + esc(x.what) + (x.yen ? ' <span class="muted">' + yen(x.yen) + '</span>' : '') + '</span></label><button type="button" class="btn gdel" data-giftdel="' + x.id + '">삭제</button></li>').join('') + '</ul>' : '<p class="muted" style="margin:0 0 6px">누구에게 뭘 사 갈지 적어 두면, 산 것만 체크해서 빠뜨리지 않아요.</p>') +
+    '<form id="gf"><div class="row2"><label class="fld"><span>받는 사람</span><input id="g_to" placeholder="예: 어머님"></label><label class="fld"><span>예상 엔</span><input id="g_y" inputmode="numeric" placeholder="선택"></label></div>' +
+    '<label class="fld"><span>선물</span><input id="g_w" list="giftIdeas" placeholder="예: 버터샌드 10개입"></label><datalist id="giftIdeas">' + GIFT_IDEAS.map(t => '<option value="' + esc(t) + '">').join('') + '</datalist>' +
+    '<div class="btns"><button class="btn">추가</button></div></form></div>';
+}
+function bindGifts() {
+  const f = $('#gf'); if (!f) return;
+  f.addEventListener('submit', e => { e.preventDefault(); const w = $('#g_w').value.trim(); if (!w) { toast('선물을 적어 주세요'); return; }
+    (S.gifts = S.gifts || []).push({ id: Date.now().toString(36), to: $('#g_to').value.trim(), what: w, yen: Number($('#g_y').value.replace(/[^\d]/g, '')) || 0 }); save(); renderWallet(); toast('추가했어요'); });
+  $('#viewWallet').querySelectorAll('[data-gift]').forEach(c => c.onchange = () => { const x = (S.gifts || []).find(v => v.id === c.dataset.gift); if (x) { x.got = c.checked || undefined; save(); renderWallet(); } });
+  $('#viewWallet').querySelectorAll('[data-giftdel]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '삭제?'; return; } S.gifts = (S.gifts || []).filter(v => v.id !== b.dataset.giftdel); save(); renderWallet(); });
 }
 
 /* ---------- 체크리스트 ---------- */
