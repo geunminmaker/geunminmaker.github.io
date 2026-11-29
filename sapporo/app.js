@@ -855,12 +855,12 @@ function renderWallet() {
     (fxTrendHtml() ? '<div class="box"><h4>환율 흐름</h4>' + fxTrendHtml() + '</div>' : '') + '<div class="box"><h4>지출 기록</h4><form id="exf"><div class="row2"><label class="fld"><span>금액 (엔)</span><input id="ex_y" inputmode="numeric" required placeholder="1230"></label><label class="fld"><span>분류</span><select id="ex_c">' + CATS.map(c => '<option>' + c + '</option>').join('') + '</select></label></div><label class="fld"><span>내용</span><input id="ex_t" placeholder="예: 다루마 징기스칸"></label><div class="row2"><label class="fld"><span>누가 냈나요</span><select id="ex_w"><option>근민</option><option>호원</option></select></label><label class="fld"><span>나눠 내기</span><select id="ex_s"><option value="1">반반</option><option value="0">각자 (정산 제외)</option></select></label><label class="fld"><span>면세 구매</span><select id="ex_tf"><option value="0">아니오</option><option value="1">예 (출국 때 세관 확인)</option></select></label></div><div class="btns"><button class="btn pri" type="submit">기록</button></div></form></div>' +
     (() => { const est = TRIP.days.map((_, i) => { const d = getDay(i); return dayItems(d).reduce((a, it) => a + (it.cost || 0), 0) * 2; }); const all = est.reduce((a, b) => a + b, 0); return '<div class="box"><h4>현지 예상 경비 (2인, 쇼핑 제외)</h4>' + est.map((v, i) => '<div class="bar"><span>' + (i + 1) + '일차</span><i style="width:' + (v / Math.max(1, ...est) * 100).toFixed(1) + '%;background:var(--iceink)"></i><b>' + yen(v) + '</b></div>').join('') + '<p style="margin:8px 0 0"><b>합계 ' + yen(all) + ' · 약 ' + won(all * rate) + '</b><br><span class="muted">지금까지 쓴 돈 ' + yen(tot) + ' (' + (all ? Math.round(tot / all * 100) : 0) + '%)</span></p></div>'; })() +
     '<div class="box"><h4>합계 ' + yen(tot) + ' · ' + won(tot * rate) + '</h4>' + (byCat.length ? byCat.map(([c, v]) => '<div class="bar"><span>' + c + '</span><i style="width:' + (v / max * 100).toFixed(1) + '%"></i><b>' + yen(v) + '</b></div>').join('') : '<p class="muted" style="margin:0">아직 기록이 없어요.</p>') + '<p style="margin:10px 0 0"><b>정산:</b> ' + settle + '</p></div>' + budgetBox(tot) +
-    taxFreeBox(ex) + giftHtml() + bagHtml() + docsHtml() +
+    taxFreeBox(ex) + icHtml() + giftHtml() + bagHtml() + docsHtml() +
     (ex.length ? '<div class="box"><h4>기록 ' + ex.length + '건</h4><div class="tbl"><table><tbody>' + ex.slice().reverse().map(e => '<tr><td>' + esc(e.d.slice(5).replace('-', '/')) + '</td><td>' + esc(e.t || e.cat) + '<br><span class="muted">' + esc(e.cat) + ' · ' + esc(e.who) + (e.split ? ' · 반반' : '') + (e.tf ? ' · 면세' : '') + '</span></td><td style="text-align:right;white-space:nowrap">' + yen(e.jpy) + '<br><span class="muted">' + won(e.jpy * rate) + '</span></td><td><button class="btn" type="button" data-exdel="' + esc(e.id) + '" aria-label="삭제">×</button></td></tr>').join('') + '</tbody></table></div></div>' : '') +
     (ex.length ? '<div class="btns"><button type="button" class="btn" id="exCsv">지출 기록 엑셀(CSV)로 저장</button></div>' : '') +
     '<p class="muted">사전 결제한 항공권·보험은 결제내역 엑셀에 있어요. 여기는 현지에서 쓴 돈만 적어요.</p></div>';
   const bf = $('#bdForm'); if (bf) bf.addEventListener('submit', e => { e.preventDefault(); const v = Number($('#bd_y').value.replace(/[^\d.]/g, '')); if (v) S.budget = v; else delete S.budget; save(); renderWallet(); toast(v ? '예산을 저장했어요' : '예산을 지웠어요'); });
-  bindGifts(); bindBag();
+  bindGifts(); bindBag(); bindIc();
   const cb = $('#exCsv'); if (cb) cb.onclick = () => {
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const rows = [['날짜', '내용', '분류', '낸 사람', '반반', '엔', '원(환산)']].concat(ex.map(e => [e.d, e.t || '', e.cat, e.who, e.split ? 'O' : '', e.jpy, Math.round(e.jpy * rate)]));
@@ -877,6 +877,23 @@ function renderWallet() {
     save(); renderWallet(); toast('기록했어요');
   });
   $('#viewWallet').querySelectorAll('[data-exdel]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '삭제?'; return; } S.exp = (S.exp || []).filter(e => e.id !== b.dataset.exdel); save(); renderWallet(); });
+}
+
+/* ---------- 교통카드 잔액 계획 ---------- */
+// 교통카드(IC)로 낼 수 있는 일정 이동 요금 (1인). 특급 지정석·카파 라이너·아사히카와 버스·로프웨이는 제외
+const ICF = { d1c: 1230, d1h: 210, d4b: 900, d4f: 200, d5c: 1230, b3b: 290, o4b: 750, o4i: 750 };
+function icHtml() {
+  const today = jstDate(); let sum = 0; const rows = [];
+  TRIP.days.forEach((_, i) => { const d = getDay(i); if (d.date < today) return; dayItems(d).forEach(it => { if (ICF[it.id]) { sum += ICF[it.id]; rows.push((i + 1) + '일 ' + esc(it.id === 'd4f' ? '로프웨이 가는 노면전차' : it.title.replace(/\s*[·(].*$/, '')) + ' ' + yen(ICF[it.id])); } }); });
+  const buf = 1500, need = sum + buf, ic = S.ic || {};
+  const who = w => { const v = Number(ic[w]); const has = ic[w] != null && ic[w] !== ''; const lack = need - (v || 0);
+    return '<div class="bagr icr"><span>' + w + ' 잔액</span><input inputmode="numeric" data-ic="' + w + '" value="' + (has ? v : '') + '" placeholder="엔"><b' + (has && lack > 0 ? ' style="color:var(--red)"' : '') + '>' + (!has ? '' : lack > 0 ? '약 ' + yen(Math.ceil(lack / 1000) * 1000) + ' 충전' : '충분해요') + '</b></div>'; };
+  return '<div class="box ic"><h4>교통카드 잔액 계획 (1인)</h4><p style="margin:0 0 6px">앞으로 일정에서 교통카드로 낼 요금 <b>' + yen(sum) + '</b> + 즉흥 이동 여유 ' + yen(buf) + ' = <b>' + yen(need) + '</b></p>' + who('근민') + who('호원') +
+    (rows.length ? '<details><summary>포함된 이동 ' + rows.length + '건</summary><ul style="margin:6px 0 0;padding-left:18px">' + rows.map(r => '<li>' + r + '</li>').join('') + '</ul></details>' : '') +
+    '<p class="muted" style="margin:6px 0 0">JR 특급 지정석, 카파 라이너, 아사히카와 버스, 로프웨이는 따로 계산해서 빠져 있어요. 잔액은 개찰구·발매기 화면에서 확인, 충전은 역 발매기나 편의점 계산대에서 현금으로.</p></div>';
+}
+function bindIc() {
+  $('#viewWallet').querySelectorAll('[data-ic]').forEach(i => i.onchange = () => { const v = i.value.replace(/[^\d]/g, ''); S.ic = S.ic || {}; if (v !== '') S.ic[i.dataset.ic] = Number(v); else delete S.ic[i.dataset.ic]; save(); renderWallet(); });
 }
 
 /* ---------- 짐 무게 ---------- */
