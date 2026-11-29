@@ -1226,7 +1226,7 @@ function icHtml() {
     return '<div class="bagr icr"><span>' + w + ' 잔액</span><input inputmode="numeric" data-ic="' + w + '" value="' + (has ? v : '') + '" placeholder="엔"><b' + (has && lack > 0 ? ' style="color:var(--red)"' : '') + '>' + (!has ? '' : lack > 0 ? '약 ' + yen(Math.ceil(lack / 1000) * 1000) + ' 충전' : '충분해요') + '</b></div>'; };
   return '<div class="box ic"><h4>교통카드 잔액 계획 (1인)</h4><p style="margin:0 0 6px">앞으로 일정에서 교통카드로 낼 요금 <b>' + yen(sum) + '</b> + 즉흥 이동 여유 ' + yen(buf) + ' = <b>' + yen(need) + '</b></p>' + who('근민') + who('호원') +
     (rows.length ? '<details><summary>포함된 이동 ' + rows.length + '건</summary><ul style="margin:6px 0 0;padding-left:18px">' + rows.map(r => '<li>' + r + '</li>').join('') + '</ul></details>' : '') +
-    '<p class="muted" style="margin:6px 0 0">JR 특급 지정석, 카파 라이너, 아사히카와 버스, 로프웨이는 따로 계산해서 빠져 있어요. 잔액은 개찰구·발매기 화면에서 확인, 충전은 역 발매기나 편의점 계산대에서 현금으로.</p></div>';
+    '<p class="muted" style="margin:6px 0 0">JR 특급 지정석, 카파 라이너, 아사히카와 버스, 로프웨이는 따로 계산해서 빠져 있어요. 잔액은 개찰구·발매기 화면에서 확인, 충전은 역 발매기나 편의점 계산대에서 현금으로. 지하철은 신용카드 터치 결제로도 탈 수 있고 하루 상한(평일 ¥830, 주말 ¥520)이 있어요 (정보 탭 교통 꿀팁).</p></div>';
 }
 function bindIc() {
   $('#viewWallet').querySelectorAll('[data-ic]').forEach(i => i.onchange = () => { const v = i.value.replace(/[^\d]/g, ''); S.ic = S.ic || {}; if (v !== '') S.ic[i.dataset.ic] = Number(v); else delete S.ic[i.dataset.ic]; save(); renderWallet(); });
