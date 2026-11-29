@@ -333,7 +333,7 @@ function detail(id) {
     }
     const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
     $('#shareBtn').onclick = async () => { const u = location.origin + location.pathname + '#i=' + it.id; try { await navigator.clipboard.writeText(it.title + ' ' + u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { toast(u); } };
-    const tx = $('#taxiBtn'); if (tx) tx.onclick = () => openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(it.ja) + '</p><p class="tq">ここへ行ってください。<br>여기로 가 주세요.</p><p class="muted">' + esc(it.title) + (it.lat ? ' · ' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) : '') + '</p><div class="btns"><button type="button" class="btn" id="taxiBack">돌아가기</button></div></div>', () => { $('#taxiBack').onclick = () => detail(it.id); });
+    const tx = $('#taxiBtn'); if (tx) tx.onclick = () => openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(it.ja) + '</p><p class="tq">ここへ行ってください。<br>여기로 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(it.ja) + 'へ行ってください">🔊 일본어로 읽어 주기</button></div><p class="muted">' + esc(it.title) + (it.lat ? ' · ' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) : '') + '</p><div class="btns"><button type="button" class="btn" id="taxiBack">돌아가기</button></div></div>', () => { $('#taxiBack').onclick = () => detail(it.id); });
     if (isPlace) $('#addPlBtn').onclick = () => addPlaceForm(raw.id); else $('#editBtn').onclick = () => editForm(day, raw);
     $('#photoIn').onchange = e => addPhoto(it.id, e.target.files[0]);
     const pd = $('#photoDel'); if (pd) pd.onclick = () => { delete S.photos[it.id]; save(); render(); detail(it.id); };
@@ -676,6 +676,11 @@ $('#viewSaved').addEventListener('click', e => {
 $('#route').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; cur = Number(b.dataset.day); try { history.replaceState(null, '', '#d' + (cur + 1)); } catch (x) {} renderTop(); render(); window.scrollTo({ top: 0 }); });
 $('#timeline').addEventListener('click', e => { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); });
 $('#timeline').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); } });
+function sayJa(t) {
+  if (!('speechSynthesis' in window)) { toast('이 브라우저는 읽어 주기를 못 해요'); return; }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 0.9; const v = speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (x) { toast('읽어 주기를 못 했어요'); }
+}
+document.addEventListener('click', e => { const sb = e.target.closest('[data-say]'); if (sb) sayJa(sb.dataset.say); });
 document.addEventListener('click', e => { if (e.target.closest('[data-indoor]')) { S.pf = 'in'; save(); document.querySelector('.tabs [data-view="viewSaved"]').click(); } });
 $('#issueSlot') && document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) detail(o.dataset.open); });
 $('#dayHead').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (!b) return; S.plan[getDay(cur).id] = b.dataset.plan; save(); render(); });

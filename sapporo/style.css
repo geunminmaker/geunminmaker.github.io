@@ -227,3 +227,5 @@ body>*:not(#printArea){display:none!important}
 .ckd summary::after{content:" ▾";color:var(--mut)}
 .ckd[open] summary::after{content:" ▴"}
 .ckd{margin:18px 0 6px}
+.sayb{font:inherit;text-align:left;background:none;border:0;padding:4px 0;color:var(--ink);cursor:pointer;min-height:36px}
+.sayb .muted{display:block;font-size:13px}
