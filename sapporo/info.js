@@ -106,6 +106,16 @@ window.INFO_HTML = `
 </dl>
 <p class="muted">일정 탭 날씨 아래 "경보·주의보" 링크로 기상청 화면을 바로 열 수 있어요.</p>
 </details>
+<details class="guide"><summary><b>홋카이도 사투리 6개 (알아들으면 재밌는 말)</b></summary>
+<dl class="kv">
+<dt>なまら (나마라)</dt><dd>엄청, 진짜. "なまらうまい" = 진짜 맛있다 <button type="button" class="sayb" data-say="なまらうまい">🔊</button></dd>
+<dt>しばれる (시바레루)</dt><dd>살을 에듯 춥다. "今日はしばれるね" = 오늘 엄청 춥네 <button type="button" class="sayb" data-say="今日はしばれるね">🔊</button></dd>
+<dt>めんこい (멘코이)</dt><dd>귀엽다. 펭귄 보면서 써 보기 <button type="button" class="sayb" data-say="めんこい">🔊</button></dd>
+<dt>なげる (나게루)</dt><dd>(쓰레기를) 버리다. "ゴミなげといて" = 쓰레기 버려 줘</dd>
+<dt>手袋をはく (테부쿠로오 하쿠)</dt><dd>장갑을 끼다 (표준어는 はめる)</dd>
+<dt>したっけ (시탓케)</dt><dd>그럼, 그럼 안녕. 헤어질 때 가볍게</dd>
+</dl>
+</details>
 <details class="guide"><summary><b>라멘집 주문 순서 (식권기·면 익힘·토핑)</b></summary>
 <ol class="tips">
 <li><b>식권기(券売機)</b>: 입구 자판기에 돈을 먼저 넣고 메뉴 버튼 누르기. 보통 왼쪽 위 큰 버튼이 대표 메뉴. 천 엔 지폐만 받는 기계가 많아요. 다 사면 <b>おつり</b>(거스름돈) 버튼</li>
