@@ -785,9 +785,25 @@ function addPlaceForm(pid) {
 /* ---------- 지갑: 환율 · 지출 · 정산 ---------- */
 let rate = cache.get('fx') || 9.3, rateAt = null, rateLive = false;
 async function loadRate() {
+  loadFxHist();
   const c = cache.get('fx', 6 * 3600e3);
   if (c) { rate = c; rateLive = true; return; }
   try { const r = await fetch('https://api.frankfurter.app/latest?from=JPY&to=KRW'); const j = await r.json(); if (j && j.rates && j.rates.KRW) { rate = j.rates.KRW; rateAt = j.date; rateLive = true; cache.set('fx', rate); } } catch (e) {}
+}
+/* 최근 60일 환율 흐름 (frankfurter, 유럽중앙은행 기준) */
+let fxHist = cache.get('fxh');
+async function loadFxHist() {
+  if (cache.get('fxh', 12 * 3600e3)) return;
+  try { const from = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10); const r = await fetch('https://api.frankfurter.app/' + from + '..?from=JPY&to=KRW'); const j = await r.json(); if (j && j.rates) { fxHist = Object.entries(j.rates).map(([d, v]) => [d, v.KRW]).filter(x => x[1]); cache.set('fxh', fxHist); if (!$('#viewWallet').hidden) renderWallet(); } } catch (e) {}
+}
+function fxTrendHtml() {
+  const h = fxHist; if (!h || h.length < 5) return '';
+  const vs = h.map(x => x[1]), mn = Math.min(...vs), mx = Math.max(...vs), avg = vs.reduce((a, b) => a + b, 0) / vs.length, now = rate;
+  const W = 300, H = 56, xs = i => (i / (vs.length - 1) * W).toFixed(1), ys = v => (H - 4 - (v - mn) / Math.max(1e-9, mx - mn) * (H - 8)).toFixed(1);
+  const path = vs.map((v, i) => (i ? 'L' : 'M') + xs(i) + ' ' + ys(v)).join(' ');
+  const diff = (now - avg) / avg * 100;
+  const msg = Math.abs(diff) < 0.7 ? '지금은 최근 60일 평균과 비슷해요' : diff < 0 ? '지금 엔화가 최근 60일 평균보다 ' + Math.abs(diff).toFixed(1) + '% 싸요' + (diff < -2 ? ' (환전하기 좋은 편)' : '') : '지금 엔화가 최근 60일 평균보다 ' + diff.toFixed(1) + '% 비싸요';
+  return '<div class="fxt"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="최근 60일 엔화 환율 흐름"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2"/></svg><p style="margin:4px 0 0;font-size:14px">' + msg + '<br><span class="muted">최근 60일 ¥100 = ' + won(mn * 100) + ' ~ ' + won(mx * 100) + ' · 평균 ' + won(avg * 100) + '</span></p></div>';
 }
 const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
 const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
@@ -835,7 +851,7 @@ function renderWallet() {
   const max = Math.max(1, ...byCat.map(x => x[1]));
   $('#viewWallet').innerHTML = '<div class="info"><h2>지갑</h2>' +
     '<div class="box"><h4>환율 ' + (rateLive ? '(실시간)' : '(기본값, 인터넷 연결 시 갱신)') + '</h4><p style="margin:0 0 8px">¥100 = <b>' + won(rate * 100) + '</b>' + (rateAt ? ' <span class="muted">· ' + esc(rateAt) + ' 유럽중앙은행 기준</span>' : '') + '</p><div class="row2"><label class="fld"><span>엔</span><input id="cv_y" inputmode="numeric" placeholder="예: 1230"></label><label class="fld"><span>원</span><input id="cv_w" inputmode="numeric" placeholder="자동 계산"></label></div></div>' +
-    '<div class="box"><h4>지출 기록</h4><form id="exf"><div class="row2"><label class="fld"><span>금액 (엔)</span><input id="ex_y" inputmode="numeric" required placeholder="1230"></label><label class="fld"><span>분류</span><select id="ex_c">' + CATS.map(c => '<option>' + c + '</option>').join('') + '</select></label></div><label class="fld"><span>내용</span><input id="ex_t" placeholder="예: 다루마 징기스칸"></label><div class="row2"><label class="fld"><span>누가 냈나요</span><select id="ex_w"><option>근민</option><option>호원</option></select></label><label class="fld"><span>나눠 내기</span><select id="ex_s"><option value="1">반반</option><option value="0">각자 (정산 제외)</option></select></label><label class="fld"><span>면세 구매</span><select id="ex_tf"><option value="0">아니오</option><option value="1">예 (출국 때 세관 확인)</option></select></label></div><div class="btns"><button class="btn pri" type="submit">기록</button></div></form></div>' +
+    (fxTrendHtml() ? '<div class="box"><h4>환율 흐름</h4>' + fxTrendHtml() + '</div>' : '') + '<div class="box"><h4>지출 기록</h4><form id="exf"><div class="row2"><label class="fld"><span>금액 (엔)</span><input id="ex_y" inputmode="numeric" required placeholder="1230"></label><label class="fld"><span>분류</span><select id="ex_c">' + CATS.map(c => '<option>' + c + '</option>').join('') + '</select></label></div><label class="fld"><span>내용</span><input id="ex_t" placeholder="예: 다루마 징기스칸"></label><div class="row2"><label class="fld"><span>누가 냈나요</span><select id="ex_w"><option>근민</option><option>호원</option></select></label><label class="fld"><span>나눠 내기</span><select id="ex_s"><option value="1">반반</option><option value="0">각자 (정산 제외)</option></select></label><label class="fld"><span>면세 구매</span><select id="ex_tf"><option value="0">아니오</option><option value="1">예 (출국 때 세관 확인)</option></select></label></div><div class="btns"><button class="btn pri" type="submit">기록</button></div></form></div>' +
     (() => { const est = TRIP.days.map((_, i) => { const d = getDay(i); return dayItems(d).reduce((a, it) => a + (it.cost || 0), 0) * 2; }); const all = est.reduce((a, b) => a + b, 0); return '<div class="box"><h4>현지 예상 경비 (2인, 쇼핑 제외)</h4>' + est.map((v, i) => '<div class="bar"><span>' + (i + 1) + '일차</span><i style="width:' + (v / Math.max(1, ...est) * 100).toFixed(1) + '%;background:var(--iceink)"></i><b>' + yen(v) + '</b></div>').join('') + '<p style="margin:8px 0 0"><b>합계 ' + yen(all) + ' · 약 ' + won(all * rate) + '</b><br><span class="muted">지금까지 쓴 돈 ' + yen(tot) + ' (' + (all ? Math.round(tot / all * 100) : 0) + '%)</span></p></div>'; })() +
     '<div class="box"><h4>합계 ' + yen(tot) + ' · ' + won(tot * rate) + '</h4>' + (byCat.length ? byCat.map(([c, v]) => '<div class="bar"><span>' + c + '</span><i style="width:' + (v / max * 100).toFixed(1) + '%"></i><b>' + yen(v) + '</b></div>').join('') : '<p class="muted" style="margin:0">아직 기록이 없어요.</p>') + '<p style="margin:10px 0 0"><b>정산:</b> ' + settle + '</p></div>' + budgetBox(tot) +
     taxFreeBox(ex) + docsHtml() +
