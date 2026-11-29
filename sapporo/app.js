@@ -848,9 +848,9 @@ function checkDay(day, items) {
 /* ---------- 찜 후보 장소 ---------- */
 function placeById(id) { for (const g of (window.PLACES || [])) { const p = g.items.find(x => x.id === id); if (p) return Object.assign({ ja: (window.JA || {})[p.id] }, p); } return null; }
 const PF = [['all', '전체'], ['open', '지금 영업 중'], ['in', '실내 (눈·추위 피하기)'], ['night', '야경·밤'], ['fav', '찜'], ['near', '내 근처']];
-const PF_INDOOR = ['p_tvtower', 'p_stellar', 'p_chikagai', 'p_donki', 'p_clock', 'p_t38', 'p_beer', 'p_shiroi', 'p_factory', 'p_tanuki', 'p_orgel', 'p_kitaichi', 'p_royce', 'p_ramendojo', 'p_cts_onsen', 'p_ramenmura', 'p_norbesa'];
+const PF_INDOOR = ['p_tvtower', 'p_aoao', 'p_stellar', 'p_chikagai', 'p_donki', 'p_clock', 'p_t38', 'p_beer', 'p_shiroi', 'p_factory', 'p_tanuki', 'p_orgel', 'p_kitaichi', 'p_royce', 'p_ramendojo', 'p_cts_onsen', 'p_ramenmura', 'p_norbesa'];
 const PF_IN = p => ['food', 'dessert', 'shop'].includes(p.type) || PF_INDOOR.includes(p.id);
-const PF_NIGHT = ['p_tvtower', 'p_stellar', 'p_donki', 'p_ramenyoko', 'p_jzlumina', 'p_illumi', 'p_akapla', 'p_nakajima', 'p_milkmura', 'p_ichigen', 'p_norbesa', 'p_t38', 'p_nikka', 'p_keyaki', 'p_sumire', 'p_otaru', 'p_tanuki', 'p_kani', 'p_beergarden'];
+const PF_NIGHT = ['p_aoao', 'p_tvtower', 'p_stellar', 'p_donki', 'p_ramenyoko', 'p_jzlumina', 'p_illumi', 'p_akapla', 'p_nakajima', 'p_milkmura', 'p_ichigen', 'p_norbesa', 'p_t38', 'p_nikka', 'p_keyaki', 'p_sumire', 'p_otaru', 'p_tanuki', 'p_kani', 'p_beergarden'];
 let meP = null;
 /* 뭐 먹지 룰렛: 지금 영업 중인 곳 우선, 위치를 알면 3km 안쪽 우선 */
 function pickFood(kind, skip) {
