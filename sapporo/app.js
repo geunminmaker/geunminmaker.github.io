@@ -627,7 +627,7 @@ function printPlan() {
 
 /* ---------- 일정 점검 ---------- */
 function checkDay(day, items) {
-  const out = [];
+  const out = [], w = wxDay(day);
   items.forEach((it, i) => {
     const t = toMin(it.time), nx = items[i + 1];
     if (it.hours) { const os = openState(it.hours, t, day.date); if (os && !os.open) out.push({ id: it.id, time: it.time, title: it.title, msg: '예정 시각에 ' + os.txt }); }
@@ -637,6 +637,11 @@ function checkDay(day, items) {
     }
     if (it.ride && nx) { const arr = t + (it.ride.min || 0); if (arr > toMin(nx.time)) out.push({ id: it.id, time: it.time, title: it.title, msg: '도착 예상 ' + fmt(arr) + '인데 다음 일정이 ' + nx.time + '예요' }); }
     if (nx && nx.time === it.time) out.push({ id: nx.id, time: nx.time, title: nx.title, msg: '앞 일정과 시각이 같아요' });
+    if (w && it.wx) {
+      if (it.wx.wind && w.gust >= it.wx.wind) out.push({ id: it.id, time: it.time, title: it.title, msg: '돌풍 ' + w.gust.toFixed(0) + 'm/s 예보: ' + it.wx.msg });
+      else if (it.wx.snow && w.snow >= it.wx.snow) out.push({ id: it.id, time: it.time, title: it.title, msg: '적설 ' + w.snow.toFixed(0) + 'cm 예보: ' + it.wx.msg });
+      else if (it.wx.warm && w.hi >= it.wx.warm) out.push({ id: it.id, time: it.time, title: it.title, msg: '최고 ' + Math.round(w.hi) + '° 예보: ' + it.wx.msg });
+    }
   });
   return out;
 }
