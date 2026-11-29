@@ -141,6 +141,19 @@ window.INFO_HTML = `
 <p class="muted">🔊를 눌러 미리 들어 두면 실제로 들을 때 덜 당황해요.</p>
 </details>
 
+<h3>일본 노선버스 타는 법 (2·3·4일차)</h3>
+<details class="guide"><summary><b>조잔케이·비에이·마코마나이 버스 전에 한 번 읽기</b></summary>
+<ol class="tips">
+<li><b>타기</b>: 시외·노선버스는 보통 <b>뒷문(가운데 문)으로 타고 앞문으로 내려요</b>. 앞으로 타는 버스도 있으니 문 위 표시(入口·乗り口)를 보기</li>
+<li><b>탈 때 찍거나 뽑기</b>: 교통카드면 문 옆 단말기에 찍기. 현금이면 번호가 적힌 종이 <b>정리권(整理券)</b>을 뽑아서 내릴 때까지 갖고 있기</li>
+<li><b>요금 확인</b>: 운전석 위 화면에 정리권 번호별 요금이 떠요. 내 번호 칸의 금액이 내릴 때 낼 돈</li>
+<li><b>내리기 전</b>: 안내 방송에 내릴 정류장이 나오면 벽의 <b>버튼(とまります)</b>을 누르기. 버스가 완전히 설 때까지 앉아 있기</li>
+<li><b>낼 때</b>: 앞의 요금함에 정리권과 돈을 같이 넣기(거스름돈 안 나옴). 잔돈이 없으면 요금함의 <b>동전 교환구(両替)</b>에서 천 엔 지폐·500엔 동전을 바꾼 뒤 내기. 5천·만 엔 지폐는 안 바뀌는 경우가 많아요</li>
+<li><b>교통카드</b>: 내릴 때 한 번 더 찍기. 노선·회사마다 안 되는 카드가 있을 수 있어서 동전·천 엔 지폐도 꼭 챙기기</li>
+</ol>
+</details>
+<p><button type="button" class="sayb" data-say="このバスは定山渓に行きますか">🔊 코노 바스와 조잔케이니 이키마스카 <span class="muted">(이 버스 조잔케이 가요?)</span></button> <button type="button" class="sayb" data-say="着いたら教えてください">🔊 츠이타라 오시에테 쿠다사이 <span class="muted">(도착하면 알려 주세요)</span></button> <button type="button" class="sayb" data-say="両替できますか">🔊 료가에 데키마스카 <span class="muted">(잔돈으로 바꿀 수 있어요?)</span></button></p>
+
 <h3>지하철·노면전차 한눈에</h3>
 <div class="subway"><svg viewBox="0 0 340 312" role="img" aria-label="삿포로 지하철 노선 개념도">
 <line x1="20" y1="150" x2="320" y2="150" stroke="#f08300" stroke-width="7" stroke-linecap="round"/>
