@@ -230,6 +230,7 @@ function render() {
   const wear = lo <= -12 ? '롱패딩 + 히트텍 2겹 + 기모 바지, 핫팩 여러 개, 귀마개·목도리 필수' : lo <= -7 ? '롱패딩 + 히트텍, 장갑·목도리, 핫팩' : '패딩 + 니트, 장갑. 실내는 더워서 벗기 쉬운 옷';
   const extra = (day.items.some(it => it.type === 'activity') ? ' · 썰매: 방수 바지·여벌 양말' : '') + (day.items.some(it => it.type === 'onsen') ? ' · 온천: 작은 수건' : '');
   alert += '<div class="wear"><b>옷차림</b> ' + esc(wear + extra) + '</div>';
+  if (day.bring && day.bring.length) { S.bring = S.bring || {}; alert += '<div class="wear bring"><b>오늘 챙길 것</b> ' + day.bring.map((t, i) => { const k = day.id + i; return '<label class="bk"><input type="checkbox" data-bring="' + k + '"' + (S.bring[k] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + '</div>'; }
   const hasAlt = !!(TRIP.planB && TRIP.planB[day.id]);
   const V = (TRIP.variants || {})[day.id]; if (V && V[plan]) alert += '<div class="alert note"><b>' + esc(V[plan].label) + ' 버전.</b> ' + esc(V[plan].why) + '</div>';
   if (plan === 'B' && hasAlt) alert += '<div class="alert red"><b>Plan B 진행 중.</b> ' + esc(TRIP.planB[day.id].why) + '</div>';
@@ -263,7 +264,7 @@ function render() {
     if (os) chips.push('<span class="chip ' + (os.open ? 'open' : 'closed') + '">' + (today ? '' : '예정 시각 ') + esc(os.txt) + '</span>');
     if (it.ride && it.ride.freq) {
       const nx = nextDeps(it.ride, today ? nowM : toMin(it.time), 1)[0];
-      if (nx != null) chips.push('<span class="chip ride">' + (today ? '다음 약 ' + (nx - nowM) + '분 후' : fmt(nx) + '경 출발') + ' · ' + dur(it.ride.min) + '</span>');
+      if (nx != null) chips.push('<span class="chip ride">' + (today ? (nx - nowM <= 0 ? '곧 출발 (' + fmt(nx) + '경)' : '다음 약 ' + (nx - nowM) + '분 후') : fmt(nx) + '경 출발') + ' · ' + dur(it.ride.min) + '</span>');
     } else if (it.ride) chips.push('<span class="chip ride">' + dur(it.ride.min) + '</span>');
     if (it.options) chips.push('<span class="chip">후보 ' + it.options.length + '곳</span>');
     if (it.check) chips.push('<span class="chip chk">출발 전 확인</span>');
@@ -746,6 +747,7 @@ $('#viewSaved').addEventListener('click', e => {
   }
 });
 $('#route').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; cur = Number(b.dataset.day); try { history.replaceState(null, '', '#d' + (cur + 1)); } catch (x) {} renderTop(); render(); window.scrollTo({ top: 0 }); });
+$('#dayHead').addEventListener('change', e => { const c = e.target.closest('[data-bring]'); if (!c) return; S.bring = S.bring || {}; if (c.checked) S.bring[c.dataset.bring] = 1; else delete S.bring[c.dataset.bring]; save(); });
 $('#timeline').addEventListener('click', e => { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); });
 $('#timeline').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); } });
 function sayJa(t) {
