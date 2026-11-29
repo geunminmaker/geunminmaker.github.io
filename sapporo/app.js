@@ -429,6 +429,7 @@ function renderInfo() {
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
+    '<h3>다음 일정 알림</h3><p>앱이 열려 있는(화면이 켜져 있거나 백그라운드에 있는) 동안 다음 일정 10분 전에 알림을 보내요. 앱을 완전히 닫아도 알림을 받으려면 아래 캘린더 파일을 쓰세요. 아이폰은 홈 화면에 추가한 앱에서만 알림이 돼요.</p><div class="btns"><button class="btn" type="button" id="notiBtn">' + (S.notify ? '일정 알림 끄기' : '일정 알림 켜기') + '</button></div>' +
     '<h3>휴대폰 캘린더에 넣기</h3><p>지금 보이는 일정(수정·Plan B·날짜 바꾸기 반영)을 캘린더 파일(.ics)로 저장해요. 열면 아이폰·갤럭시 캘린더에 추가할 수 있고, 각 일정 15분 전에 알림이 와요. 일정을 바꾸면 다시 저장하세요.</p><div class="btns"><button class="btn" type="button" id="icsBtn">캘린더 파일 저장 (.ics)</button></div>' +
     '<h3>날짜 맞바꾸기</h3><p>날씨가 나쁜 날과 좋은 날의 일정을 통째로 바꿀 수 있어요. 첫날·마지막 날은 비행기 때문에 고정이에요.</p><div class="btns">' + [[1, 2], [1, 3], [2, 3]].map(([x, y]) => '<button class="btn" type="button" data-swap="' + x + ',' + y + '">' + (x + 1) + '일차 ↔ ' + (y + 1) + '일차</button>').join('') + '<button class="btn" type="button" data-swap="reset">원래 순서로</button></div><p class="muted">지금 순서: ' + order().map(i => (i + 1) + '일차').join(' → ') + '</p>' +
     '<h3>날씨 자동 변경 테스트</h3><p>Plan B가 있는 날(3일차, 4일차)에 폭설 예보가 온 것처럼 가정해서 화면이 어떻게 바뀌는지 볼 수 있어요.</p><div class="btns">' + TRIP.days.filter(d => TRIP.planB && TRIP.planB[d.id]).map(d => '<button class="btn" type="button" data-force="' + d.id + '">' + (S.plan['force.' + d.id] ? '✓ ' : '') + d.date.slice(5).replace('-', '/') + ' 폭설 가정</button>').join('') + '</div></div>';
@@ -438,6 +439,7 @@ function renderInfo() {
   $('#qrShare').onclick = async () => { try { showQr(await makeShareLink(), '내 수정 포함 QR', '찍어서 열고 "적용"을 누르면 내가 바꾼 일정이 그대로 옮겨져요. 사진·일기·지출은 안 들어가요.'); } catch (e) { toast('QR을 만들지 못했어요'); } };
   $('#shareLink').onclick = async () => { try { const u = await makeShareLink(); try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { openSheet('<h2>공유 링크</h2><p>길게 눌러 복사하세요.</p><textarea class="fld" style="width:100%;min-height:120px" readonly>' + esc(u) + '</textarea>'); } } catch (e) { toast('이 브라우저에서는 링크를 만들 수 없어요. 파일 내보내기를 써 주세요'); } };
   $('#icsBtn').onclick = saveIcs;
+  $('#notiBtn').onclick = toggleNotify;
   $('#preBtn').onclick = prefetchAll;
   $('#expBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
@@ -521,6 +523,29 @@ function renderDiary(day) {
 }
 
 /* ---------- 인쇄용 일정표 ---------- */
+/* 앱이 열려 있을 때 다음 일정 10분 전 알림 */
+function notifyTick() {
+  if (!S.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const i = TRIP.days.findIndex(d => d.date === jstDate()); if (i < 0) return;
+  const day = getDay(i), m = jstMin();
+  S.notified = S.notified || {};
+  dayItems(day).forEach(it => {
+    const left = toMin(it.time) - m, key = day.date + it.id;
+    if (left > 0 && left <= 10 && !S.notified[key]) {
+      S.notified[key] = 1; save();
+      const body = it.time + ' ' + (it.place || it.sub || '') + (it.ride && it.ride.line ? ' · ' + it.ride.line : '');
+      const opt = { body, tag: key, icon: 'icon.svg', data: { url: location.pathname + '#i=' + it.id } };
+      const title = left + '분 뒤: ' + it.title, plain = () => { try { new Notification(title, opt); } catch (e) {} };
+      if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r ? r.showNotification(title, opt) : plain()).catch(plain); else plain();
+    }
+  });
+}
+async function toggleNotify() {
+  if (S.notify) { delete S.notify; save(); renderInfo(); toast('일정 알림을 껐어요'); return; }
+  if (!('Notification' in window)) { toast('이 브라우저는 알림을 못 써요. 아이폰은 홈 화면에 추가한 앱에서 돼요'); return; }
+  const r = await Notification.requestPermission();
+  if (r === 'granted') { S.notify = 1; save(); renderInfo(); toast('일정 10분 전에 알려 드릴게요'); } else toast('알림 권한이 꺼져 있어요');
+}
 async function prefetchAll() {
   const msg = $('#preMsg'), btn = $('#preBtn');
   if (!navigator.onLine) { toast('인터넷이 연결돼 있을 때 눌러 주세요'); return; }
@@ -811,7 +836,7 @@ try { const m = location.hash.match(/^#i=([\w-]+)$/); if (m) { const f = findIte
 loadRate().then(render);
 checkShareLink();
 loadWeather();
-setInterval(() => { renderTop(); if ($('#sheet').hidden) render(); }, 30e3);
+setInterval(() => { renderTop(); if ($('#sheet').hidden) render(); notifyTick(); }, 30e3);
 setInterval(loadWeather, 30 * 60e3);
 addEventListener('online', () => { loadWeather(); render(); }); addEventListener('offline', render);
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
