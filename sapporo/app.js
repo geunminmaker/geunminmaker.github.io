@@ -1586,6 +1586,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 (function quickMenu() {
   const fab = document.createElement('button'); fab.type = 'button'; fab.id = 'qmFab'; fab.className = 'qmfab'; fab.setAttribute('aria-label', '빠른 메뉴'); fab.textContent = '⚡';
   document.body.appendChild(fab);
+  let lastY = window.scrollY, touchAt = 0; ['touchmove', 'wheel'].forEach(t => addEventListener(t, () => { touchAt = Date.now(); }, { passive: true }));
+  addEventListener('scroll', () => { const y = window.scrollY; if (Math.abs(y - lastY) < 8) return; fab.classList.toggle('away', y > lastY && y > 160 && Date.now() - touchAt < 600); lastY = y; }, { passive: true });
   const goInfo = h => { closeSheet(); document.querySelector('.tabs [data-view="viewInfo"]').click(); setTimeout(() => { const el = [...document.querySelectorAll('#viewInfo h3')].find(x => x.textContent.startsWith(h)); if (el) el.scrollIntoView({ block: 'start' }); }, 80); };
   fab.onclick = () => {
     const ht = S.hotel && placeById(S.hotel), ng = Object.keys(S.foodng || {}).length;

@@ -298,3 +298,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .qmb{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer;min-height:64px}
 .qmb b{font-size:15px}.qmb span{font-size:12.5px;color:var(--mut)}
 @media print{.qmfab{display:none}}
+.qmfab{transition:transform .2s,opacity .2s}.qmfab.away{transform:translateY(90px);opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){.qmfab{transition:none}}
