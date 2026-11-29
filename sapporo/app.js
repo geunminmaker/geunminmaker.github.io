@@ -224,6 +224,7 @@ function render() {
   const items = dayItems(day).map(it => resolve(day, it));
   let nowIdx = -1;
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
+  $('#nowSlot').innerHTML = nowCard(day, items);
   $('#timeline').innerHTML = items.map((it, i) => {
     const T = TYPES[it.type] || TYPES.etc;
     const at = today ? nowM : toMin(it.time);
@@ -256,11 +257,12 @@ function openSheet(html, after) {
 function closeSheet() { $('#sheet').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; if (sheetMap) { sheetMap.remove(); sheetMap = null; } }
 function findItem(id) {
   for (let i = 0; i < TRIP.days.length; i++) { const day = getDay(i); const it = dayItems(day).find(x => x.id === id); if (it) return { day, it: resolve(day, it), raw: it }; }
+  const p = placeById(id); if (p) return { day: getDay(cur), it: p, raw: p, isPlace: true };
   return null;
 }
 function detail(id) {
   const f = findItem(id); if (!f) return;
-  const { day, it, raw } = f; const T = TYPES[it.type] || TYPES.etc;
+  const { day, it, raw, isPlace } = f; const T = TYPES[it.type] || TYPES.etc;
   const today = isTripToday(day), nowM = jstMin();
   let h = '';
   const ph = S.photos[it.id];
@@ -289,7 +291,7 @@ function detail(id) {
   if (!it.ride && it.lat) h += '<div class="mini" id="miniMap"></div>';
   if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.place)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a></div>';
   h += '<div class="box"><h4>우리 메모</h4><textarea id="memoTxt" class="fld" style="width:100%;min-height:70px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="예약번호, 먹고 싶은 메뉴, 주의할 점…">' + esc(S.memo[it.id] || '') + '</textarea></div>';
-  h += '<div class="btns"><button type="button" class="btn" id="editBtn">일정 수정</button><label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
+  h += '<div class="btns">' + (isPlace ? '<button type="button" class="btn pri" id="addPlBtn">일정에 추가</button>' : '<button type="button" class="btn" id="editBtn">일정 수정</button>') + '<label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
   openSheet(h, () => {
     const mm = $('#miniMap');
     if (mm) {
@@ -297,7 +299,7 @@ function detail(id) {
       makeMap(mm, pts, !!it.ride).then(m => { sheetMap = m; }).catch(() => { mm.outerHTML = '<p class="nomap">지도를 불러오지 못했어요. 인터넷이 연결되면 다시 열어 주세요.</p>'; });
     }
     const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
-    $('#editBtn').onclick = () => editForm(day, raw);
+    if (isPlace) $('#addPlBtn').onclick = () => addPlaceForm(raw.id); else $('#editBtn').onclick = () => editForm(day, raw);
     $('#photoIn').onchange = e => addPhoto(it.id, e.target.files[0]);
     const pd = $('#photoDel'); if (pd) pd.onclick = () => { delete S.photos[it.id]; save(); render(); detail(it.id); };
     $('#sheetBody').querySelectorAll('.opt').forEach(b => b.onclick = () => { S.choice[b.dataset.id] = Number(b.dataset.opt); save(); render(); detail(b.dataset.id); });
@@ -354,11 +356,12 @@ function renderMap() {
 /* ---------- 정보·설정 탭 ---------- */
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
-  $('#viewInfo').innerHTML = '<div class="info">' + (window.INFO_HTML || '') +
+  $('#viewInfo').innerHTML = '<div class="info">' + checklistHtml() + (window.INFO_HTML || '') +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 한 명이 내보내기로 파일을 만들어 카톡으로 보내고, 다른 한 명이 가져오기 하면 돼요.</p><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>날짜 맞바꾸기</h3><p>날씨가 나쁜 날과 좋은 날의 일정을 통째로 바꿀 수 있어요. 첫날·마지막 날은 비행기 때문에 고정이에요.</p><div class="btns">' + [[1, 2], [1, 3], [2, 3]].map(([x, y]) => '<button class="btn" type="button" data-swap="' + x + ',' + y + '">' + (x + 1) + '일차 ↔ ' + (y + 1) + '일차</button>').join('') + '<button class="btn" type="button" data-swap="reset">원래 순서로</button></div><p class="muted">지금 순서: ' + order().map(i => (i + 1) + '일차').join(' → ') + '</p>' +
     '<h3>날씨 자동 변경 테스트</h3><p>Plan B가 있는 날(3일차, 4일차)에 폭설 예보가 온 것처럼 가정해서 화면이 어떻게 바뀌는지 볼 수 있어요.</p><div class="btns">' + TRIP.days.filter(d => TRIP.planB && TRIP.planB[d.id]).map(d => '<button class="btn" type="button" data-force="' + d.id + '">' + (S.plan['force.' + d.id] ? '✓ ' : '') + d.date.slice(5).replace('-', '/') + ' 폭설 가정</button>').join('') + '</div></div>';
+  $('#viewInfo').querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { S.check[c.dataset.ck] = c.checked; if (!c.checked) delete S.check[c.dataset.ck]; save(); renderInfo(); });
   $('#expBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-일정-' + jstDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
@@ -380,7 +383,102 @@ function toast(msg) {
   t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400);
 }
 
+/* ---------- 찜 후보 장소 ---------- */
+function placeById(id) { for (const g of (window.PLACES || [])) { const p = g.items.find(x => x.id === id); if (p) return p; } return null; }
+function renderSaved() {
+  const nowM = jstMin(), today = jstDate();
+  const html = (window.PLACES || []).map(g => '<h3>' + esc(g.g) + '</h3>' + g.items.map(p => {
+    const T = TYPES[p.type] || TYPES.etc;
+    const os = openState(p.hours, nowM, today);
+    const fav = S.fav && S.fav[p.id];
+    return '<div class="pl" style="--c:' + T.c + '"><button type="button" class="pl-main" data-place="' + esc(p.id) + '"><span class="kind">' + esc(T.k) + '</span><b>' + esc(p.title) + '</b><span class="sub">' + esc(p.sub || '') + '</span>' + (os ? '<span class="chip ' + (os.open ? 'open' : 'closed') + '">지금 ' + esc(os.txt) + '</span>' : '') + '</button><div class="pl-act"><button type="button" class="btn" data-fav="' + esc(p.id) + '">' + (fav ? '♥ 찜함' : '♡ 찜') + '</button><button type="button" class="btn" data-addp="' + esc(p.id) + '">일정에 추가</button></div></div>';
+  }).join('')).join('');
+  const favs = Object.keys(S.fav || {}).map(placeById).filter(Boolean);
+  $('#viewSaved').innerHTML = '<div class="info"><h2>가 볼 만한 곳</h2><p class="muted">일정에 없지만 시간이 남거나 날씨가 바뀌면 넣을 후보예요. "지금" 영업 상태는 일본 현재 시각 기준이에요.</p>' + (favs.length ? '<div class="alert note"><b>찜한 곳 ' + favs.length + '개:</b> ' + favs.map(p => esc(p.title)).join(', ') + '</div>' : '') + html + '</div>';
+}
+function addPlaceForm(pid) {
+  const p = placeById(pid); if (!p) return;
+  openSheet('<h2>일정에 추가</h2><p class="sub">' + esc(p.title) + '</p><form id="apf"><div class="row2"><label class="fld"><span>날짜</span><select id="ap_day">' + TRIP.days.map((_, i) => { const d = getDay(i); return '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + d.date.slice(5).replace('-', '/') + ' (' + dayOf(d.date) + ') ' + esc(d.short || '') + '</option>'; }).join('') + '</select></label><label class="fld"><span>시간</span><input id="ap_time" type="time" value="15:00" required></label></div><div class="btns"><button class="btn pri" type="submit">추가</button></div></form>', () => {
+    $('#apf').addEventListener('submit', e => {
+      e.preventDefault();
+      const d = getDay(Number($('#ap_day').value));
+      const it = Object.assign({}, p, { id: 'm' + Date.now().toString(36), time: $('#ap_time').value, mine: true, from: p.id });
+      (S.added[d.id] = S.added[d.id] || []).push(it); save(); closeSheet();
+      cur = Number($('#ap_day').value); renderTop(); render(); toast(d.date.slice(5).replace('-', '/') + ' ' + it.time + '에 추가했어요');
+    });
+  });
+}
+
+/* ---------- 지갑: 환율 · 지출 · 정산 ---------- */
+let rate = cache.get('fx') || 9.3, rateAt = null, rateLive = false;
+async function loadRate() {
+  const c = cache.get('fx', 6 * 3600e3);
+  if (c) { rate = c; rateLive = true; return; }
+  try { const r = await fetch('https://api.frankfurter.app/latest?from=JPY&to=KRW'); const j = await r.json(); if (j && j.rates && j.rates.KRW) { rate = j.rates.KRW; rateAt = j.date; rateLive = true; cache.set('fx', rate); } } catch (e) {}
+}
+const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
+const CATS = ['식비', '디저트·간식', '교통', '입장료·체험', '쇼핑', '숙소', '기타'];
+function renderWallet() {
+  const ex = S.exp || [];
+  const tot = ex.reduce((a, e) => a + e.jpy, 0);
+  const byCat = CATS.map(c => [c, ex.filter(e => e.cat === c).reduce((a, e) => a + e.jpy, 0)]).filter(x => x[1] > 0);
+  const paid = { 근민: 0, 호원: 0 };
+  ex.forEach(e => { if (e.who === '근민' || e.who === '호원') { if (e.split) paid[e.who] += e.jpy; } });
+  const share = ex.filter(e => e.split).reduce((a, e) => a + e.jpy, 0) / 2;
+  const diff = paid['근민'] - share;
+  const settle = Math.abs(diff) < 1 ? '정산할 금액이 없어요' : (diff > 0 ? '호원 → 근민 ' : '근민 → 호원 ') + yen(Math.abs(diff)) + ' (' + won(Math.abs(diff) * rate) + ')';
+  const max = Math.max(1, ...byCat.map(x => x[1]));
+  $('#viewWallet').innerHTML = '<div class="info"><h2>지갑</h2>' +
+    '<div class="box"><h4>환율 ' + (rateLive ? '(실시간)' : '(기본값, 인터넷 연결 시 갱신)') + '</h4><p style="margin:0 0 8px">¥100 = <b>' + won(rate * 100) + '</b>' + (rateAt ? ' <span class="muted">· ' + esc(rateAt) + ' 유럽중앙은행 기준</span>' : '') + '</p><div class="row2"><label class="fld"><span>엔</span><input id="cv_y" inputmode="numeric" placeholder="예: 1230"></label><label class="fld"><span>원</span><input id="cv_w" inputmode="numeric" placeholder="자동 계산"></label></div></div>' +
+    '<div class="box"><h4>지출 기록</h4><form id="exf"><div class="row2"><label class="fld"><span>금액 (엔)</span><input id="ex_y" inputmode="numeric" required placeholder="1230"></label><label class="fld"><span>분류</span><select id="ex_c">' + CATS.map(c => '<option>' + c + '</option>').join('') + '</select></label></div><label class="fld"><span>내용</span><input id="ex_t" placeholder="예: 다루마 징기스칸"></label><div class="row2"><label class="fld"><span>누가 냈나요</span><select id="ex_w"><option>근민</option><option>호원</option></select></label><label class="fld"><span>나눠 내기</span><select id="ex_s"><option value="1">반반</option><option value="0">각자 (정산 제외)</option></select></label></div><div class="btns"><button class="btn pri" type="submit">기록</button></div></form></div>' +
+    '<div class="box"><h4>합계 ' + yen(tot) + ' · ' + won(tot * rate) + '</h4>' + (byCat.length ? byCat.map(([c, v]) => '<div class="bar"><span>' + c + '</span><i style="width:' + (v / max * 100).toFixed(1) + '%"></i><b>' + yen(v) + '</b></div>').join('') : '<p class="muted" style="margin:0">아직 기록이 없어요.</p>') + '<p style="margin:10px 0 0"><b>정산:</b> ' + settle + '</p></div>' +
+    (ex.length ? '<div class="box"><h4>기록 ' + ex.length + '건</h4><div class="tbl"><table><tbody>' + ex.slice().reverse().map(e => '<tr><td>' + esc(e.d.slice(5).replace('-', '/')) + '</td><td>' + esc(e.t || e.cat) + '<br><span class="muted">' + esc(e.cat) + ' · ' + esc(e.who) + (e.split ? ' · 반반' : '') + '</span></td><td style="text-align:right;white-space:nowrap">' + yen(e.jpy) + '<br><span class="muted">' + won(e.jpy * rate) + '</span></td><td><button class="btn" type="button" data-exdel="' + esc(e.id) + '" aria-label="삭제">×</button></td></tr>').join('') + '</tbody></table></div></div>' : '') +
+    '<p class="muted">사전 결제한 항공권·보험은 결제내역 엑셀에 있어요. 여기는 현지에서 쓴 돈만 적어요.</p></div>';
+  const y = $('#cv_y'), w = $('#cv_w');
+  y.oninput = () => { const v = Number(y.value.replace(/[^\d.]/g, '')); w.value = v ? Math.round(v * rate).toLocaleString('ko-KR') : ''; };
+  w.oninput = () => { const v = Number(w.value.replace(/[^\d.]/g, '')); y.value = v ? Math.round(v / rate).toLocaleString('ja-JP') : ''; };
+  $('#exf').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = Number($('#ex_y').value.replace(/[^\d.]/g, '')); if (!v) { toast('금액을 넣어 주세요'); return; }
+    (S.exp = S.exp || []).push({ id: Date.now().toString(36), d: jstDate(), jpy: v, cat: $('#ex_c').value, t: $('#ex_t').value.trim(), who: $('#ex_w').value, split: $('#ex_s').value === '1' });
+    save(); renderWallet(); toast('기록했어요');
+  });
+  $('#viewWallet').querySelectorAll('[data-exdel]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '삭제?'; return; } S.exp = (S.exp || []).filter(e => e.id !== b.dataset.exdel); save(); renderWallet(); });
+}
+
+/* ---------- 체크리스트 ---------- */
+const CHECKS = {
+  before: { t: '출발 전 할 일', items: ['Visit Japan Web 등록 (입국·세관 QR)', '삿포로역 근처 호텔 예약', '카파 라이너(조잔케이 버스) 왕복 예약', '아사히카와 날: 대중교통 vs 1일 버스투어 결정', '로밍·eSIM 준비', '엔화 환전 또는 트래블카드', '교통카드 준비 (아이폰 Suica 또는 실물 카드)', '조잔케이 유키토로 2027 일정 확인', '아사히야마 동물원 펭귄 산책 시작 여부 확인', '위탁 수하물 추가 여부 결정 (에어부산은 1/24 16:30까지)', '앱을 휴대폰 홈 화면에 추가'] },
+  pack: { t: '짐 싸기', items: ['여권', '롱패딩', '방수·미끄럼 방지 신발 또는 신발 아이젠', '장갑·귀마개·목도리', '붙이는 핫팩', '썰매용 방수 바지·여벌 양말', '보조배터리', '충전기 (일본은 110V, 11자 돼지코)', '상비약 (감기약·소화제)', '립밤·핸드크림 (건조함)', '선글라스 (눈 반사)', '에코백 (편의점 봉투 유료)'] }
+};
+function checklistHtml() {
+  S.check = S.check || {};
+  return Object.entries(CHECKS).map(([k, c]) => { const done = c.items.filter((_, i) => S.check[k + i]).length; return '<h3>' + c.t + ' <span class="muted" style="font-size:14px">' + done + '/' + c.items.length + '</span></h3><div class="cl">' + c.items.map((t, i) => '<label class="ck"><input type="checkbox" data-ck="' + k + i + '"' + (S.check[k + i] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>').join('') + '</div>'; }).join('');
+}
+
+/* ---------- 지금 카드 (여행 당일) ---------- */
+function nowCard(day, items) {
+  if (!isTripToday(day)) return '';
+  const m = jstMin();
+  const next = items.find(it => toMin(it.time) > m);
+  const curIt = items.filter(it => toMin(it.time) <= m).pop();
+  let h = '<div class="nowcard"><span class="lbl">지금 ' + fmt(m) + '</span>';
+  if (curIt) h += '<b>' + esc(curIt.title) + '</b>';
+  if (next) {
+    const left = toMin(next.time) - m;
+    h += '<div>다음: <b>' + esc(next.time) + ' ' + esc(next.title) + '</b> · ' + dur(left) + ' 남음</div>';
+    if (next.ride && next.ride.freq) { const d = nextDeps(next.ride, m, 1)[0]; if (d != null) h += '<div>' + esc(next.ride.line) + ' 다음 출발 약 ' + fmt(d) + ' (' + (d - m) + '분 후, 추정)</div>'; }
+  } else h += '<div>오늘 일정은 끝났어요. 푹 쉬어요.</div>';
+  return h + '</div>';
+}
+
 /* ---------- 이벤트 ---------- */
+$('#viewSaved').addEventListener('click', e => {
+  const a = e.target.closest('[data-place]'); if (a) { detail(a.dataset.place); return; }
+  const f = e.target.closest('[data-fav]'); if (f) { S.fav = S.fav || {}; if (S.fav[f.dataset.fav]) delete S.fav[f.dataset.fav]; else S.fav[f.dataset.fav] = 1; save(); renderSaved(); return; }
+  const ad = e.target.closest('[data-addp]'); if (ad) addPlaceForm(ad.dataset.addp);
+});
 $('#route').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; cur = Number(b.dataset.day); try { history.replaceState(null, '', '#d' + (cur + 1)); } catch (x) {} renderTop(); render(); window.scrollTo({ top: 0 }); });
 $('#timeline').addEventListener('click', e => { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); });
 $('#timeline').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); } });
@@ -393,6 +491,8 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== b.dataset.view; });
   if (b.dataset.view === 'viewMap') renderMap();
   if (b.dataset.view === 'viewInfo') renderInfo();
+  if (b.dataset.view === 'viewSaved') renderSaved();
+  if (b.dataset.view === 'viewWallet') { renderWallet(); loadRate().then(() => { if (!$('#viewWallet').hidden) renderWallet(); }); }
   window.scrollTo({ top: 0 });
 });
 

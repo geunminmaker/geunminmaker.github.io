@@ -36,6 +36,7 @@
 <main id="main">
   <section id="viewPlan" class="view">
     <div class="dayhead" id="dayHead"></div>
+    <div id="nowSlot"></div>
     <ol class="tl" id="timeline"></ol>
     <button class="add" id="addBtn" type="button">+ 이 날에 일정 추가</button>
   </section>
@@ -44,13 +45,17 @@
     <div id="bigMap" class="bigmap"></div>
     <p class="nomap" id="bigMapOff" hidden>지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>
   </section>
+  <section id="viewSaved" class="view" hidden></section>
+  <section id="viewWallet" class="view" hidden></section>
   <section id="viewInfo" class="view" hidden></section>
 </main>
 
 <nav class="tabs" aria-label="화면">
   <button type="button" data-view="viewPlan" class="on">일정</button>
   <button type="button" data-view="viewMap">지도</button>
-  <button type="button" data-view="viewInfo">정보·설정</button>
+  <button type="button" data-view="viewSaved">가볼곳</button>
+  <button type="button" data-view="viewWallet">지갑</button>
+  <button type="button" data-view="viewInfo">정보</button>
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -62,6 +67,7 @@
 
 <script src="data.js"></script>
 <script src="info.js"></script>
+<script src="places.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
