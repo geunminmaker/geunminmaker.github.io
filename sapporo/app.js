@@ -969,6 +969,23 @@ function bindPriceCalc() {
   };
   f.forEach(x => { x.oninput = run; x.onchange = run; }); run();
 }
+/* 목표 환율: ¥100당 원이 이 값 이하로 내려가면 알려 줌 (출발 전 환전 타이밍) */
+function fxTargetHtml() {
+  const t = Number(S.fxTarget) || 0, now = rate * 100, hit = t && rateLive && now <= t;
+  return '<details class="fxtg"' + (t ? ' open' : '') + '><summary>목표 환율 알림' + (t ? ' · ¥100 = ' + won(t) + ' 이하' : '') + '</summary>' +
+    (hit ? '<p class="okmsg" style="margin:6px 0">지금 ' + won(now) + '이에요. 목표보다 싸서 환전하기 좋은 때예요</p>' : t ? '<p class="muted" style="margin:6px 0">지금 ' + won(now) + ' · 목표까지 ' + won(now - t) + ' 더 내려가야 해요</p>' : '') +
+    '<div class="row2"><label class="fld"><span>¥100당 원</span><input id="fxT" inputmode="numeric" value="' + (t || '') + '" placeholder="예: ' + Math.floor(now / 10) * 10 + '"></label><div class="btns" style="align-self:end"><button type="button" class="btn sm" id="fxTSave">저장</button></div></div>' +
+    '<p class="muted" style="margin:6px 0 0">앱을 열 때 실시간 환율이 이 값 이하면 일정 탭에 한 번 알려 줘요(하루 한 번). 은행·환전 앱 환율은 여기보다 조금 비싸요.</p></details>';
+}
+function bindFxTarget() {
+  const b = $('#fxTSave'); if (!b) return;
+  b.onclick = () => { const v = Number($('#fxT').value.replace(/[^\d.]/g, '')); if (v) S.fxTarget = v; else delete S.fxTarget; save(); renderWallet(); toast(v ? '목표 환율을 저장했어요' : '목표 환율을 지웠어요'); };
+}
+function fxTargetCheck() {
+  const t = Number(S.fxTarget); if (!t || !rateLive || rate * 100 > t) return;
+  if (S.fxToastDay === jstDate()) return; S.fxToastDay = jstDate(); save();
+  toast('환율 알림: ¥100 = ' + won(rate * 100) + ' (목표 ' + won(t) + ' 이하)');
+}
 function renderWallet() {
   const ex = S.exp || [];
   const tot = ex.reduce((a, e) => a + e.jpy, 0);
@@ -980,7 +997,7 @@ function renderWallet() {
   const settle = Math.abs(diff) < 1 ? '정산할 금액이 없어요' : (diff > 0 ? '호원 → 근민 ' : '근민 → 호원 ') + yen(Math.abs(diff)) + ' (' + won(Math.abs(diff) * rate) + ')';
   const max = Math.max(1, ...byCat.map(x => x[1]));
   $('#viewWallet').innerHTML = '<div class="info"><h2>지갑</h2>' +
-    '<div class="box"><h4>환율 ' + (rateLive ? '(실시간)' : '(기본값, 인터넷 연결 시 갱신)') + '</h4><p style="margin:0 0 8px">¥100 = <b>' + won(rate * 100) + '</b>' + (rateAt ? ' <span class="muted">· ' + esc(rateAt) + ' 유럽중앙은행 기준</span>' : '') + '</p><div class="row2"><label class="fld"><span>엔</span><input id="cv_y" inputmode="numeric" placeholder="예: 1230"></label><label class="fld"><span>원</span><input id="cv_w" inputmode="numeric" placeholder="자동 계산"></label></div><details class="fxtab"><summary>자주 보는 금액 한눈에</summary><div class="fxg">' + [100, 210, 500, 1000, 1500, 2000, 3000, 5000, 8000, 10000, 20000, 50000].map(v => '<span><b>' + yen(v) + '</b>' + won(v * rate) + '</span>').join('') + '</div><p class="muted" style="margin:6px 0 0">빨리 계산: 엔에 0을 하나 붙이고 ' + (rate < 10 ? '조금 빼면' : '조금 더하면') + ' 원 (¥1,000 ≈ ' + won(1000 * rate) + ')</p></details></div>' +
+    '<div class="box"><h4>환율 ' + (rateLive ? '(실시간)' : '(기본값, 인터넷 연결 시 갱신)') + '</h4><p style="margin:0 0 8px">¥100 = <b>' + won(rate * 100) + '</b>' + (rateAt ? ' <span class="muted">· ' + esc(rateAt) + ' 유럽중앙은행 기준</span>' : '') + '</p>' + fxTargetHtml() + '<div class="row2"><label class="fld"><span>엔</span><input id="cv_y" inputmode="numeric" placeholder="예: 1230"></label><label class="fld"><span>원</span><input id="cv_w" inputmode="numeric" placeholder="자동 계산"></label></div><details class="fxtab"><summary>자주 보는 금액 한눈에</summary><div class="fxg">' + [100, 210, 500, 1000, 1500, 2000, 3000, 5000, 8000, 10000, 20000, 50000].map(v => '<span><b>' + yen(v) + '</b>' + won(v * rate) + '</span>').join('') + '</div><p class="muted" style="margin:6px 0 0">빨리 계산: 엔에 0을 하나 붙이고 ' + (rate < 10 ? '조금 빼면' : '조금 더하면') + ' 원 (¥1,000 ≈ ' + won(1000 * rate) + ')</p></details></div>' +
     (fxTrendHtml() ? '<div class="box"><h4>환율 흐름</h4>' + fxTrendHtml() + '</div>' : '') + priceCalcHtml() + '<div class="box"><h4>지출 기록</h4><form id="exf"><div class="row2"><label class="fld"><span>금액 (엔)</span><input id="ex_y" inputmode="numeric" required placeholder="1230"></label><label class="fld"><span>분류</span><select id="ex_c">' + CATS.map(c => '<option>' + c + '</option>').join('') + '</select></label></div><label class="fld"><span>내용</span><input id="ex_t" placeholder="예: 다루마 징기스칸"></label><div class="row2"><label class="fld"><span>누가 냈나요</span><select id="ex_w"><option>근민</option><option>호원</option></select></label><label class="fld"><span>나눠 내기</span><select id="ex_s"><option value="1">반반</option><option value="0">각자 (정산 제외)</option></select></label><label class="fld"><span>면세 구매</span><select id="ex_tf"><option value="0">아니오</option><option value="1">예 (출국 때 세관 확인)</option></select></label></div><label class="fld"><span>결제</span><select id="ex_p"><option value="cash">현금</option><option value="card">카드</option><option value="ic">교통카드</option></select></label><div class="btns"><button class="btn pri" type="submit">기록</button></div></form></div>' + cashHtml(ex) +
     (() => { const est = TRIP.days.map((_, i) => { const d = getDay(i); return dayItems(d).reduce((a, it) => a + (it.cost || 0), 0) * 2; }); const all = est.reduce((a, b) => a + b, 0); return '<div class="box"><h4>현지 예상 경비 (2인, 쇼핑 제외)</h4>' + est.map((v, i) => '<div class="bar"><span>' + (i + 1) + '일차</span><i style="width:' + (v / Math.max(1, ...est) * 100).toFixed(1) + '%;background:var(--iceink)"></i><b>' + yen(v) + '</b></div>').join('') + '<p style="margin:8px 0 0"><b>합계 ' + yen(all) + ' · 약 ' + won(all * rate) + '</b><br><span class="muted">지금까지 쓴 돈 ' + yen(tot) + ' (' + (all ? Math.round(tot / all * 100) : 0) + '%)</span></p>' + (() => { const per = all / 2, cash = Math.ceil((per * 0.3 + 10000) / 5000) * 5000; return '<details class="fxg" style="margin-top:8px"><summary><b>환전은 얼마나?</b> <span class="muted">1인 현금 약 ' + yen(cash) + '</span></summary><p style="margin:6px 0 0">1인 예상 경비는 약 ' + yen(per) + ' (' + won(per * rate) + ')이에요. 식당·편의점·JR은 대부분 카드나 교통카드가 되지만, 현금만 받는 곳(니조 시장 일부 가게, 아사히카와 동물원 버스, 작은 라멘집)과 비상용을 생각해서 1인 <b>' + yen(cash) + '</b> 정도를 현금으로 들고 가는 걸 추천해요. 쇼핑은 따로.</p><p class="muted" style="margin:4px 0 0;font-size:13px">계산: 1인 예상 경비의 30% + ¥10,000을 ¥5,000 단위로 올림 (앱이 정한 대략값). 남은 엔은 공항 편의점에서 쓰거나 다음 여행용으로.</p></details>'; })() + '</div>'; })() +
     '<div class="box"><h4>합계 ' + yen(tot) + ' · ' + won(tot * rate) + '</h4>' + (byCat.length ? byCat.map(([c, v]) => '<div class="bar"><span>' + c + '</span><i style="width:' + (v / max * 100).toFixed(1) + '%"></i><b>' + yen(v) + '</b></div>').join('') : '<p class="muted" style="margin:0">아직 기록이 없어요.</p>') + '<p style="margin:10px 0 0"><b>정산:</b> ' + settle + '</p>' + (ex.length ? '<div class="btns"><button type="button" class="btn sm" id="settleShare">정산 내역 보내기</button></div>' : '') + '</div>' + budgetBox(tot) +
@@ -989,7 +1006,7 @@ function renderWallet() {
     (ex.length ? '<div class="btns"><button type="button" class="btn" id="exCsv">지출 기록 엑셀(CSV)로 저장</button></div>' : '') +
     '<p class="muted">사전 결제한 항공권·보험은 결제내역 엑셀에 있어요. 여기는 현지에서 쓴 돈만 적어요.</p></div>';
   const bf = $('#bdForm'); if (bf) bf.addEventListener('submit', e => { e.preventDefault(); const v = Number($('#bd_y').value.replace(/[^\d.]/g, '')); if (v) S.budget = v; else delete S.budget; save(); renderWallet(); toast(v ? '예산을 저장했어요' : '예산을 지웠어요'); });
-  bindGifts(); bindBag(); bindIc(); bindPriceCalc();
+  bindGifts(); bindBag(); bindIc(); bindPriceCalc(); bindFxTarget();
   $('#viewWallet').querySelectorAll('[data-cash]').forEach(i => i.onchange = () => { const v = i.value.replace(/[^\d]/g, ''); S.cash = S.cash || {}; if (v !== '') S.cash[i.dataset.cash] = Number(v); else delete S.cash[i.dataset.cash]; save(); renderWallet(); });
   $('#viewWallet').querySelectorAll('[data-exed]').forEach(b => b.onclick = () => { const e = (S.exp || []).find(x => x.id === b.dataset.exed); if (!e) return;
     openSheet('<h2>지출 고치기</h2><form id="eef"><div class="row2"><label class="fld"><span>금액 (엔)</span><input id="ee_y" inputmode="numeric" value="' + e.jpy + '"></label><label class="fld"><span>분류</span><select id="ee_c">' + CATS.map(c => '<option' + (c === e.cat ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label></div><label class="fld"><span>내용</span><input id="ee_t" value="' + esc(e.t || '') + '"></label><div class="row2"><label class="fld"><span>누가 냈나요</span><select id="ee_w">' + ['근민', '호원'].map(w => '<option' + (w === e.who ? ' selected' : '') + '>' + w + '</option>').join('') + '</select></label><label class="fld"><span>나눠 내기</span><select id="ee_s"><option value="1"' + (e.split ? ' selected' : '') + '>반반</option><option value="0"' + (e.split ? '' : ' selected') + '>각자</option></select></label></div><div class="row2"><label class="fld"><span>날짜</span><input id="ee_d" type="date" value="' + e.d + '"></label><label class="fld"><span>결제</span><select id="ee_p">' + [['', '-'], ['cash', '현금'], ['card', '카드'], ['ic', '교통카드']].map(([k, t]) => '<option value="' + k + '"' + ((e.pay || '') === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label></div><div class="btns"><button class="btn pri">저장</button></div></form>', () => {
@@ -1438,7 +1455,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 cur = pickDefaultDay();
 renderTop(); render();
 try { const m = location.hash.match(/^#i=([\w-]+)$/); if (m) { const f = findItem(m[1]); if (f && !f.isPlace) { cur = f.day.slot; renderTop(); render(); } detail(m[1]); } } catch (e) {}
-loadRate().then(render);
+loadRate().then(() => { render(); fxTargetCheck(); });
 checkShareLink();
 loadWeather();
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}

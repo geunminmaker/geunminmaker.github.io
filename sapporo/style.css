@@ -283,3 +283,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .hcmp table{font-size:13px}.hcmp tbody th{min-width:7.5em;word-break:keep-all}.hcmp th,.hcmp td{padding:6px 3px}
 .nowcard.meet.soon{outline:2px solid #e8590c}
 .comp{text-align:center;padding:8px 0}.comp svg{display:block;margin:0 auto}#compArrow{transition:transform .25s}.compd{font-size:22px;font-weight:700;margin:10px 0 4px}
+.fxtg{margin:0 0 8px}.fxtg summary{cursor:pointer;font-size:14px;color:var(--mut)}.okmsg{color:var(--head);font-weight:700}
