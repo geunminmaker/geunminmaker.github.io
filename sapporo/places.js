@@ -23,7 +23,7 @@ window.PLACES = [
     { id: 'p_hokudai', type: 'sight', title: '홋카이도 대학 캠퍼스 설경', sub: '삿포로역 북쪽 도보 10분 · 무료', desc: '넓은 캠퍼스에 눈이 쌓여서 조용히 산책하기 좋아요. 포플러 가로수길과 오래된 건물 사이 설경이 예뻐요. 학생들 공간이니 건물 안에는 들어가지 말고, 해 지기 전(16:40 전)에 가기.', lat: 43.0730, lon: 141.3460, wiki: '北海道大学' }
   ] },
   { g: '삿포로 디저트 · 카페', items: [
-    { id: 'p_rokkatei', type: 'dessert', title: '롯카테이 삿포로 본점', sub: '버터샌드 · 2층 카페 본점 한정 메뉴', lat: 43.0664, lon: 141.3524, wiki: '六花亭', hours: { o: '10:30', c: '17:30' }, check: true },
+    { id: 'p_rokkatei', type: 'dessert', title: '롯카테이 삿포로 본점', sub: '버터샌드 · 2층 카페(16:30까지, 수 휴무) 본점 한정 메뉴', lat: 43.0664, lon: 141.3524, wiki: '六花亭', hours: { o: '10:00', c: '17:30', note: '카페 10:30~16:30, 수요일 휴무' }, check: true },
     { id: 'p_kitakaro', type: 'dessert', title: '기타카로 삿포로 본관', sub: '슈크림·바움쿠헨 · 옛 도서관 건물 · 카페는 화요일 휴무', lat: 43.0640, lon: 141.3490, wiki: '北菓楼', hours: { o: '10:00', c: '18:00', note: '카페 11:00~16:00, 화요일 휴무' } },
     { id: 'p_yukijirushi', type: 'dessert', title: '유키지루시 파라 본점', sub: '1961년부터 이어온 홋카이도 우유 파르페', lat: 43.0636, lon: 141.3536, wiki: '雪印パーラー', hours: { o: '10:00', c: '19:00' }, check: true },
     { id: 'p_kinotoya', type: 'dessert', title: '키노토야 오도리공원점', sub: '오도리 빗세 1층 · 한정 오무 파르페 ¥880 · 우유 소프트크림', lat: 43.0607, lon: 141.3547, wiki: 'きのとや', hours: { o: '10:00', c: '20:00' }, check: true },
@@ -33,7 +33,7 @@ window.PLACES = [
   ] },
   { g: '삿포로 맛집 더 보기', items: [
     { id: 'p_sumire', type: 'food', title: '스미레 스스키노점', sub: '진한 미소라멘의 대표 · 저녁 17:30~00:30만', lat: 43.0560, lon: 141.3530, wiki: 'すみれ (ラーメン)', hours: { o: '17:30', c: '00:30' }, check: true },
-    { id: 'p_keyaki', type: 'food', title: '미소라멘 케야키', sub: '스스키노 · 새벽까지 영업', lat: 43.0555, lon: 141.3540, wiki: '味噌ラーメン', hours: { o: '10:30', c: '03:00' }, check: true },
+    { id: 'p_keyaki', type: 'food', title: '미소라멘 케야키', sub: '스스키노 남6조 서3 · 새벽 2시까지 · 현금만', lat: 43.0535, lon: 141.3540, wiki: '味噌ラーメン', hours: { o: '10:30', c: '02:00', note: '평일 16:00~17:00 쉬는 시간' }, check: true },
     { id: 'p_shingen', type: 'food', title: '라멘 신겐', sub: '현지인 줄 서는 미소라멘', lat: 43.0538, lon: 141.3480, wiki: '味噌ラーメン', check: true },
     { id: 'p_kani', type: 'food', title: '카니 혼케 삿포로역 앞 본점', sub: '게 코스 요리 · 특별한 저녁', lat: 43.0658, lon: 141.3524, wiki: 'かに本家', hours: { o: '11:30', c: '22:00' }, check: true },
     { id: 'p_beergarden', type: 'food', title: '삿포로 맥주원 징기스칸', sub: '붉은 벽돌 홀 · 생맥주', lat: 43.0711, lon: 141.3690, wiki: 'サッポロビール博物館', hours: { o: '11:30', c: '22:00' }, check: true },
