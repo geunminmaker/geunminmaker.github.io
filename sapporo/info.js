@@ -184,6 +184,7 @@ window.INFO_HTML = `
 <li>추운 바깥에서 따뜻한 실내로 들어가면 렌즈에 김이 서려요. 몇 분 지나면 사라지니 닦지 말고 기다리기.</li>
 <li>눈 풍경은 사진이 어둡게 나와요. 화면을 눌러 밝기(노출)를 조금 올리면 하얀 눈이 하얗게 나와요.</li>
 <li>터치 되는 장갑이 있으면 편해요. 청의호수 라이트업은 야간 모드, 손을 난간에 기대 흔들림 줄이기.</li>
+<li>배터리가 모자라면: 편의점·역·쇼핑몰에 있는 보조배터리 대여기 ChargeSPOT(차지스팟)을 쓸 수 있어요. 앱 깔고 결제 카드 등록 → 빌리고, 다른 곳 기계에 반납. 요금은 앱에서 확인. 카페에서 충전하고 싶으면 아래 일본어 "여기서 충전해도 돼요?"</li>
 </ul>
 
 <h3>눈길·빙판길 걷는 법</h3>
@@ -405,6 +406,10 @@ window.INFO_HTML = `
 <dt>호텔: 택시 불러 주세요</dt><dd><button type="button" class="sayb" data-say="タクシーを呼んでください">🔊 타쿠시오 욘데 쿠다사이 <span class="muted">(タクシーを呼んでください)</span></button></dd>
 <dt>호텔: 아침은 몇 시부터예요?</dt><dd><button type="button" class="sayb" data-say="朝食は何時からですか">🔊 쵸쇼쿠와 난지카라 데스카 <span class="muted">(朝食は何時からですか)</span></button></dd>
 <dt>호텔: 와이파이 비밀번호가 뭐예요?</dt><dd><button type="button" class="sayb" data-say="Wi-Fiのパスワードは何ですか">🔊 와이파이노 파스와도와 난데스카 <span class="muted">(Wi-Fiのパスワードは何ですか)</span></button></dd>
+<dt>카페·식당: 여기서 충전해도 돼요?</dt><dd><button type="button" class="sayb" data-say="ここで充電してもいいですか">🔊 코코데 쥬우뎅 시테모 이이데스카 <span class="muted">(ここで充電してもいいですか)</span></button></dd>
+<dt>콘센트 있어요?</dt><dd><button type="button" class="sayb" data-say="コンセントはありますか">🔊 콘센토와 아리마스카 <span class="muted">(コンセントはありますか)</span></button></dd>
+<dt>호텔: 충전기(케이블) 빌릴 수 있어요?</dt><dd><button type="button" class="sayb" data-say="充電器を借りられますか">🔊 쥬우뎅키오 카리라레마스카 <span class="muted">(充電器を借りられますか)</span></button></dd>
+<dt>휴대폰 배터리가 없어요</dt><dd><button type="button" class="sayb" data-say="スマホの電池が切れそうです">🔊 스마호노 덴치가 키레소오데스 <span class="muted">(スマホの電池が切れそうです)</span></button></dd>
 <dt>충전해 주세요 (교통카드)</dt><dd><button type="button" class="sayb" data-say="チャージをお願いします">🔊 챠지오 오네가이시마스 <span class="muted">(チャージをお願いします)</span></button></dd>
 <dt>식당: 한국어(영어) 메뉴 있어요?</dt><dd><button type="button" class="sayb" data-say="韓国語か英語のメニューはありますか">🔊 칸코쿠고카 에이고노 메뉴와 아리마스카? <span class="muted">(韓国語か英語のメニューはありますか)</span></button></dd>
 <dt>식당: 2인분이요</dt><dd><button type="button" class="sayb" data-say="二人前お願いします">🔊 니닌마에 오네가이시마스 <span class="muted">(二人前お願いします)</span></button></dd>
