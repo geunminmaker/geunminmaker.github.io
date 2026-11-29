@@ -134,8 +134,8 @@ main{max-width:760px;margin:0 auto;padding:18px max(5vw,16px,env(safe-area-inset
 .opt.on{border:2px solid var(--jr)}
 .opt b{display:block}
 .opt span{font-size:14px;color:var(--mut)}
-ul.tips{margin:6px 0 0;padding-left:20px}
-ul.tips li{margin:4px 0}
+ul.tips,ol.tips{margin:6px 0 0;padding-left:20px}
+ul.tips li,ol.tips li{margin:4px 0}
 .fld{display:block;margin:10px 0}
 .fld span{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .fld input,.fld textarea,.fld select{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
