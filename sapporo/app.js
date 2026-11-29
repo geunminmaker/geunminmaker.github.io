@@ -1536,7 +1536,7 @@ function nowCard(day, items) {
   const ht = S.hotel && placeById(S.hotel);
   if (ht) h += '<div class="btns" style="margin-top:6px"><a class="btn sm" href="' + esc(gdir(null, ht, 'transit')) + '" target="_blank" rel="noopener">숙소로 가는 길</a><button type="button" class="btn sm" id="hotelTaxi">택시 기사님께 숙소 보여주기</button></div>';
   const lastRide = items.filter(it => it.ride && it.ride.last && toMin(it.time) >= m - 15).map(it => ({ it, l: toMin(it.ride.last) })).filter(x => x.l >= m && x.l - m <= 120).sort((a, b) => a.l - b.l)[0];
-  h += '<div class="btns" style="margin-top:6px"><button type="button" class="btn sm" data-hello="1">가족에게 안부 보내기</button></div>';
+  h += '<div class="btns" style="margin-top:6px"><button type="button" class="btn sm" data-hello="1">가족에게 안부 보내기</button>' + (next ? '<button type="button" class="btn sm" data-shift="1">늦어졌어요 (일정 밀기)</button>' : '') + '</div>';
   if (lastRide) h += '<div class="warn">막차 주의: ' + esc(lastRide.it.ride.line) + ' 마지막 출발 ' + esc(lastRide.it.ride.last) + ' (' + dur(lastRide.l - m) + ' 남음, 시간표 기준)</div>';
   return h + '</div>';
 }
@@ -1655,4 +1655,10 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
     else if (k === 'wx') { closeSheet(); document.querySelector('.tabs [data-view="viewPlan"]').click(); const t = TRIP.days.findIndex(d => d.date === jstDate()); const r = t >= 0 && document.querySelector('#route [data-day="' + t + '"]'); if (r) r.click(); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 80); }
   });
 })();
+/* 지금 카드의 "늦어졌어요" → 기존 시간 밀기 화면 */
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-shift]')) return;
+  const i = TRIP.days.findIndex(d => d.date === jstDate()); if (i < 0) return;
+  const day = getDay(i); shiftForm(day, dayItems(day));
+});
 }
