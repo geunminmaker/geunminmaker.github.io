@@ -119,6 +119,21 @@ window.INFO_HTML = `
 <dt>営業中 / 定休日</dt><dd>영업 중 / 정기 휴일</dd>
 </dl>
 </details>
+<details class="guide"><summary><b>점원이 하는 말 알아듣기 (편의점·식당)</b></summary>
+<dl class="kv">
+<dt><button type="button" class="sayb" data-say="温めますか?">🔊 温めますか?</button></dt><dd>데워 드릴까요? (도시락·빵) <span class="muted">(아타타메마스카)</span> → 대답: はい、お願いします (네) / 大丈夫です (괜찮아요)</dd>
+<dt><button type="button" class="sayb" data-say="袋はご利用ですか?">🔊 袋はご利用ですか?</button></dt><dd>봉투 쓰세요? (유료 ¥3~5) <span class="muted">(후쿠로와 고리요-데스카)</span> → 대답: お願いします / 大丈夫です</dd>
+<dt><button type="button" class="sayb" data-say="お箸(スプーン)はおつけしますか?">🔊 お箸(スプーン)はおつけしますか?</button></dt><dd>젓가락(숟가락) 넣어 드릴까요? <span class="muted">(오하시와 오츠케시마스카)</span> → 대답: 2つお願いします (두 개요)</dd>
+<dt><button type="button" class="sayb" data-say="ポイントカードはお持ちですか?">🔊 ポイントカードはお持ちですか?</button></dt><dd>포인트 카드 있으세요? <span class="muted">(포인토 카도와 오모치데스카)</span> → 대답: ないです (없어요)</dd>
+<dt><button type="button" class="sayb" data-say="お支払いは?">🔊 お支払いは?</button></dt><dd>결제는 어떻게 하세요? <span class="muted">(오시하라이와)</span> → 대답: カードで (카드로) / 現金で (현금으로)</dd>
+<dt><button type="button" class="sayb" data-say="レシートはご利用ですか?">🔊 レシートはご利用ですか?</button></dt><dd>영수증 필요하세요? <span class="muted">(레시토와 고리요-데스카)</span> → 대답: お願いします / 大丈夫です</dd>
+<dt><button type="button" class="sayb" data-say="何名様ですか?">🔊 何名様ですか?</button></dt><dd>몇 분이세요? (식당 입구) <span class="muted">(난메-사마데스카)</span> → 대답: 2人です (후타리데스)</dd>
+<dt><button type="button" class="sayb" data-say="少々お待ちください">🔊 少々お待ちください</button></dt><dd>잠시만 기다려 주세요 <span class="muted">(쇼-쇼- 오마치 쿠다사이)</span></dd>
+<dt><button type="button" class="sayb" data-say="お決まりですか?">🔊 お決まりですか?</button></dt><dd>주문 정하셨어요? <span class="muted">(오키마리데스카)</span> → 대답: まだです (아직이요) / これください</dd>
+<dt><button type="button" class="sayb" data-say="お会計はレジでお願いします">🔊 お会計はレジでお願いします</button></dt><dd>계산은 계산대에서 해 주세요 <span class="muted">(오카이케-와 레지데)</span></dd>
+</dl>
+<p class="muted">🔊를 눌러 미리 들어 두면 실제로 들을 때 덜 당황해요.</p>
+</details>
 
 <h3>지하철·노면전차 한눈에</h3>
 <div class="subway"><svg viewBox="0 0 340 312" role="img" aria-label="삿포로 지하철 노선 개념도">
