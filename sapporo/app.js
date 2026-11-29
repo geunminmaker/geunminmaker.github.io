@@ -178,7 +178,8 @@ function makeMap(el, pts, line) {
     pts.forEach((p, i) => {
       const icon = L.divIcon({ className: '', html: '<div class="num" style="background:' + (p.c || '#00965a') + '">' + (p.n || i + 1) + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
       const mk = L.marker([p.lat, p.lon], { icon }).addTo(m);
-      if (p.label) mk.bindPopup(esc(p.label));
+      if (p.label) mk.bindPopup(esc(p.label) + (p.id ? '<br><button type="button" class="lnk" data-mapdet="1">자세히 보기</button>' : ''));
+      if (p.id) mk.on('popupopen', e => { const b = e.popup.getElement().querySelector('[data-mapdet]'); if (b) b.onclick = () => detail(p.id); });
     });
     if (line && ll.length > 1) L.polyline(ll, { color: '#00965a', weight: 4, dashArray: '6 8' }).addTo(m);
     const fit = () => { if (ll.length > 1) m.fitBounds(ll, { padding: [30, 30], maxZoom: 16 }); else if (ll.length) m.setView(ll[0], 15); };
@@ -400,15 +401,15 @@ function renderMap() {
   let pts, line = true;
   if (mapMode === 'all') {
     $('#mapTitle').textContent = '여행 전체 · 날짜별 색';
-    pts = []; TRIP.days.forEach((_, i) => { const d = getDay(i); dayItems(d).filter(it => it.lat).forEach(it => pts.push({ lat: it.lat, lon: it.lon, n: i + 1, label: (i + 1) + '일차 ' + it.time + ' ' + it.title, c: DAYC[i] })); });
+    pts = []; TRIP.days.forEach((_, i) => { const d = getDay(i); dayItems(d).filter(it => it.lat).forEach(it => pts.push({ id: it.id, lat: it.lat, lon: it.lon, n: i + 1, label: (i + 1) + '일차 ' + it.time + ' ' + it.title, c: DAYC[i] })); });
     line = false;
   } else if (mapMode === 'fav') {
     $('#mapTitle').textContent = '가볼 만한 곳 (♥ 찜한 곳은 빨간색)';
-    pts = []; (window.PLACES || []).forEach(g => g.items.forEach(p => pts.push({ lat: p.lat, lon: p.lon, n: S.fav && S.fav[p.id] ? '♥' : '·', label: p.title + ' · ' + (p.sub || ''), c: S.fav && S.fav[p.id] ? '#d93a2b' : '#5f6f68' })));
+    pts = []; (window.PLACES || []).forEach(g => g.items.forEach(p => pts.push({ id: p.id, lat: p.lat, lon: p.lon, n: S.fav && S.fav[p.id] ? '♥' : '·', label: p.title + ' · ' + (p.sub || ''), c: S.fav && S.fav[p.id] ? '#d93a2b' : '#5f6f68' })));
     line = false;
   } else {
     $('#mapTitle').textContent = (cur + 1) + '일차 · ' + day.title;
-    pts = dayItems(day).filter(it => it.lat).map((it, i) => ({ lat: it.lat, lon: it.lon, n: i + 1, label: it.time + ' ' + it.title, c: (TYPES[it.type] || TYPES.etc).c }));
+    pts = dayItems(day).filter(it => it.lat).map((it, i) => ({ id: it.id, lat: it.lat, lon: it.lon, n: i + 1, label: it.time + ' ' + it.title, c: (TYPES[it.type] || TYPES.etc).c }));
   }
   if (bigMap) { bigMap.remove(); bigMap = null; meMarker = null; }
   const el = $('#bigMap'); el.innerHTML = '';
