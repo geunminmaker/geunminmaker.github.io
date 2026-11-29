@@ -239,6 +239,7 @@ function render() {
   $('#dayHead').innerHTML = '<div class="date">' + day.date.replace(/-/g, '.') + ' (' + dayOf(day.date) + ') · ' + (cur + 1) + '일차</div><h2>' + esc(day.title) + '</h2>' + wxHtml + alert +
     (hasAlt ? '<div class="planbar"><span class="muted" style="font-size:14px">일정 버전</span><div class="seg" id="planSeg">' + [['auto', '자동'], ['A', 'Plan A'], ['B', 'Plan B']].concat(Object.entries((TRIP.variants || {})[day.id] || {}).map(([k, v]) => [k, v.label])).map(([v, l]) => '<button type="button" data-plan="' + v + '" class="' + (p === v ? 'on' : '') + '">' + l + (v === 'auto' && p === 'auto' ? ' (' + plan + ')' : '') + '</button>').join('') + '</div></div>' : '') +
     (day.note && plan !== 'B' ? '<div class="alert note">' + esc(day.note) + '</div>' : '');
+  { const pb = $('#dayHead .planbar'); if (pb) { pb.insertAdjacentHTML('beforeend', '<button type="button" class="btn sm" id="cmpBtn">버전 비교</button>'); $('#cmpBtn').onclick = () => planCompare(day); } }
   const today = isTripToday(day), nowM = jstMin();
   const items = dayItems(day).map(it => resolve(day, it));
   let nowIdx = -1;
@@ -419,6 +420,22 @@ function showMe(c) {
   $('#meInfo').textContent = best ? '가장 가까운 ' + (cur + 1) + '일차 일정: ' + best.it.title + ' · 약 ' + (best.d < 1 ? Math.round(best.d * 1000) + 'm' : best.d.toFixed(1) + 'km') : '';
 }
 /* 하루 걷는 거리 추정: 도보 이동 + 가까운(1.5km 미만) 장소 사이를 걸었다고 보고 직선거리 x1.3 */
+/* 일정 버전 비교 (Plan A / Plan B / 투어 버전) */
+function planCompare(day) {
+  const keep = S.plan[day.id];
+  const keys = ['A'].concat(TRIP.planB && TRIP.planB[day.id] ? ['B'] : [], Object.keys((TRIP.variants || {})[day.id] || {}));
+  const V = (TRIP.variants || {})[day.id] || {};
+  const cols = keys.map(k => {
+    S.plan[day.id] = k; const its = dayItems(day);
+    const rides = its.filter(it => it.ride);
+    return { k, name: k === 'A' ? 'Plan A' : k === 'B' ? 'Plan B (날씨)' : V[k].label, start: its[0] ? its[0].time : '-', end: its.length ? its[its.length - 1].time : '-', rides: rides.length + '회 · ' + dur(rides.reduce((a, it) => a + (it.ride.min || 0), 0)), cost: its.reduce((a, it) => a + (it.cost || 0), 0) * 2, walk: walkEst(its), issues: checkDay(day, its).length, sights: its.filter(it => /sight|activity|onsen/.test(it.type)).map(it => it.title.replace(/^[^:]*:\s*/, '')) };
+  });
+  if (keep == null) delete S.plan[day.id]; else S.plan[day.id] = keep;
+  const cheap = Math.min(...cols.map(c => c.cost)), cur = planOf(day);
+  openSheet('<h2>버전 비교</h2><p class="muted">' + esc(day.title) + ' · 예상 경비는 2인, 쇼핑 제외. 투어 요금은 예약 사이트 기준 추정.</p>' + cols.map(c => '<div class="box cmpc' + (c.k === cur ? ' cur' : '') + '"><h4>' + esc(c.name) + (c.k === cur ? ' <span class="chip">지금 보는 버전</span>' : '') + '</h4><dl class="kv"><dt>시간</dt><dd>' + esc(c.start) + ' ~ ' + esc(c.end) + '</dd><dt>이동</dt><dd>' + esc(c.rides) + '</dd><dt>예상 경비</dt><dd>' + yen(c.cost) + (c.cost === cheap && cols.length > 1 ? ' <b class="ok">가장 저렴</b>' : '') + '</dd><dt>걷기</dt><dd>' + esc(c.walk) + '</dd><dt>일정 점검</dt><dd>' + (c.issues ? '<span class="no">확인할 것 ' + c.issues + '건</span>' : '<span class="ok">문제 없음</span>') + '</dd><dt>보는 곳</dt><dd>' + esc(c.sights.join(', ') || '-') + '</dd></dl>' + (c.k === cur ? '' : '<div class="btns"><button type="button" class="btn sm" data-cmpset="' + c.k + '">이 버전으로 보기</button></div>') + '</div>').join(''), () => {
+    $('#sheetBody').querySelectorAll('[data-cmpset]').forEach(b => b.onclick = () => { S.plan[day.id] = b.dataset.cmpset; save(); closeSheet(); render(); });
+  });
+}
 function walkEst(items) {
   let km = 0, prev = null;
   items.forEach(it => {
