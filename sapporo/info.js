@@ -292,7 +292,7 @@ window.INFO_HTML = `
 <li>Visit Japan Web 등록 (입국심사·세관 QR)</li>
 </ul>
 
-<h3>쓸모 있는 일본어 <span class="muted" style="font-size:14px">누르면 일본어로 읽어 줘요</span></h3>
+<h3>쓸모 있는 일본어 <span class="muted" style="font-size:14px">누르면 일본어로 읽어 줘요 · 바로 한 번 더 누르면 천천히</span></h3>
 <label class="fld"><span>문장 찾기</span><input id="sayq" type="search" placeholder="예: 화장실, 온천, 약"></label>
 <dl class="kv say">
 <dt>두 명이에요</dt><dd><button type="button" class="sayb" data-say="二人です">🔊 후타리데스 <span class="muted">(二人です)</span></button></dd>
