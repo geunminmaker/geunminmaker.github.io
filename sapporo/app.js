@@ -246,7 +246,8 @@ function render() {
   const items = dayItems(day).map(it => resolve(day, it));
   let nowIdx = -1;
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
-  $('#nowSlot').innerHTML = queueHtml() + nowCard(day, items); bindQueue();
+  $('#nowSlot').innerHTML = queueHtml() + nowCard(day, items) + tomorrowHtml(day); bindQueue();
+  $('#nowSlot').querySelectorAll('[data-tmr]').forEach(b => b.onclick = () => { const r = document.querySelector('#route [data-day="' + b.dataset.tmr + '"]'); if (r) { r.click(); scrollTo(0, 0); } });
   const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
   $('#nowSlot').querySelectorAll('[data-gap]').forEach(b => b.onclick = () => detail(b.dataset.gap));
   const er = $('#endRecap'); if (er) er.onclick = printRecap;
@@ -1045,6 +1046,24 @@ function helloText() {
   return '[삿포로 여행 ' + (cur + 1) + '일차] 한국 시간 ' + kst + ' 기준이에요.\n' + (curIt ? '지금: ' + (curIt.place || curIt.title) + '\n' : '') + (next ? '다음: ' + next.time + ' ' + (next.place || next.title) + '\n' : '오늘 일정은 끝났어요.\n') + (w && w.hi != null ? '오늘 삿포로 날씨 ' + Math.round(w.hi) + '°/' + Math.round(w.lo) + '°\n' : '') + '둘 다 잘 다니고 있어요! - ' + TRIP.people;
 }
 document.addEventListener('click', async e => { if (!e.target.closest('[data-hello]')) return; const t = helloText(); if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (x) { if (x && x.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(t); toast('복사했어요. 카톡에 붙여넣기 하세요'); } catch (x) { openSheet('<h2>안부 문장</h2><p class="muted">길게 눌러 복사하세요.</p><pre class="hello">' + esc(t) + '</pre>'); } });
+/* ---------- 내일 준비 (저녁 7시 이후) ---------- */
+function tomorrowHtml(day) {
+  const i = TRIP.days.findIndex(x => x.id === day.id), today = jstDate();
+  const dayBefore = i === 0 && new Date(day.date + 'T00:00:00Z') - new Date(today + 'T00:00:00Z') === 864e5;
+  if (!(isTripToday(day) || dayBefore) || jstMin() < 19 * 60) return '';
+  const ni = dayBefore ? 0 : i + 1; if (ni >= TRIP.days.length) return '';
+  const nd = getDay(ni), its = dayItems(nd).map(x => resolve(nd, x)); if (!its.length) return '';
+  const f = its[0], [hh, mm] = (f.time || '08:00').split(':').map(Number), wake = Math.max(0, hh * 60 + mm - 60);
+  const w = wxDay(nd), ride = its.find(x => x.ride && x.ride.mode !== 'walk');
+  const dt = new Date(nd.date + 'T00:00:00');
+  return '<div class="nowcard tmr"><span class="lbl">내일 준비 · ' + (dt.getMonth() + 1) + '/' + dt.getDate() + ' (' + DOW[dt.getDay()] + ')</span><b>' + esc(nd.title) + '</b>' +
+    '<ul>' + (ni === 0 ? '<li>김해공항 <b>14:10</b> 출발 (이스타 ZE951) → 국제선이라 <b>12:10</b>까지 공항 도착 권장</li>' : '<li>첫 일정 <b>' + esc(f.time) + '</b> ' + esc(f.title) + ' → 알람 <b>' + String(Math.floor(wake / 60)).padStart(2, '0') + ':' + String(wake % 60).padStart(2, '0') + '</b> 추천</li>') +
+    (w && w.hi != null ? '<li>날씨 ' + WXI(w.code) + ' ' + Math.round(w.lo) + '° / ' + Math.round(w.hi) + '°' + (w.snow ? ' · 눈 ' + w.snow.toFixed(1) + 'cm' : '') + (w.storm ? ' · <b style="color:var(--red)">폭설 주의, Plan B 확인</b>' : '') + '</li>' : '') +
+    (ride ? '<li>첫 이동 ' + esc(ride.time) + ' ' + esc(ride.title) + (ride.ride.fare ? ' (' + esc(ride.ride.fare) + ')' : '') + '</li>' : '') +
+    (nd.bring && nd.bring.length ? '<li>챙길 것: ' + nd.bring.slice(0, 4).map(esc).join(', ') + '</li>' : '') +
+    '<li>휴대폰·보조배터리 충전, 젖은 신발은 신문지 넣어 말리기</li></ul>' +
+    '<div class="btns"><button type="button" class="btn sm" data-tmr="' + ni + '">내일 일정 보기</button></div></div>';
+}
 function nowCard(day, items) {
   const days = Math.ceil((new Date(TRIP.start + 'T00:00:00Z') - new Date(jstDate() + 'T00:00:00Z')) / 864e5);
   if (days > 0 && cur === 0) {

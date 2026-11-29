@@ -270,3 +270,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .qexr{display:grid;grid-template-columns:1fr 86px auto;gap:8px}.qexr input,.qexr select{padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px;min-width:0}
 .queue .qalts{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.queue .btns{margin-top:8px}
 .popph{display:block;width:180px;max-width:60vw;height:120px;object-fit:cover;border-radius:8px;margin-bottom:6px}.num.hasph{box-shadow:0 0 0 3px #fff,0 0 0 6px #ff9f1c}
+.tmr ul{margin:6px 0 0;padding-left:18px}.tmr li{margin:2px 0}.tmr{margin-top:10px}
