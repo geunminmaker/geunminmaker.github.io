@@ -229,3 +229,7 @@ body>*:not(#printArea){display:none!important}
 .ckd{margin:18px 0 6px}
 .sayb{font:inherit;text-align:left;background:none;border:0;padding:4px 0;color:var(--ink);cursor:pointer;min-height:36px}
 .sayb .muted{display:block;font-size:13px}
+.bring{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bk{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:14px;padding:3px 10px 3px 6px;background:var(--card);color:var(--ink);min-height:32px}
+.bk input{width:18px;height:18px;margin:0;accent-color:var(--jr)}
+.bk input:checked+span{text-decoration:line-through;color:var(--mut)}
