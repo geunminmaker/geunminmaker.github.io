@@ -169,6 +169,7 @@ ul.tips li{margin:4px 0}
 .nowcard{background:var(--head);color:#fff;border-radius:14px;padding:12px 14px;margin:14px 0 0;font-size:15px}
 .nowcard .lbl{color:#d6f5e4}
 .nowcard b{font-size:17px}
+.nowcard .warn{margin-top:8px;background:#fff3;border-radius:8px;padding:6px 8px;font-weight:600}
 @media (max-width:380px){.tabs button{font-size:13.5px}}
 .taxi{text-align:center;padding:12px 0}
 .taxi .tj{font:700 clamp(32px,10vw,48px)/1.25 "Noto Sans JP","Hiragino Sans","Noto Sans KR",sans-serif;margin:24px 0;word-break:keep-all}

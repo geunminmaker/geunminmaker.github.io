@@ -250,8 +250,9 @@ function render() {
   $('#costSlot').innerHTML = '<div class="brief"><div><span>시작</span><b>' + esc(items[0] ? items[0].time : '-') + '</b></div><div><span>끝</span><b>' + esc(items.length ? items[items.length - 1].time : '-') + '</b></div><div><span>이동</span><b>' + rides.length + '회 · ' + dur(rideMin) + '</b></div><div><span>일몰</span><b>' + esc(ss) + '</b></div><div class="wide"><span>예상 경비 (2인, 쇼핑 제외)</span><b>' + yen(cost) + ' · 약 ' + won(cost * rate) + '</b></div></div>';
   const iss = checkDay(day, items);
   $('#issueSlot').innerHTML = iss.length ? '<details class="issues"><summary>일정 점검: 확인할 것 ' + iss.length + '개</summary><ul>' + iss.map(x => '<li><button type="button" class="lnk" data-open="' + esc(x.id) + '">' + esc(x.time + ' ' + x.title) + '</button> ' + esc(x.msg) + '</li>').join('') + '</ul></details>' : '<p class="okline">일정 점검: 영업시간·막차·이동시간 문제 없음</p>';
-  $('#copySlot').innerHTML = copyBtn + '<button type="button" class="btn sm" id="printBtn">전체 일정표 인쇄·PDF</button>';
+  $('#copySlot').innerHTML = copyBtn + '<button type="button" class="btn sm" id="shiftBtn">늦어졌어요: 시간 밀기</button><button type="button" class="btn sm" id="printBtn">전체 일정표 인쇄·PDF</button>';
   $('#printBtn').onclick = printPlan;
+  $('#shiftBtn').onclick = () => shiftForm(day, items);
   renderDiary(day);
   $('#copyDay').onclick = async () => { const t = day.date + ' (' + dayOf(day.date) + ') ' + day.title + '\n' + items.map(it => it.time + ' ' + it.title + (it.place ? ' - ' + it.place : '')).join('\n'); try { await navigator.clipboard.writeText(t); toast('복사했어요'); } catch (e) { toast('복사가 안 되는 브라우저예요'); } };
   $('#timeline').innerHTML = items.map((it, i) => {
@@ -597,6 +598,30 @@ function checklistHtml() {
   return Object.entries(CHECKS).map(([k, c]) => { const done = c.items.filter((_, i) => S.check[k + i]).length; return '<h3>' + c.t + ' <span class="muted" style="font-size:14px">' + done + '/' + c.items.length + '</span></h3><div class="cl">' + c.items.map((t, i) => '<label class="ck"><input type="checkbox" data-ck="' + k + i + '"' + (S.check[k + i] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>').join('') + '</div>'; }).join('');
 }
 
+/* ---------- 남은 일정 한꺼번에 밀기 ---------- */
+function shiftForm(day, items) {
+  const movable = items.filter(it => it.type !== 'flight');
+  if (!movable.length) { toast('밀 수 있는 일정이 없어요'); return; }
+  const m = jstMin(), firstNext = isTripToday(day) ? movable.find(it => toMin(it.time) >= m) : null;
+  const opts = movable.map(it => '<option value="' + esc(it.id) + '"' + (firstNext && it.id === firstNext.id ? ' selected' : '') + '>' + esc(it.time + ' ' + it.title) + '</option>').join('');
+  const undo = S.shiftUndo && S.shiftUndo.day === day.id;
+  openSheet('<h2>남은 일정 시간 밀기</h2><p class="muted">고른 일정부터 그날 끝까지 한꺼번에 옮겨요. 비행기 시각은 그대로예요. 옮긴 뒤 "일정 점검"이 막차·영업시간을 다시 확인해 줘요.</p><label class="fld"><span>여기부터</span><select id="sh_from">' + opts + '</select></label><div class="btns">' + [-30, -15, 15, 30, 45, 60, 90].map(n => '<button type="button" class="btn' + (n === 30 ? ' pri' : '') + '" data-sh="' + n + '">' + (n > 0 ? '+' : '') + n + '분</button>').join('') + '</div>' + (undo ? '<div class="btns"><button type="button" class="btn" id="sh_undo">방금 민 것 되돌리기</button></div>' : ''), () => {
+    document.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => {
+      const n = Number(b.dataset.sh), from = toMin(items.find(it => it.id === $('#sh_from').value).time);
+      S.shiftUndo = { day: day.id, edits: JSON.parse(JSON.stringify(S.edits)), added: JSON.parse(JSON.stringify(S.added)) };
+      let c = 0;
+      movable.filter(it => toMin(it.time) >= from).forEach(it => {
+        const t = fmt(Math.min(1439, Math.max(0, toMin(it.time) + n)));
+        if (it.mine) { const arr = S.added[day.id] || []; const x = arr.find(a => a.id === it.id); if (x) x.time = t; }
+        else S.edits[it.id] = Object.assign({}, S.edits[it.id] || {}, { time: t });
+        c++;
+      });
+      save(); render(); closeSheet(); toast(c + '개 일정을 ' + (n > 0 ? n + '분 뒤로' : (-n) + '분 앞으로') + ' 옮겼어요');
+    });
+    const u = $('#sh_undo'); if (u) u.onclick = () => { S.edits = S.shiftUndo.edits; S.added = S.shiftUndo.added; delete S.shiftUndo; save(); render(); closeSheet(); toast('되돌렸어요'); };
+  });
+}
+
 /* ---------- 지금 카드 (여행 당일) ---------- */
 function nowCard(day, items) {
   const days = Math.ceil((new Date(TRIP.start + 'T00:00:00Z') - new Date(jstDate() + 'T00:00:00Z')) / 864e5);
@@ -616,6 +641,8 @@ function nowCard(day, items) {
     h += '<div>다음: <b>' + esc(next.time) + ' ' + esc(next.title) + '</b> · ' + dur(left) + ' 남음</div>';
     if (next.ride && next.ride.freq) { const d = nextDeps(next.ride, m, 1)[0]; if (d != null) h += '<div>' + esc(next.ride.line) + ' 다음 출발 약 ' + fmt(d) + ' (' + (d - m) + '분 후, 추정)</div>'; }
   } else h += '<div>오늘 일정은 끝났어요. 푹 쉬어요.</div>';
+  const lastRide = items.filter(it => it.ride && it.ride.last && toMin(it.time) >= m - 15).map(it => ({ it, l: toMin(it.ride.last) })).filter(x => x.l >= m && x.l - m <= 120).sort((a, b) => a.l - b.l)[0];
+  if (lastRide) h += '<div class="warn">막차 주의: ' + esc(lastRide.it.ride.line) + ' 마지막 출발 ' + esc(lastRide.it.ride.last) + ' (' + dur(lastRide.l - m) + ' 남음, 시간표 기준)</div>';
   return h + '</div>';
 }
 
