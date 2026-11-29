@@ -11,5 +11,5 @@ window.COST = {
   b4b: 350, b4c: 0, b4d: 1100, b4e: 0, b4f: 800, b4g: 1000, b4h: 2000,
   p_clock: 350, p_norbesa: 1000, p_okura: 1000, p_t38: 1000, p_beer: 1000, p_shiroi: 1200, p_rokkatei: 800, p_kitakaro: 800,
   p_yukijirushi: 1500, p_kinotoya: 500, p_ishiya: 1500, p_morihico: 900, p_sumire: 1100, p_keyaki: 1100, p_shingen: 1000,
-  p_kani: 8000, p_beergarden: 4500, p_hanamaru: 3500, p_otaru: 750, p_letao: 800, p_ramenmura: 1000, p_cts_onsen: 1500, p_ichigen: 1200, p_garaku: 1500, p_donchaya: 2000, p_sakanaya: 3000, p_tvtower: 1200, p_milkmura: 1500
+  p_kani: 8000, p_beergarden: 4500, p_hanamaru: 3500, p_otaru: 750, p_letao: 800, p_ramenmura: 1000, p_cts_onsen: 1500, p_ichigen: 1200, p_garaku: 1500, p_maruyamazoo: 800, p_donchaya: 2000, p_sakanaya: 3000, p_tvtower: 1200, p_milkmura: 1500
 };
