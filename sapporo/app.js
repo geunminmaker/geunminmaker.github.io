@@ -642,7 +642,7 @@ function renderInfo() {
   $('#impIn').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || typeof j !== 'object' || !j.edits) throw 0; S = Object.assign(S, j); save(); render(); renderInfo(); toast('가져왔어요'); }).catch(() => toast('이 앱에서 내보낸 파일이 아니에요')); };
   $('#chgBtn').onclick = changesSheet;
   $('#undelBtn').onclick = () => { S.deleted = {}; save(); render(); renderInfo(); toast('되살렸어요'); };
-  { const box = $('#viewInfo .info'), hs = [...box.querySelectorAll('h3')]; const nav = document.createElement('div'); nav.className = 'toc'; nav.innerHTML = '<b>바로 가기</b>' + hs.map((h, i) => { h.id = 'ih' + i; return '<button type="button" class="tocb" data-toc="ih' + i + '">' + esc((h.firstChild && h.firstChild.textContent || h.textContent).replace(/\s*\(.*\)\s*$/, '').replace(/\s*\d+\/\d+\s*$/, '').trim()) + '</button>'; }).join(''); box.insertBefore(nav, box.firstChild); infoSearch(box, nav); nav.onclick = e => { const b = e.target.closest('[data-toc]'); if (!b) return; const t = document.getElementById(b.dataset.toc), d = t.closest('details'); if (d) d.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
+  { const box = $('#viewInfo .info'), hs = [...box.querySelectorAll('h3')]; const nav = document.createElement('div'); nav.className = 'toc'; nav.innerHTML = '<b>바로 가기</b>' + hs.map((h, i) => { h.id = 'ih' + i; return '<button type="button" class="tocb" data-toc="ih' + i + '">' + esc((h.firstChild && h.firstChild.textContent || h.textContent).replace(/\s*\(.*\)\s*$/, '').replace(/\s*\d+\/\d+\s*$/, '').trim()) + '</button>'; }).join(''); box.insertBefore(nav, box.firstChild); favStars(box); infoSearch(box, nav); nav.onclick = e => { const b = e.target.closest('[data-toc]'); if (!b) return; const t = document.getElementById(b.dataset.toc), d = t.closest('details'); if (d) d.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
   $('#resetBtn').onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 전부 지워져요'; return; } S = { edits: {}, added: {}, deleted: {}, choice: {}, photos: {}, plan: {}, memo: {}, done: {}, check: {} }; save(); render(); renderInfo(); toast('초기화했어요'); };
   $('#viewInfo').querySelectorAll('[data-swap]').forEach(b => b.onclick = () => {
     if (b.dataset.swap === 'reset') delete S.order; else { const o = order().slice(); const [x, y] = b.dataset.swap.split(',').map(Number); [o[x], o[y]] = [o[y], o[x]]; S.order = o; }
@@ -1586,6 +1586,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   }).catch(() => {});
 }
 
+/* 일본어 즐겨찾기: 정보 탭 🔊 문장 옆 ☆ → 빠른 메뉴에서 바로 */
+function favStars(box) { const F = S.favSay || [];
+  box.querySelectorAll('dd > .sayb, dt > .sayb').forEach(b => { const ja = b.dataset.say; if (!ja || b.nextElementSibling && b.nextElementSibling.classList.contains('favb')) return;
+    const par = b.parentElement, sib = par.tagName === 'DD' ? par.previousElementSibling : par.nextElementSibling, ko = sib ? sib.textContent.replace(/\s*\(.*$/, '') : '';
+    const on = F.some(x => x.ja === ja); const s2 = document.createElement('button'); s2.type = 'button'; s2.className = 'favb' + (on ? ' on' : ''); s2.dataset.fav = ja; s2.dataset.favko = (ko || '').trim().slice(0, 40); s2.setAttribute('aria-label', on ? '즐겨찾기 빼기' : '즐겨찾기'); s2.textContent = on ? '★' : '☆'; b.after(s2); }); }
+document.addEventListener('click', e => { const f = e.target.closest('[data-fav]'); if (!f) return; S.favSay = S.favSay || []; const ja = f.dataset.fav, i = S.favSay.findIndex(x => x.ja === ja);
+  if (i >= 0) S.favSay.splice(i, 1); else S.favSay.push({ ja, ko: f.dataset.favko }); save(); const on = i < 0; f.classList.toggle('on', on); f.textContent = on ? '★' : '☆'; toast(on ? '즐겨찾기에 넣었어요. ⚡ 빠른 메뉴에서 바로 볼 수 있어요' : '즐겨찾기에서 뺐어요'); });
 /* 일정·장소 하나를 카톡 등으로 보내기 */
 document.addEventListener('click', async e => { const b = e.target.closest('[data-shpl]'); if (!b) return; const f = findItem(b.dataset.shpl); if (!f) return; const it = f.it;
   const t = (f.isPlace ? '' : (f.day && f.day.date ? f.day.date.slice(5).replace('-', '/') + ' ' : '') + (it.time || '') + ' ') + (it.place || it.title) + (it.ja ? ' (' + it.ja + ')' : '') + (it.sub ? '\n' + it.sub : '') + (it.lat ? '\n' + gmap(it.lat, it.lon, it.ja) : '');
@@ -1604,7 +1611,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
     openSheet('<h2>빠른 메뉴</h2><div class="qmg">' +
       (ht ? '<a class="qmb" target="_blank" rel="noopener" href="' + esc(gdir(null, ht, 'transit')) + '"><b>🏨 숙소로 가는 길</b><span>구글 지도 대중교통</span></a>' + b('taxi', '🚕 택시 기사님께 숙소', '일본어 화면') : b('hotel', '🏨 숙소 정하기', '가볼곳 탭 숙소 후보')) +
       b('docs', '🛂 QR·예약 캡처', (() => { const n = DOCS.filter(d => (S.docs || {})[d[0]]).length; return n ? n + '장 저장됨 · 바로 보기' : '지갑 탭에서 저장'; })()) + b('exp', '💴 지출 기록', '지갑 탭 입력칸') + b('loc', '📍 내 위치 보내기', '카톡으로 공유') + b('near', '🏪 내 근처 찾기', '편의점·화장실·ATM·택시') +
-      b('food', '🍽 못 먹는 음식 카드', ng ? ng + '개 골라 둠' : '먼저 고르기') + b('ja', '🗣 쓸모 있는 일본어', '🔊 눌러서 들려 주기') +
+      b('food', '🍽 못 먹는 음식 카드', ng ? ng + '개 골라 둠' : '먼저 고르기') + b('ja', '🗣 쓸모 있는 일본어', (S.favSay || []).length ? '★ 즐겨찾기 ' + S.favSay.length + '개' : '🔊 눌러서 들려 주기') +
       b('sos', '🚑 비상 연락처', '110 · 119 · #7119 · 영사관') + b('wx', '🌨 오늘 날씨·경보', '일정 탭 맨 위') + b('tr', '🔤 하고 싶은 말 번역', '한국어 → 일본어') + b('big', '🔎 크게 보여 주기', '적은 글을 화면 가득') +
       '</div>');
   };
@@ -1625,7 +1632,8 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
       const pa = $('#qmPa'); if (pa) pa.onclick = () => window.open('https://papago.naver.com/?sk=ko&tk=ja&st=' + encodeURIComponent(t.value), '_blank', 'noopener');
       const bg = $('#qmBig'); if (bg) bg.onclick = () => { if (!t.value.trim()) { toast('보여 줄 글을 먼저 적어 주세요'); return; } openSheet('<div class="taxi"><p class="tj" style="font-size:clamp(26px,8vw,40px);word-break:normal;overflow-wrap:anywhere">' + esc(t.value).replace(/\n/g, '<br>') + '</p></div>'); }; }
     else if (k === 'food') { if (Object.keys(S.foodng || {}).length) { closeSheet(); goInfo('못 먹는 음식'); setTimeout(() => { const f = $('#fngShow'); if (f) f.click(); }, 160); } else goInfo('못 먹는 음식'); }
-    else if (k === 'ja') goInfo('쓸모 있는 일본어');
+    else if (k === 'ja') { const F = S.favSay || []; if (F.length) openSheet('<h2>즐겨찾는 일본어</h2><dl class="kv">' + F.map(x => '<dt>' + esc(x.ko || '') + '</dt><dd><button type="button" class="sayb" data-say="' + esc(x.ja) + '">🔊 ' + esc(x.ja) + '</button></dd>').join('') + '</dl><div class="btns"><button type="button" class="btn" data-qm="jaall">전체 일본어 보기</button></div>'); else goInfo('쓸모 있는 일본어'); }
+    else if (k === 'jaall') goInfo('쓸모 있는 일본어');
     else if (k === 'sos') goInfo('비상 연락처');
     else if (k === 'wx') { closeSheet(); document.querySelector('.tabs [data-view="viewPlan"]').click(); const t = TRIP.days.findIndex(d => d.date === jstDate()); const r = t >= 0 && document.querySelector('#route [data-day="' + t + '"]'); if (r) r.click(); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 80); }
   });
