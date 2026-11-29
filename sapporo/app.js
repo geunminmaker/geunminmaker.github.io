@@ -548,7 +548,7 @@ async function toggleNotify() {
   if (r === 'granted') { S.notify = 1; save(); renderInfo(); toast('일정 10분 전에 알려 드릴게요'); } else toast('알림 권한이 꺼져 있어요');
 }
 /* JR 삿포로-후라노 에어리어 패스 손익 (현재 일정 기준, 1인) */
-const JR_FARE = { d1c: 1230, d3b: 5440, d3i: 640, d3k: 5440, d5c: 1230, o4b: 750, o4i: 750 };
+const JR_FARE = { d1c: 1230, d3b: 5440, d3i: 680, d3k: 5440, d5c: 1230, o4b: 750, o4i: 750 };
 const PASS = { pre: 11000, jp: 12000, days: 4 };
 function passBox() {
   const per = TRIP.days.map((_, i) => dayItems(getDay(i)).reduce((a, it) => a + (JR_FARE[it.id] || 0), 0));
