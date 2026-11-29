@@ -590,12 +590,33 @@ function infoSearch(box, nav) {
     nav.hidden = !!q; msg.hidden = !q; msg.textContent = q ? (n ? n + '개 묶음에서 찾았어요' : '찾는 내용이 없어요. 다른 말로 찾아 보세요') : '';
   };
 }
+/* 바꾼 일정 목록: 원래 일정과 다른 것(수정·추가·삭제)을 날짜별로, 하나씩 되돌리기 */
+function rawItem(id) { let hit = null; const walk = o => { if (hit || !o || typeof o !== 'object') return; if (o.id === id && o.title) { hit = o; return; } Object.values(o).forEach(walk); }; walk(TRIP); return hit; }
+function dayOfItem(id) { for (let i = 0; i < TRIP.days.length; i++) { const d = TRIP.days[i]; if (JSON.stringify(d).includes('"' + id + '"')) return i; } const p = TRIP.planB || {}; for (const k in p) if (JSON.stringify(p[k]).includes('"' + id + '"')) return TRIP.days.findIndex(d => d.id === k); return -1; }
+function changesSheet() {
+  const rows = [];
+  Object.keys(S.edits || {}).forEach(id => { const o = rawItem(id), e = S.edits[id] || {}; if (!o) return; const ch = [];
+    if (e.time && e.time !== o.time) ch.push('시간 ' + o.time + ' → ' + e.time);
+    if (e.title && e.title !== o.title) ch.push('이름 → ' + e.title);
+    if (e.type && e.type !== o.type) ch.push('종류 변경');
+    if ((e.sub != null && e.sub !== (o.sub || '')) || (e.desc != null && e.desc !== (o.desc || ''))) ch.push('설명 변경');
+    rows.push({ d: dayOfItem(id), t: e.time || o.time, k: 'edit', id, title: o.title, what: ch.join(' · ') || '세부 변경' }); });
+  Object.keys(S.deleted || {}).forEach(id => { const o = rawItem(id); if (o) rows.push({ d: dayOfItem(id), t: o.time, k: 'del', id, title: o.title, what: '삭제함' }); });
+  Object.keys(S.added || {}).forEach(did => (S.added[did] || []).forEach(x => rows.push({ d: TRIP.days.findIndex(d => d.id === did), t: x.time, k: 'add', id: x.id, did, title: x.title, what: '직접 추가' })));
+  rows.sort((a, b) => a.d - b.d || String(a.t).localeCompare(String(b.t)));
+  const lab = { edit: '되돌리기', del: '되살리기', add: '지우기' };
+  openSheet('<h2>바꾼 일정 ' + rows.length + '개</h2><p class="muted">원래 일정과 달라진 것만 모았어요. 버튼을 누르면 그 일정만 원래대로 돌아가요. 후보 고르기·Plan 선택·순서 바꾸기는 여기 안 나와요.</p>' +
+    (rows.length ? '<ul class="chgl">' + rows.map(r => '<li><div><b>' + (r.d >= 0 ? (r.d + 1) + '일차 ' : '') + esc(r.t || '') + '</b> ' + esc(r.title) + '<br><span class="muted">' + esc(r.what) + '</span></div><button type="button" class="btn sm" data-chg="' + r.k + '|' + esc(r.id) + '|' + esc(r.did || '') + '">' + lab[r.k] + '</button></li>').join('') + '</ul>' : '<p>아직 바꾼 일정이 없어요. 모두 원래 계획 그대로예요.</p>'));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-chg]'); if (!b) return; const [k, id, did] = b.dataset.chg.split('|');
+  if (k === 'edit') delete S.edits[id]; else if (k === 'del') delete S.deleted[id]; else if (k === 'add') S.added[did] = (S.added[did] || []).filter(x => x.id !== id);
+  save(); render(); renderInfo(); changesSheet(); toast(k === 'add' ? '지웠어요' : '원래대로 돌렸어요'); });
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
   $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + talkHtml() + letterHtml() + (window.INFO_HTML || '') + foodHtml() + uiHtml() +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 지출 기록은 링크로 서로 합쳐지고(겹치는 건 한 번만), 사진·일기는 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     storeHtml() +
-    '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
+    '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="chgBtn">바꾼 일정 보기 (' + (del + ed + ad) + ')</button><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button><button class="btn" type="button" id="offChk">준비 상태 확인</button></div><p class="muted" id="preMsg"></p>' +
     passBox() +
     '<h3>다음 일정 알림</h3><p>앱이 열려 있는(화면이 켜져 있거나 백그라운드에 있는) 동안 다음 일정 10분 전에 알림을 보내요. 앱을 완전히 닫아도 알림을 받으려면 아래 캘린더 파일을 쓰세요. 아이폰은 홈 화면에 추가한 앱에서만 알림이 돼요.</p><div class="btns"><button class="btn" type="button" id="notiBtn">' + (S.notify ? '일정 알림 끄기' : '일정 알림 켜기') + '</button></div>' +
@@ -618,6 +639,7 @@ function renderInfo() {
     S.lastBackup = Date.now(); save(); setTimeout(renderInfo, 300);
   };
   $('#impIn').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || typeof j !== 'object' || !j.edits) throw 0; S = Object.assign(S, j); save(); render(); renderInfo(); toast('가져왔어요'); }).catch(() => toast('이 앱에서 내보낸 파일이 아니에요')); };
+  $('#chgBtn').onclick = changesSheet;
   $('#undelBtn').onclick = () => { S.deleted = {}; save(); render(); renderInfo(); toast('되살렸어요'); };
   { const box = $('#viewInfo .info'), hs = [...box.querySelectorAll('h3')]; const nav = document.createElement('div'); nav.className = 'toc'; nav.innerHTML = '<b>바로 가기</b>' + hs.map((h, i) => { h.id = 'ih' + i; return '<button type="button" class="tocb" data-toc="ih' + i + '">' + esc((h.firstChild && h.firstChild.textContent || h.textContent).replace(/\s*\(.*\)\s*$/, '').replace(/\s*\d+\/\d+\s*$/, '').trim()) + '</button>'; }).join(''); box.insertBefore(nav, box.firstChild); infoSearch(box, nav); nav.onclick = e => { const b = e.target.closest('[data-toc]'); if (!b) return; const t = document.getElementById(b.dataset.toc), d = t.closest('details'); if (d) d.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
   $('#resetBtn').onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 전부 지워져요'; return; } S = { edits: {}, added: {}, deleted: {}, choice: {}, photos: {}, plan: {}, memo: {}, done: {}, check: {} }; save(); render(); renderInfo(); toast('초기화했어요'); };
