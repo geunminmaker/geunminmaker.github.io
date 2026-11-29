@@ -336,6 +336,10 @@ function detail(id) {
     h += '<div class="mini" id="miniMap"></div></div>';
   }
   if (it.tips && it.tips.length) h += '<div class="box"><h4>꿀팁</h4><ul class="tips">' + it.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
+  if (['food', 'dessert'].includes(it.type) && !isPlace) { const dt = new Date(day.date + 'T00:00:00'), md = (dt.getMonth() + 1) + '月' + dt.getDate() + '日', tm = (it.time || '19:00').replace(':', '時').replace('時00', '時') + (/時$/.test((it.time || '').replace(':', '時').replace('時00', '時')) ? '' : '分'), shop = it.ja || it.place || it.title;
+    const front = 'すみません。' + md + ' ' + tm + 'に、2名で「' + shop + '」を予約したいのですが、お電話をお願いできますか?';
+    const call = 'もしもし、予約をお願いしたいです。' + md + '、' + tm + '、2名です。名前は＿＿＿です。電話番号は＿＿＿です。';
+    h += '<details class="box rsv"><summary><b>예약 도움 (일본어)</b> <span class="muted">호텔 프런트에 부탁하거나 직접 전화</span></summary><p class="muted" style="margin:8px 0 4px">① 호텔 프런트에 보여 주기 (대신 전화해 달라는 부탁)</p><p class="ja">' + esc(front) + '</p><p class="muted" style="margin:8px 0 4px">② 직접 전화할 때 (＿＿＿에 이름·번호 넣어 말하기)</p><p class="ja">' + esc(call) + '</p><div class="btns"><button type="button" class="btn sm" data-say="' + esc(call.replace(/＿＿＿/g, '')) + '">🔊 들어 보기</button></div><p class="muted" style="margin:6px 0 0">인기 가게는 전화 예약을 안 받거나 줄 서기만 되는 곳도 있어요.</p></details>'; }
   if (it.tel) h += '<div class="btns"><a class="btn" href="tel:' + esc(it.tel.replace(/[^\d+]/g, '')) + '">가게에 전화 ' + esc(it.tel) + '</a></div>';
   if (!it.ride && it.lat) h += '<div class="mini" id="miniMap"></div>';
   if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '</div>';
