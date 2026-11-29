@@ -268,7 +268,7 @@ function render() {
   $('#nowSlot').querySelectorAll('[data-tmr]').forEach(b => b.onclick = () => { const r = document.querySelector('#route [data-day="' + b.dataset.tmr + '"]'); if (r) { r.click(); scrollTo(0, 0); } });
   const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
   $('#nowSlot').querySelectorAll('[data-gap]').forEach(b => b.onclick = () => detail(b.dataset.gap));
-  const er = $('#endRecap'); if (er) er.onclick = printRecap; const ec = $('#endCard'); if (ec) ec.onclick = recapCard;
+  const er = $('#endRecap'); if (er) er.onclick = () => printRecap(); const ec = $('#endCard'); if (ec) ec.onclick = recapCard;
   const gc = $('#goCheck'); if (gc) gc.onclick = () => document.querySelector('.tabs [data-view="viewInfo"]').click();
   const cost = items.reduce((a, it) => a + (it.cost || 0), 0) * 2;
   const rides = items.filter(it => it.ride), rideMin = rides.reduce((a, it) => a + (it.ride.min || 0), 0);
@@ -652,8 +652,8 @@ function shrink(file, max, q) {
 }
 function renderDiary(day) {
   S.diary = S.diary || {}; const d = S.diary[day.id] || { text: '', photos: [] };
-  $('#diarySlot').innerHTML = '<div class="box diary"><h4>오늘의 기록</h4><textarea id="diaryTxt" placeholder="오늘 좋았던 것, 맛있었던 것, 다음에 또 오고 싶은 곳…">' + esc(d.text || '') + '</textarea><div class="gal">' + (d.photos || []).map((p, i) => '<button type="button" class="gp" data-gp="' + i + '"><img alt="" src="' + esc(p) + '"></button>').join('') + '<label class="gadd">+ 사진<input type="file" accept="image/*" multiple id="diaryIn" hidden></label></div><p class="muted" style="font-size:13px;margin:6px 0 0">이 휴대폰에만 저장돼요. 사진은 작게 줄여서 저장해요.</p><div class="btns"><button type="button" class="btn sm" id="recapBtn">여행 기록 모아 인쇄·PDF (5일 전체)</button><button type="button" class="btn sm" id="cardBtn">여행 결산 이미지</button><button type="button" class="btn sm" id="collBtn">오늘 사진 콜라주</button></div></div>';
-  $('#recapBtn').onclick = printRecap; $('#cardBtn').onclick = recapCard;
+  $('#diarySlot').innerHTML = '<div class="box diary"><h4>오늘의 기록</h4><textarea id="diaryTxt" placeholder="오늘 좋았던 것, 맛있었던 것, 다음에 또 오고 싶은 곳…">' + esc(d.text || '') + '</textarea><div class="gal">' + (d.photos || []).map((p, i) => '<button type="button" class="gp" data-gp="' + i + '"><img alt="" src="' + esc(p) + '"></button>').join('') + '<label class="gadd">+ 사진<input type="file" accept="image/*" multiple id="diaryIn" hidden></label></div><p class="muted" style="font-size:13px;margin:6px 0 0">이 휴대폰에만 저장돼요. 사진은 작게 줄여서 저장해요.</p><div class="btns"><button type="button" class="btn sm" id="recapBtn">여행 기록 모아 인쇄·PDF (5일 전체)</button><button type="button" class="btn sm" id="recapFile">여행 기록 파일로 저장 (사진 포함)</button><button type="button" class="btn sm" id="cardBtn">여행 결산 이미지</button><button type="button" class="btn sm" id="collBtn">오늘 사진 콜라주</button></div></div>';
+  $('#recapBtn').onclick = () => printRecap(); $('#recapFile').onclick = () => printRecap('file'); $('#cardBtn').onclick = recapCard;
   $('#collBtn').onclick = () => collage(day);
   $('#diaryTxt').onchange = e => { d.text = e.target.value; S.diary[day.id] = d; save(); };
   $('#diaryIn').onchange = async e => {
@@ -770,7 +770,7 @@ function saveIcs() {
   toast('캘린더 파일을 저장했어요');
 }
 function rateAvg(id) { const r = (S.rate || {})[id]; if (!r) return ''; const v = [r.g, r.h].filter(Boolean); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1).replace('.0', '') : ''; }
-function printRecap() {
+function printRecap(mode) {
   S.diary = S.diary || {}; S.photos = S.photos || {}; S.memo = S.memo || {};
   const html = TRIP.days.map((_, i) => {
     const d = getDay(i), its = dayItems(d), di = S.diary[d.id] || {};
@@ -784,6 +784,12 @@ function printRecap() {
   const ate = (CHECKS.eat ? CHECKS.eat.items.filter((_, i) => S.check && S.check['eat' + i]) : []);
   let pa = $('#printArea'); if (!pa) { pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
   pa.innerHTML = '<h1>' + esc(TRIP.title) + ' 여행 기록 · ' + esc(TRIP.people) + '</h1><p>2027.1.23(토) ~ 1.27(수)</p>' + html + (rated.length ? '<h2>우리 별점 순위</h2><ol>' + rated.slice(0, 10).map(r => '<li>★' + r[0] + ' ' + esc(r[1]) + '</li>').join('') + '</ol>' : '') + (ate.length ? '<h2>먹어 본 것 ' + ate.length + '가지</h2><p>' + ate.map(esc).join(' · ') + '</p>' : '');
+  if (mode === 'file') {
+    const css = 'body{font:16px/1.6 -apple-system,system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;color:#1d2b24;background:#fff}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:24px 0 6px;border-bottom:2px solid #00965a;padding-bottom:3px}.route{color:#555;font-size:14px}.diaryp{white-space:pre-wrap;background:#f3f7f5;border-radius:10px;padding:10px}.pgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}figure{margin:0}img{width:100%;border-radius:8px;display:block}figcaption{font-size:12px;color:#555}span{color:#555}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}.diaryp{background:#1f2a25}.route,span,figcaption{color:#aaa}}';
+    const doc = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(TRIP.title) + ' 여행 기록</title><style>' + css + '</style></head><body>' + pa.innerHTML + '<p style="color:#888;font-size:12px;margin-top:24px">' + esc(jstDate()) + ' 저장</p></body></html>';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html' })); a.download = 'sapporo-trip-record.html'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    pa.innerHTML = ''; toast('여행 기록 파일을 저장했어요'); return;
+  }
   try { window.print(); } catch (e) { toast('인쇄를 지원하지 않는 화면이에요'); }
 }
 function printPlan() {
