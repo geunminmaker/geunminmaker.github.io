@@ -224,7 +224,7 @@ function render() {
   if (hrs.length) wxHtml += '<div class="hrs">' + hrs.map(x => '<div><span>' + x.h + '시</span><b>' + WXI(x.code) + '</b><b>' + Math.round(x.t) + '°</b><span>' + (x.pp ?? '-') + '%</span></div>').join('') + '</div>';
   let alert = '';
   if (!navigator.onLine) alert += '<div class="alert amb">인터넷이 끊겨 있어요. 저장된 일정은 그대로 보이고, 날씨·지도·사진은 연결되면 다시 불러와요.</div>';
-  if (w && w.storm) alert += '<div class="alert red"><b>악천후 예보:</b> ' + esc(w.reasons.join(', ')) + '. ' + (plan === 'B' ? 'Plan B 일정으로 바꿔서 보여주고 있어요.' : 'Plan B로 바꿀 수 있어요.') + '</div>';
+  if (w && w.storm) alert += '<div class="alert red"><b>악천후 예보:</b> ' + esc(w.reasons.join(', ')) + '. ' + (plan === 'B' ? 'Plan B 일정으로 바꿔서 보여주고 있어요.' : 'Plan B로 바꿀 수 있어요.') + ' <button type="button" class="lnk" data-indoor="1">실내 대안 장소 보기</button></div>';
   else if (w && w.lo <= -12) alert += '<div class="alert amb">최저 ' + Math.round(w.lo) + '°까지 내려가요. 핫팩, 귀마개, 방한화 꼭 챙기기.</div>';
   const lo = w && w.lo != null ? w.lo : nm.lo;
   const wear = lo <= -12 ? '롱패딩 + 히트텍 2겹 + 기모 바지, 핫팩 여러 개, 귀마개·목도리 필수' : lo <= -7 ? '롱패딩 + 히트텍, 장갑·목도리, 핫팩' : '패딩 + 니트, 장갑. 실내는 더워서 벗기 쉬운 옷';
@@ -522,18 +522,27 @@ function checkDay(day, items) {
 
 /* ---------- 찜 후보 장소 ---------- */
 function placeById(id) { for (const g of (window.PLACES || [])) { const p = g.items.find(x => x.id === id); if (p) return Object.assign({ ja: (window.JA || {})[p.id] }, p); } return null; }
+const PF = [['all', '전체'], ['open', '지금 영업 중'], ['in', '실내 (눈·추위 피하기)'], ['night', '야경·밤'], ['fav', '찜'], ['near', '내 근처']];
+const PF_INDOOR = ['p_clock', 'p_t38', 'p_beer', 'p_shiroi', 'p_factory', 'p_tanuki', 'p_orgel', 'p_kitaichi', 'p_royce', 'p_ramendojo', 'p_cts_onsen', 'p_ramenmura', 'p_norbesa'];
+const PF_IN = p => ['food', 'dessert', 'shop'].includes(p.type) || PF_INDOOR.includes(p.id);
+const PF_NIGHT = ['p_norbesa', 'p_t38', 'p_nikka', 'p_keyaki', 'p_sumire', 'p_otaru', 'p_tanuki', 'p_kani', 'p_beergarden'];
+let meP = null;
 function renderSaved() {
   const nowM = jstMin(), today = jstDate();
   const qq = (S.q || '').trim().toLowerCase();
-  const html = (window.PLACES || []).map(g => { const list = g.items.filter(p => !qq || (p.title + ' ' + (p.sub || '') + ' ' + (p.desc || '') + ' ' + g.g + ' ' + ((window.JA || {})[p.id] || '')).toLowerCase().includes(qq)); return list.length ? '<h3>' + esc(g.g) + '</h3>' + list.map(p => {
+  const pf = S.pf || 'all';
+  const pass = p => { if (pf === 'all') return true; if (pf === 'fav') return S.fav && S.fav[p.id]; if (pf === 'open') { const o = openState(p.hours, nowM, today); return o && o.open; } if (pf === 'in') return PF_IN(p); if (pf === 'night') return PF_NIGHT.includes(p.id); return true; };
+  const match = (p, g) => (!qq || (p.title + ' ' + (p.sub || '') + ' ' + (p.desc || '') + ' ' + g.g + ' ' + ((window.JA || {})[p.id] || '')).toLowerCase().includes(qq)) && pass(p);
+  const groups = pf === 'near' && meP ? [{ g: '가까운 순 (지금 위치 기준)', items: (window.PLACES || []).flatMap(g => g.items.filter(p => match(p, g))).map(p => Object.assign({ km: distKm(meP.lat, meP.lon, p.lat, p.lon) }, p)).sort((a, b) => a.km - b.km).slice(0, 15) }] : (window.PLACES || []).map(g => ({ g: g.g, items: g.items.filter(p => match(p, g)) }));
+  const html = groups.map(g => { const list = g.items; return list.length ? '<h3>' + esc(g.g) + '</h3>' + list.map(p => {
     const T = TYPES[p.type] || TYPES.etc;
     const os = openState(p.hours, nowM, today);
     const fav = S.fav && S.fav[p.id];
-    return '<div class="pl" style="--c:' + T.c + '"><button type="button" class="pl-main" data-place="' + esc(p.id) + '"><span class="kind">' + esc(T.k) + '</span><b>' + esc(p.title) + '</b><span class="sub">' + esc(p.sub || '') + '</span>' + (os ? '<span class="chip ' + (os.open ? 'open' : 'closed') + '">지금 ' + esc(os.txt) + '</span>' : '') + '</button><div class="pl-act"><button type="button" class="btn" data-fav="' + esc(p.id) + '">' + (fav ? '♥ 찜함' : '♡ 찜') + '</button><button type="button" class="btn" data-addp="' + esc(p.id) + '">일정에 추가</button></div></div>';
+    return '<div class="pl" style="--c:' + T.c + '"><button type="button" class="pl-main" data-place="' + esc(p.id) + '"><span class="kind">' + esc(T.k) + '</span><b>' + esc(p.title) + '</b><span class="sub">' + esc(p.sub || '') + '</span>' + (p.km != null ? '<span class="chip">' + (p.km < 1 ? Math.round(p.km * 1000) + 'm' : p.km.toFixed(1) + 'km') + '</span>' : '') + (os ? '<span class="chip ' + (os.open ? 'open' : 'closed') + '">지금 ' + esc(os.txt) + '</span>' : '') + '</button><div class="pl-act"><button type="button" class="btn" data-fav="' + esc(p.id) + '">' + (fav ? '♥ 찜함' : '♡ 찜') + '</button><button type="button" class="btn" data-addp="' + esc(p.id) + '">일정에 추가</button></div></div>';
   }).join('') : ''; }).join('') || '<p class="muted">찾는 곳이 없어요.</p>';
   const favs = Object.keys(S.fav || {}).map(placeById).filter(Boolean);
   const q = (S.q || '').trim().toLowerCase();
-  $('#viewSaved').innerHTML = '<div class="info"><h2>가 볼 만한 곳</h2><label class="fld"><span>검색</span><input id="plq" type="search" placeholder="예: 라멘, 야경, 오타루" value="' + esc(S.q || '') + '"></label><p class="muted">일정에 없지만 시간이 남거나 날씨가 바뀌면 넣을 후보예요. "지금" 영업 상태는 일본 현재 시각 기준이에요.</p>' + (favs.length ? '<div class="alert note"><b>찜한 곳 ' + favs.length + '개:</b> ' + favs.map(p => esc(p.title)).join(', ') + '</div>' : '') + html + '</div>';
+  $('#viewSaved').innerHTML = '<div class="info"><h2>가 볼 만한 곳</h2><label class="fld"><span>검색</span><input id="plq" type="search" placeholder="예: 라멘, 야경, 오타루" value="' + esc(S.q || '') + '"></label><div class="pfs" role="group" aria-label="걸러 보기">' + PF.map(([k, t]) => '<button type="button" class="pfb' + (pf === k ? ' on' : '') + '" data-pf="' + k + '" aria-pressed="' + (pf === k) + '">' + t + '</button>').join('') + '</div><p class="muted">일정에 없지만 시간이 남거나 날씨가 바뀌면 넣을 후보예요. "지금" 영업 상태는 일본 현재 시각 기준이에요.</p>' + (favs.length ? '<div class="alert note"><b>찜한 곳 ' + favs.length + '개:</b> ' + favs.map(p => esc(p.title)).join(', ') + '</div>' : '') + html + '</div>';
 }
 document.addEventListener('input', e => { if (e.target.id === 'plq') { S.q = e.target.value; const pos = e.target.selectionStart; renderSaved(); const n = $('#plq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
 function addPlaceForm(pid) {
@@ -650,11 +659,21 @@ function nowCard(day, items) {
 $('#viewSaved').addEventListener('click', e => {
   const a = e.target.closest('[data-place]'); if (a) { detail(a.dataset.place); return; }
   const f = e.target.closest('[data-fav]'); if (f) { S.fav = S.fav || {}; if (S.fav[f.dataset.fav]) delete S.fav[f.dataset.fav]; else S.fav[f.dataset.fav] = 1; save(); renderSaved(); return; }
-  const ad = e.target.closest('[data-addp]'); if (ad) addPlaceForm(ad.dataset.addp);
+  const ad = e.target.closest('[data-addp]'); if (ad) { addPlaceForm(ad.dataset.addp); return; }
+  const pb = e.target.closest('[data-pf]'); if (pb) {
+    S.pf = pb.dataset.pf; save();
+    if (S.pf === 'near' && !meP) {
+      if (!navigator.geolocation) { toast('이 기기는 위치를 못 써요'); S.pf = 'all'; renderSaved(); return; }
+      toast('위치 확인 중…');
+      navigator.geolocation.getCurrentPosition(pos => { meP = { lat: pos.coords.latitude, lon: pos.coords.longitude }; renderSaved(); }, () => { toast('위치 권한이 필요해요'); S.pf = 'all'; save(); renderSaved(); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    }
+    renderSaved();
+  }
 });
 $('#route').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; cur = Number(b.dataset.day); try { history.replaceState(null, '', '#d' + (cur + 1)); } catch (x) {} renderTop(); render(); window.scrollTo({ top: 0 }); });
 $('#timeline').addEventListener('click', e => { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); });
 $('#timeline').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-indoor]')) { S.pf = 'in'; save(); document.querySelector('.tabs [data-view="viewSaved"]').click(); } });
 $('#issueSlot') && document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) detail(o.dataset.open); });
 $('#dayHead').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (!b) return; S.plan[getDay(cur).id] = b.dataset.plan; save(); render(); });
 $('#addBtn').onclick = () => editForm(getDay(cur), null);

@@ -218,3 +218,6 @@ body>*:not(#printArea){display:none!important}
 }
 .upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:1500;background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:10px 16px;font-size:15px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .nowcard .btn.sm{background:#fff;color:#00703f;border-color:#fff}
+.pfs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pfb{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:6px 12px;min-height:36px}
+.pfb.on{background:var(--head);border-color:var(--head);color:#fff;font-weight:600}
