@@ -301,6 +301,7 @@ function render() {
       const nx = nextDeps(it.ride, today ? nowM : toMin(it.time), 1)[0];
       if (nx != null) chips.push('<span class="chip ride">' + (today ? (nx - nowM <= 0 ? '곧 출발 (' + fmt(nx) + '경)' : '다음 약 ' + (nx - nowM) + '분 후') : fmt(nx) + '경 출발') + ' · ' + dur(it.ride.min) + '</span>');
     } else if (it.ride) chips.push('<span class="chip ride">' + dur(it.ride.min) + '</span>');
+    { const pv = items[i - 1], MOVE = /train|bus|subway|taxi|flight|walk/; if (pv && pv.lat && it.lat && !MOVE.test(it.type) && !MOVE.test(pv.type)) { const km = distKm(pv.lat, pv.lon, it.lat, it.lon) * 1.3, wm = Math.round(km * 1000 / 75), gap = toMin(it.time) - toMin(pv.time); if (km <= 2.5 && wm >= 5 && wm > gap) chips.push('<span class="chip closed">이동 빠듯 · 걸어서 약 ' + wm + '분</span>'); } }
     if (it.options) chips.push('<span class="chip">후보 ' + it.options.length + '곳</span>');
     if (it.check) chips.push('<span class="chip chk">출발 전 확인</span>');
     if (it.edited) chips.push('<span class="chip mine">내가 수정</span>');
