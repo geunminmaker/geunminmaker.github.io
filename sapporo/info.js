@@ -97,6 +97,30 @@ window.INFO_HTML = `
 <li>한 번 열어 두면 인터넷이 약해도 일정은 보여요 (날씨·지도·사진은 인터넷 필요)</li>
 </ul>
 
+<h3>아플 때 · 약국</h3>
+<ul class="tips">
+<li>가벼운 감기·두통·배탈은 드럭스토어(ドラッグストア, 츠루하·삿포로 드럭스토어·마츠모토키요시 등)에서 해결돼요. 삿포로역·오도리·스스키노 지하상가에 많아요.</li>
+<li>약사(薬剤師)가 있는 카운터에서 증상을 말하면 골라 줘요. 아래 버튼을 눌러 일본어로 들려 주거나 화면을 보여 주세요.</li>
+<li>열이 높거나 심하게 다치면 호텔 프런트에 병원을 물어보거나, 일본 관광 안내(JNTO, 아래 비상 연락처, 24시간 한국어)에 전화해 병원을 안내받아요. 위급하면 119.</li>
+<li>여행자 보험에 들었다면 진료비 영수증(領収書)과 진단서를 꼭 받아 두기.</li>
+</ul>
+<dl class="kv">
+<dt>감기약 주세요</dt><dd><button type="button" class="sayb" data-say="風邪薬をください">🔊 카제구스리오 쿠다사이 <span class="muted">(風邪薬をください)</span></button></dd>
+<dt>머리가 아파요</dt><dd><button type="button" class="sayb" data-say="頭が痛いです">🔊 아타마가 이타이데스 <span class="muted">(頭が痛いです)</span></button></dd>
+<dt>배가 아파요</dt><dd><button type="button" class="sayb" data-say="お腹が痛いです">🔊 오나카가 이타이데스 <span class="muted">(お腹が痛いです)</span></button></dd>
+<dt>열이 나요</dt><dd><button type="button" class="sayb" data-say="熱があります">🔊 네츠가 아리마스 <span class="muted">(熱があります)</span></button></dd>
+<dt>넘어져서 다쳤어요</dt><dd><button type="button" class="sayb" data-say="転んでけがをしました">🔊 코론데 케가오 시마시타 <span class="muted">(転んでけがをしました)</span></button></dd>
+<dt>근처 병원이 어디예요?</dt><dd><button type="button" class="sayb" data-say="近くの病院はどこですか">🔊 치카쿠노 뵤인와 도코데스카 <span class="muted">(近くの病院はどこですか)</span></button></dd>
+</dl>
+
+<h3>화장실 찾기</h3>
+<ul class="tips">
+<li>편의점(세븐일레븐·로손·세이코마트) 대부분 화장실을 빌려줘요. 한마디 하고 쓰면 좋아요.</li>
+<li>지하철역 개찰구 안팎, 백화점·쇼핑몰(다이마루·스텔라플레이스·오로라타운)은 깨끗하고 찾기 쉬워요.</li>
+<li>비에이·청의 호수 쪽은 화장실이 적어요. 아사히카와역·비에이역에서 미리 들르기.</li>
+</ul>
+<p><button type="button" class="sayb" data-say="トイレを借りてもいいですか">🔊 토이레오 카리테모 이이데스카 <span class="muted">(トイレを借りてもいいですか)</span></button> <button type="button" class="sayb" data-say="トイレはどこですか">🔊 토이레와 도코데스카 <span class="muted">(トイレはどこですか)</span></button></p>
+
 <h3>물건을 잃어버렸을 때</h3>
 <ul class="tips">
 <li>지하철·JR에 두고 내렸으면 바로 역무원에게. 탄 시각, 방향, 몇 번째 칸쯤인지, 물건 모양을 알려 주면 찾기 쉬워요. 일본은 분실물이 돌아올 확률이 높아요.</li>

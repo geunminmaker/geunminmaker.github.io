@@ -244,3 +244,4 @@ body>*:not(#printArea){display:none!important}
 .qrbox svg{display:block;width:100%;height:auto}
 
 .stars{display:flex;align-items:center;gap:2px;margin:4px 0}.stars span{width:44px;font-size:14px;color:var(--mut)}.stars .st{border:0;background:none;font-size:28px;line-height:1;padding:4px 3px;color:var(--line);cursor:pointer}.stars .st.on{color:#f5a623}.chip.star{background:var(--ambbg);color:var(--amb)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.toc b{width:100%;font-size:14px;color:var(--mut)}.tocb{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:14px;cursor:pointer}.info h3{scroll-margin-top:70px}
