@@ -32,7 +32,7 @@ window.PLACES = [
     { id: 'p_milkmura', type: 'dessert', title: '아이스크림 바 밀크무라', sub: '스스키노 · 남4조 서3 뉴호쿠세이 빌딩 6층 · 스스키노역 1번 출구 2분', desc: '홋카이도 우유 아이스크림에 리큐르를 골라 뿌려 먹는 어른용 디저트 바. 저녁 먹고 2차로 가기 좋아요. 월요일 휴무, 수요일은 17:00부터.', lat: 43.0563, lon: 141.3540, hours: { o: '13:30', c: '23:30', off: [1], note: '수요일 17:00~23:00, 주문 마감 30분 전' }, check: true }
   ] },
   { g: '삿포로 맛집 더 보기', items: [
-    { id: 'p_sumire', type: 'food', title: '스미레 스스키노점', sub: '진한 미소라멘의 대표', lat: 43.0552, lon: 141.3540, wiki: 'すみれ (ラーメン)', hours: { o: '11:00', c: '24:00' }, check: true },
+    { id: 'p_sumire', type: 'food', title: '스미레 스스키노점', sub: '진한 미소라멘의 대표 · 저녁 17:30~00:30만', lat: 43.0560, lon: 141.3530, wiki: 'すみれ (ラーメン)', hours: { o: '17:30', c: '00:30' }, check: true },
     { id: 'p_keyaki', type: 'food', title: '미소라멘 케야키', sub: '스스키노 · 새벽까지 영업', lat: 43.0555, lon: 141.3540, wiki: '味噌ラーメン', hours: { o: '10:30', c: '03:00' }, check: true },
     { id: 'p_shingen', type: 'food', title: '라멘 신겐', sub: '현지인 줄 서는 미소라멘', lat: 43.0538, lon: 141.3480, wiki: '味噌ラーメン', check: true },
     { id: 'p_kani', type: 'food', title: '카니 혼케 삿포로역 앞 본점', sub: '게 코스 요리 · 특별한 저녁', lat: 43.0658, lon: 141.3524, wiki: 'かに本家', hours: { o: '11:30', c: '22:00' }, check: true },
