@@ -1061,11 +1061,26 @@ const TALK = ['이번 여행에서 제일 기대되는 순간은?', '처음 만�
 const WORDS = [['고마워요', 'ありがとう', '아리가토'], ['맛있다', 'おいしい', '오이시이'], ['춥다', 'さむい', '사무이'], ['예쁘다', 'きれい', '키레이'], ['눈(내리는 눈)', 'ゆき', '유키'], ['좋아해', 'すき', '스키'], ['건배', 'かんぱい', '칸파이'], ['귀엽다', 'かわいい', '카와이'], ['따뜻하다', 'あたたかい', '아타타카이'], ['얼마예요?', 'いくらですか', '이쿠라데스카'], ['배불러', 'おなかいっぱい', '오나카 잇파이'], ['또 올게요', 'またきます', '마타 키마스']];
 function talkHtml() {
   return '<h3>기차에서 둘이 할 것</h3><p class="muted" style="margin-top:0">아사히카와 가는 특급(약 1시간 25분)이나 공항 열차에서 심심할 때.</p><div class="box talk"><h4>질문 카드</h4><p id="talkQ" class="talkq">버튼을 눌러 질문을 뽑아요</p><div class="btns"><button type="button" class="btn sm pri" id="talkBtn">질문 뽑기</button></div></div>' +
-    '<div class="box talk"><h4>일본어 한 단어 퀴즈</h4><p id="wordQ" class="talkq">한국어를 보고 일본어로 말해 봐요</p><p id="wordA" class="muted" hidden></p><div class="btns"><button type="button" class="btn sm pri" id="wordBtn">문제</button><button type="button" class="btn sm" id="wordAns">정답 보기</button></div></div>';
+    '<div class="box talk"><h4>일본어 한 단어 퀴즈</h4><p id="wordQ" class="talkq">한국어를 보고 일본어로 말해 봐요</p><p id="wordA" class="muted" hidden></p><div class="btns"><button type="button" class="btn sm pri" id="wordBtn">문제</button><button type="button" class="btn sm" id="wordAns">정답 보기</button></div></div>' +
+    '<div class="box talk"><h4>계산대 금액 듣기 연습</h4><p class="muted" style="margin:0 0 6px">점원이 말하는 금액을 듣고 숫자로 적어 봐요. 소리가 안 나면 무음 모드를 꺼 주세요.</p><div class="row2"><label class="fld"><span>들은 금액 (엔)</span><input id="prQ" inputmode="numeric" placeholder="예: 1280"></label><div class="btns" style="align-self:end"><button type="button" class="btn sm pri" id="prPlay">듣기</button><button type="button" class="btn sm" id="prChk">확인</button></div></div><p id="prA" aria-live="polite" style="margin:6px 0 0"></p></div>';
 }
+/* 일본어 숫자 읽기 (0~99,999) */
+function jaYomi(n) {
+  const D = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+  const man = Math.floor(n / 10000), r = n % 10000, th = Math.floor(r / 1000), hu = Math.floor(r % 1000 / 100), te = Math.floor(r % 100 / 10), on = r % 10;
+  let t = man ? D[man] + 'まん' : '';
+  if (th) t += ({ 1: 'せん', 3: 'さんぜん', 8: 'はっせん' })[th] || D[th] + 'せん';
+  if (hu) t += ({ 1: 'ひゃく', 3: 'さんびゃく', 6: 'ろっぴゃく', 8: 'はっぴゃく' })[hu] || D[hu] + 'ひゃく';
+  if (te) t += (te === 1 ? '' : D[te]) + 'じゅう';
+  if (on) t += D[on];
+  return (t || 'ぜろ') + 'えん';
+}
+function newPrice() { const k = Math.random(); return k < .35 ? (Math.floor(Math.random() * 9) + 1) * 100 + [0, 30, 50, 80, 90][Math.floor(Math.random() * 5)] : k < .8 ? (Math.floor(Math.random() * 90) + 10) * 100 + [0, 20, 50, 80][Math.floor(Math.random() * 4)] : (Math.floor(Math.random() * 40) + 10) * 1000 + Math.floor(Math.random() * 10) * 100; }
 document.addEventListener('click', e => {
   if (e.target.closest('#talkBtn')) { let i; do { i = Math.floor(Math.random() * TALK.length); } while (TALK.length > 1 && i === talkHtml.last); talkHtml.last = i; $('#talkQ').textContent = TALK[i]; }
   if (e.target.closest('#wordBtn')) { const i = Math.floor(Math.random() * WORDS.length); talkHtml.w = i; $('#wordQ').textContent = WORDS[i][0]; const a = $('#wordA'); a.hidden = true; a.textContent = WORDS[i][1] + ' (' + WORDS[i][2] + ')'; }
+  if (e.target.closest('#prPlay')) { if (talkHtml.p == null || talkHtml.pDone) { talkHtml.p = newPrice(); talkHtml.pDone = false; $('#prA').textContent = ''; $('#prQ').value = ''; } sayJa(talkHtml.p + '円'); }
+  if (e.target.closest('#prChk')) { const p = talkHtml.p, a = $('#prA'); if (p == null) { a.textContent = '먼저 "듣기"를 눌러요'; return; } const v = Number($('#prQ').value.replace(/[^\d]/g, '')); talkHtml.pDone = true; a.innerHTML = (v === p ? '✅ 정답! ' : '❌ 정답은 ') + '<b>' + yen(p) + '</b> · ' + jaYomi(p) + ' <span class="muted">(다시 "듣기"를 누르면 새 문제)</span>'; }
   if (e.target.closest('#wordAns')) { const a = $('#wordA'); if (talkHtml.w == null) return; a.hidden = false; }
 });
 
