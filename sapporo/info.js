@@ -105,6 +105,16 @@ window.INFO_HTML = `
 </dl>
 <p class="muted">일정 탭 날씨 아래 "경보·주의보" 링크로 기상청 화면을 바로 열 수 있어요.</p>
 </details>
+<details class="guide"><summary><b>라멘집 주문 순서 (식권기·면 익힘·토핑)</b></summary>
+<ol class="tips">
+<li><b>식권기(券売機)</b>: 입구 자판기에 돈을 먼저 넣고 메뉴 버튼 누르기. 보통 왼쪽 위 큰 버튼이 대표 메뉴. 천 엔 지폐만 받는 기계가 많아요. 다 사면 <b>おつり</b>(거스름돈) 버튼</li>
+<li><b>앉으면</b>: 식권을 카운터 위에 올려 두거나 점원에게 건네요. 물은 셀프인 곳이 많아요(セルフ)</li>
+<li><b>면 익힘</b>: 물어보면 <b>かため</b>(카타메, 꼬들) · <b>ふつう</b>(후츠, 보통) · <b>やわらかめ</b>(야와라카메, 부드럽게). 맛 진하기는 <b>濃いめ</b>(코이메)·<b>薄め</b>(우스메)</li>
+<li><b>삿포로 토핑</b>: 미소라멘엔 <b>バター</b>(버터)·<b>コーン</b>(옥수수)이 단골. <b>味玉</b>(아지타마, 간장 달걀) · <b>チャーシュー</b>(차슈) · <b>ネギ</b>(파) · <b>大盛り</b>(곱빼기)</li>
+<li><b>다 먹으면</b>: 그릇을 카운터 위로 올려 주면 좋아요. 나가면서 "고치소사마데시타"</li>
+</ol>
+<p><button type="button" class="sayb" data-say="かためでお願いします">🔊 카타메데 오네가이시마스 <span class="muted">(면 꼬들하게요)</span></button> <button type="button" class="sayb" data-say="おすすめはどれですか">🔊 오스스메와 도레데스카 <span class="muted">(추천은 뭐예요?)</span></button> <button type="button" class="sayb" data-say="ごちそうさまでした">🔊 고치소사마데시타 <span class="muted">(잘 먹었습니다)</span></button></p>
+</details>
 <details class="guide"><summary><b>메뉴판·가게 앞 일본어 읽는 법</b></summary>
 <dl class="kv">
 <dt>味噌 / 醤油 / 塩</dt><dd>미소(된장) / 쇼유(간장) / 시오(소금). 라멘 국물 종류. 삿포로는 미소가 대표</dd>
