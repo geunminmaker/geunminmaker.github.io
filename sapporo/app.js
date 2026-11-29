@@ -429,6 +429,7 @@ function renderInfo() {
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
+    passBox() +
     '<h3>다음 일정 알림</h3><p>앱이 열려 있는(화면이 켜져 있거나 백그라운드에 있는) 동안 다음 일정 10분 전에 알림을 보내요. 앱을 완전히 닫아도 알림을 받으려면 아래 캘린더 파일을 쓰세요. 아이폰은 홈 화면에 추가한 앱에서만 알림이 돼요.</p><div class="btns"><button class="btn" type="button" id="notiBtn">' + (S.notify ? '일정 알림 끄기' : '일정 알림 켜기') + '</button></div>' +
     '<h3>휴대폰 캘린더에 넣기</h3><p>지금 보이는 일정(수정·Plan B·날짜 바꾸기 반영)을 캘린더 파일(.ics)로 저장해요. 열면 아이폰·갤럭시 캘린더에 추가할 수 있고, 각 일정 15분 전에 알림이 와요. 일정을 바꾸면 다시 저장하세요.</p><div class="btns"><button class="btn" type="button" id="icsBtn">캘린더 파일 저장 (.ics)</button></div>' +
     '<h3>날짜 맞바꾸기</h3><p>날씨가 나쁜 날과 좋은 날의 일정을 통째로 바꿀 수 있어요. 첫날·마지막 날은 비행기 때문에 고정이에요.</p><div class="btns">' + [[1, 2], [1, 3], [2, 3]].map(([x, y]) => '<button class="btn" type="button" data-swap="' + x + ',' + y + '">' + (x + 1) + '일차 ↔ ' + (y + 1) + '일차</button>').join('') + '<button class="btn" type="button" data-swap="reset">원래 순서로</button></div><p class="muted">지금 순서: ' + order().map(i => (i + 1) + '일차').join(' → ') + '</p>' +
@@ -545,6 +546,18 @@ async function toggleNotify() {
   if (!('Notification' in window)) { toast('이 브라우저는 알림을 못 써요. 아이폰은 홈 화면에 추가한 앱에서 돼요'); return; }
   const r = await Notification.requestPermission();
   if (r === 'granted') { S.notify = 1; save(); renderInfo(); toast('일정 10분 전에 알려 드릴게요'); } else toast('알림 권한이 꺼져 있어요');
+}
+/* JR 삿포로-후라노 에어리어 패스 손익 (현재 일정 기준, 1인) */
+const JR_FARE = { d1c: 1230, d3b: 5440, d3i: 640, d3k: 5440, d5c: 1230, o4b: 750, o4i: 750 };
+const PASS = { pre: 11000, jp: 12000, days: 4 };
+function passBox() {
+  const per = TRIP.days.map((_, i) => dayItems(getDay(i)).reduce((a, it) => a + (JR_FARE[it.id] || 0), 0));
+  let best = { i: 0, v: -1 };
+  for (let i = 0; i + PASS.days <= per.length; i++) { const v = per.slice(i, i + PASS.days).reduce((a, b) => a + b, 0); if (v > best.v) best = { i, v }; }
+  const total = per.reduce((a, b) => a + b, 0), gain = best.v - PASS.pre;
+  return '<h3>JR 패스 살까? (지금 일정 기준 계산)</h3><div class="box"><p style="margin:0 0 6px"><b>JR 삿포로-후라노 에어리어 패스</b>: 외국 여권 소지자용, 연속 4일, 신치토세공항·삿포로·오타루·아사히카와·비에이·후라노 구간 JR 특급·쾌속·보통 무제한. 한국에서 미리 사면 ¥11,000, 일본 역에서 사면 ¥12,000. 특급은 전석 지정석이라 탈 때마다 지정석을 따로 받아야 해요(무료). 지하철·버스는 안 돼요.</p>' +
+    '<div class="tbl"><table><tbody>' + per.map((v, i) => '<tr><td>' + (i + 1) + '일차</td><td style="text-align:right">' + yen(v) + '</td></tr>').join('') + '<tr><td><b>JR 합계 (1인)</b></td><td style="text-align:right"><b>' + yen(total) + '</b></td></tr></tbody></table></div>' +
+    '<p style="margin:8px 0 0">' + (best.v > 0 ? (best.i + 1) + '~' + (best.i + PASS.days) + '일차에 쓰면 JR 요금 ' + yen(best.v) + ' → 패스 ' + yen(PASS.pre) + (gain > 0 ? ' · <b class="ok">1인 ' + yen(gain) + ' 이득 (2인 ' + yen(gain * 2) + ')</b>' : ' · <b>패스가 ' + yen(-gain) + ' 더 비싸요</b>') : 'JR 이동이 거의 없어요') + '</p><p class="muted" style="font-size:13px;margin:6px 0 0">일정 버전(버스투어·오타루 등)을 바꾸면 계산도 바뀌어요. 역에서 사면 ¥1,000 더 비싸요. 삿포로역·신치토세공항역 여권 인식 발매기(2026.10.20~)에서도 살 수 있어요. 요금은 2026년 안내 기준.</p></div>';
 }
 async function prefetchAll() {
   const msg = $('#preMsg'), btn = $('#preBtn');
@@ -729,7 +742,7 @@ function renderWallet() {
 
 /* ---------- 체크리스트 ---------- */
 const CHECKS = {
-  before: { t: '출발 전 할 일', items: ['Visit Japan Web 등록 (입국·세관 QR)', '삿포로역 근처 호텔 예약', '카파 라이너(조잔케이 버스) 가는 편 웹 예약 (1개월 전부터)', '아사히카와 날: 대중교통+택시 vs 1일 버스투어 결정', '로밍·eSIM 준비', '엔화 환전 또는 트래블카드', '교통카드 준비 (아이폰 Suica 또는 실물 카드)', '조잔케이에서 돌아오는 버스 막차 시각 확인 (유키토로 18시~)', '아사히야마 동물원 펭귄 산책 시작 여부 확인', '위탁 수하물 추가 여부 결정 (에어부산은 1/24 16:30까지)', '앱을 휴대폰 홈 화면에 추가', 'JR 특급(삿포로↔아사히카와) 지정석 예약 (에키넷, 1개월 전 10시부터)', '아사히카와 동물원 버스용 동전·소액 엔화 (지역 교통카드만 됨)', '3일차 청의호수 → 비에이역 택시 예약 (돌아오는 버스 없음) 또는 버스투어로 변경', '귀국날 에어부산 모바일 체크인 (신치토세 카운터는 출발 1시간 전 마감)'] },
+  before: { t: '출발 전 할 일', items: ['Visit Japan Web 등록 (입국·세관 QR)', '삿포로역 근처 호텔 예약', '카파 라이너(조잔케이 버스) 가는 편 웹 예약 (1개월 전부터)', '아사히카와 날: 대중교통+택시 vs 1일 버스투어 결정', '로밍·eSIM 준비', '엔화 환전 또는 트래블카드', '교통카드 준비 (아이폰 Suica 또는 실물 카드)', '조잔케이에서 돌아오는 버스 막차 시각 확인 (유키토로 18시~)', '아사히야마 동물원 펭귄 산책 시작 여부 확인', '위탁 수하물 추가 여부 결정 (에어부산은 1/24 16:30까지)', '앱을 휴대폰 홈 화면에 추가', 'JR 특급(삿포로↔아사히카와) 지정석 예약 (에키넷, 1개월 전 10시부터)', '아사히카와 동물원 버스용 동전·소액 엔화 (지역 교통카드만 됨)', '3일차 청의호수 → 비에이역 택시 예약 (돌아오는 버스 없음) 또는 버스투어로 변경', '귀국날 에어부산 모바일 체크인 (신치토세 카운터는 출발 1시간 전 마감)', 'JR 삿포로-후라노 에어리어 패스 미리 구매 고려 (정보 탭 계산 참고, 한국에서 ¥11,000)'] },
   pack: { t: '짐 싸기', items: ['여권', '롱패딩', '방수·미끄럼 방지 신발 또는 신발 아이젠', '장갑·귀마개·목도리', '붙이는 핫팩', '썰매용 방수 바지·여벌 양말', '보조배터리', '충전기 (일본은 110V, 11자 돼지코)', '상비약 (감기약·소화제)', '립밤·핸드크림 (건조함)', '선글라스 (눈 반사)', '에코백 (편의점 봉투 유료)'] },
   eat: { t: '홋카이도 먹킷리스트', items: ['징기스칸 (양고기 불고기)', '수프카레', '삿포로 미소라멘', '아사히카와 쇼유라멘', '시메 파르페 (밤 디저트)', '카이센동 (해산물 덮밥)', '게 (털게·대게)', '신코야키 (닭 반 마리 구이)', '잔기 (홋카이도식 닭튀김)', '홋카이도 우유 소프트크림', '롯카테이 버터샌드', '르타오 치즈케이크', '시로이 코이비토', '로이스 생초콜릿', '세이코마트 핫셰프 가츠동', '가라나 음료 (홋카이도 탄산)', '삿포로 클래식 맥주 (홋카이도 한정)', '자가포쿠루 (감자 과자)', '온천 만쥬'] },
   buy: { t: '기념품·선물 리스트', items: ['부모님: 롯카테이 마르세이 버터샌드', '부모님: 로이스 생초콜릿 (보냉백)', '친구들: 시로이 코이비토', '친구들: 자가포쿠루 (공항 인기, 품절 잦음)', '우리: 유리 공예 커플 컵 (오타루 갈 때)', '우리: 스노우 미쿠·홋카이도 한정 굿즈', '돈키호테: 화장품·약·간식', '면세 환급 서류·영수증 챙기기'] }
