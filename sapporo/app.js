@@ -257,6 +257,9 @@ function render() {
   if (!navigator.onLine) alert += '<div class="alert amb">인터넷이 끊겨 있어요. 저장된 일정은 그대로 보이고, 날씨·지도·사진은 연결되면 다시 불러와요.</div>';
   if (w && w.storm) alert += '<div class="alert red"><b>악천후 예보:</b> ' + esc(w.reasons.join(', ')) + '. ' + (plan === 'B' ? 'Plan B 일정으로 바꿔서 보여주고 있어요.' : 'Plan B로 바꿀 수 있어요.') + ' <button type="button" class="lnk" data-indoor="1">실내 대안 장소 보기</button></div>';
   else if (w && w.lo <= -12) alert += '<div class="alert amb">최저 ' + Math.round(w.lo) + '°까지 내려가요. 핫팩, 귀마개, 방한화 꼭 챙기기.</div>';
+  if (w && w.hi != null && !w.storm) { const rainy = (wx.hours[day.area.key + '|' + day.date] || []).some(x => ((x.code >= 51 && x.code <= 67) || (x.code >= 80 && x.code <= 82)) && x.t <= 2);
+    if (rainy) alert += '<div class="alert amb"><b>빙판 주의:</b> 영하 근처에서 비·진눈깨비 예보라 길이 매끈하게 얼 수 있어요. 미끄럼 방지 신발이나 아이젠, 계단·횡단보도 흰 선 위는 특히 조심.</div>';
+    else if (w.hi >= 1 && w.lo <= -2) alert += '<div class="alert amb"><b>빙판 주의:</b> 낮 ' + Math.round(w.hi) + '°로 눈이 녹았다가 밤 ' + Math.round(w.lo) + '°에 다시 얼어요. 해 진 뒤 길이 반들반들해지니 저녁 이동은 보폭 작게, 지하상가 길을 쓰면 편해요.</div>'; }
   const lo = w && w.lo != null ? w.lo : nm.lo;
   const wear = lo <= -12 ? '롱패딩 + 히트텍 2겹 + 기모 바지, 핫팩 여러 개, 귀마개·목도리 필수' : lo <= -7 ? '롱패딩 + 히트텍, 장갑·목도리, 핫팩' : '패딩 + 니트, 장갑. 실내는 더워서 벗기 쉬운 옷';
   const extra = (day.items.some(it => it.type === 'activity') ? ' · 썰매: 방수 바지·여벌 양말' : '') + (day.items.some(it => it.type === 'onsen') ? ' · 온천: 작은 수건' : '');
