@@ -176,9 +176,10 @@ function makeMap(el, pts, line) {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
     const ll = pts.map(p => [p.lat, p.lon]);
     pts.forEach((p, i) => {
-      const icon = L.divIcon({ className: '', html: '<div class="num" style="background:' + (p.c || '#00965a') + '">' + (p.n || i + 1) + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+      const icon = L.divIcon({ className: '', html: '<div class="num' + (p.id && S.photos && S.photos[p.id] ? ' hasph' : '') + '" style="background:' + (p.c || '#00965a') + '">' + (p.n || i + 1) + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
       const mk = L.marker([p.lat, p.lon], { icon }).addTo(m);
-      if (p.label) mk.bindPopup(esc(p.label) + (p.id ? '<br><button type="button" class="lnk" data-mapdet="1">자세히 보기</button>' : ''));
+      const ph = p.id && S.photos && S.photos[p.id];
+      if (p.label) mk.bindPopup((ph ? '<img class="popph" src="' + ph + '" alt="">' : '') + esc(p.label) + (p.id ? '<br><button type="button" class="lnk" data-mapdet="1">자세히 보기</button>' : ''));
       if (p.id) mk.on('popupopen', e => { const b = e.popup.getElement().querySelector('[data-mapdet]'); if (b) b.onclick = () => detail(p.id); });
     });
     if (line && ll.length > 1) L.polyline(ll, { color: '#00965a', weight: 4, dashArray: '6 8' }).addTo(m);
