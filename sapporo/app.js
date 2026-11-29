@@ -897,7 +897,7 @@ function pickFood(kind, skip) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) pickFood(b.dataset.pick); });
 /* 내 근처 찾기: 구글 지도 검색 (휴대폰 위치 기준) */
-const NEARBY = [['편의점', 'コンビニ'], ['드럭스토어', 'ドラッグストア'], ['세븐은행 ATM', 'セブン銀行 ATM'], ['코인 로커', 'コインロッカー'], ['화장실', 'トイレ'], ['라멘', 'ラーメン'], ['카페', 'カフェ'], ['지하철역', '地下鉄 駅']];
+const NEARBY = [['편의점', 'コンビニ'], ['드럭스토어', 'ドラッグストア'], ['세븐은행 ATM', 'セブン銀行 ATM'], ['코인 로커', 'コインロッカー'], ['화장실', 'トイレ'], ['라멘', 'ラーメン'], ['카페', 'カフェ'], ['지하철역', '地下鉄 駅'], ['이자카야', '居酒屋'], ['파르페·디저트', 'パフェ'], ['스프카레', 'スープカレー'], ['코인 세탁', 'コインランドリー'], ['택시 승강장', 'タクシー乗り場']];
 function nearbyHtml() { return '<div class="box"><h4>내 근처 찾기 (구글 지도)</h4><div class="pfs">' + NEARBY.map(([k, q]) => '<a class="pfb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + (meP ? '' : ' ' + ({ sapporo: '札幌', jozankei: '定山渓', asahikawa: '旭川', biei: '美瑛' }[getDay(cur).area.key] || '札幌'))) + '">' + k + '</a>').join('') + '</div><p class="muted" style="margin:6px 0 0;font-size:13px">구글 지도가 휴대폰 위치 주변을 찾아 줘요.</p></div>'; }
 function renderSaved() {
   const nowM = jstMin(), today = jstDate();
