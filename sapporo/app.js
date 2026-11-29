@@ -1593,7 +1593,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       (ht ? '<a class="qmb" target="_blank" rel="noopener" href="' + esc(gdir(null, ht, 'transit')) + '"><b>🏨 숙소로 가는 길</b><span>구글 지도 대중교통</span></a>' + b('taxi', '🚕 택시 기사님께 숙소', '일본어 화면') : b('hotel', '🏨 숙소 정하기', '가볼곳 탭 숙소 후보')) +
       b('exp', '💴 지출 기록', '지갑 탭 입력칸') + b('loc', '📍 내 위치 보내기', '카톡으로 공유') +
       b('food', '🍽 못 먹는 음식 카드', ng ? ng + '개 골라 둠' : '먼저 고르기') + b('ja', '🗣 쓸모 있는 일본어', '🔊 눌러서 들려 주기') +
-      b('sos', '🚑 비상 연락처', '110 · 119 · #7119 · 영사관') + b('wx', '🌨 오늘 날씨·경보', '일정 탭 맨 위') +
+      b('sos', '🚑 비상 연락처', '110 · 119 · #7119 · 영사관') + b('wx', '🌨 오늘 날씨·경보', '일정 탭 맨 위') + b('tr', '🔤 하고 싶은 말 번역', '한국어 → 일본어') + b('big', '🔎 크게 보여 주기', '적은 글을 화면 가득') +
       '</div>');
   };
   document.addEventListener('click', e => { const q = e.target.closest('[data-qm]'); if (!q) return; const k = q.dataset.qm;
@@ -1601,6 +1601,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     else if (k === 'hotel') { closeSheet(); document.querySelector('.tabs [data-view="viewSaved"]').click(); setTimeout(() => { const h = document.querySelector('.hcmp'); if (h) { h.open = true; h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 80); }
     else if (k === 'exp') { closeSheet(); document.querySelector('.tabs [data-view="viewWallet"]').click(); setTimeout(() => { const i = $('#ex_y'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 80); }
     else if (k === 'loc') { closeSheet(); sendMyLoc(); }
+    else if (k === 'tr' || k === 'big') { openSheet('<h2>' + (k === 'tr' ? '하고 싶은 말 번역' : '크게 보여 주기') + '</h2><label class="fld"><span>' + (k === 'tr' ? '한국어로 적기' : '보여 줄 글 (일본어·숫자·주소 등)') + '</span><textarea id="qmTxt" rows="3" maxlength="300">' + esc(S.qmTxt || '') + '</textarea></label><div class="btns">' + (k === 'tr' ? '<button type="button" class="btn pri" id="qmGo">구글 번역으로 보기</button><button type="button" class="btn" id="qmPa">파파고로 보기</button>' : '<button type="button" class="btn pri" id="qmBig">크게 보기</button>') + '</div><p class="muted">' + (k === 'tr' ? '번역 앱에서 일본어 결과를 길게 눌러 복사한 뒤, 여기 "크게 보여 주기"에 붙여 넣으면 상대에게 크게 보여 줄 수 있어요. 번역은 인터넷이 필요해요.' : '인터넷 없이도 돼요. 화면 밝기를 올리고 상대에게 보여 주세요.') + '</p>');
+      const t = $('#qmTxt'); t.oninput = () => { S.qmTxt = t.value; save(); };
+      const go = $('#qmGo'); if (go) go.onclick = () => window.open('https://translate.google.com/?sl=ko&tl=ja&op=translate&text=' + encodeURIComponent(t.value), '_blank', 'noopener');
+      const pa = $('#qmPa'); if (pa) pa.onclick = () => window.open('https://papago.naver.com/?sk=ko&tk=ja&st=' + encodeURIComponent(t.value), '_blank', 'noopener');
+      const bg = $('#qmBig'); if (bg) bg.onclick = () => { if (!t.value.trim()) { toast('보여 줄 글을 먼저 적어 주세요'); return; } openSheet('<div class="taxi"><p class="tj" style="font-size:clamp(26px,8vw,40px);word-break:normal;overflow-wrap:anywhere">' + esc(t.value).replace(/\n/g, '<br>') + '</p></div>'); }; }
     else if (k === 'food') { if (Object.keys(S.foodng || {}).length) { closeSheet(); goInfo('못 먹는 음식'); setTimeout(() => { const f = $('#fngShow'); if (f) f.click(); }, 160); } else goInfo('못 먹는 음식'); }
     else if (k === 'ja') goInfo('쓸모 있는 일본어');
     else if (k === 'sos') goInfo('비상 연락처');
