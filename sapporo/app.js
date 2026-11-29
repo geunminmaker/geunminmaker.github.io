@@ -179,8 +179,8 @@ function makeMap(el, pts, line) {
       if (p.label) mk.bindPopup(esc(p.label));
     });
     if (line && ll.length > 1) L.polyline(ll, { color: '#00965a', weight: 4, dashArray: '6 8' }).addTo(m);
-    if (ll.length > 1) m.fitBounds(ll, { padding: [30, 30] }); else if (ll.length) m.setView(ll[0], 15);
-    setTimeout(() => m.invalidateSize(), 200);
+    const fit = () => { if (ll.length > 1) m.fitBounds(ll, { padding: [30, 30], maxZoom: 16 }); else if (ll.length) m.setView(ll[0], 15); };
+    fit(); setTimeout(() => { m.invalidateSize(); fit(); }, 250);
     return m;
   });
 }
@@ -221,8 +221,13 @@ function render() {
   const hrs = (wx.hours[day.area.key + '|' + day.date] || []).filter(x => x.h >= 6 && x.h <= 23 && x.h % 2 === 0);
   if (hrs.length) wxHtml += '<div class="hrs">' + hrs.map(x => '<div><span>' + x.h + '시</span><b>' + WXI(x.code) + '</b><b>' + Math.round(x.t) + '°</b><span>' + (x.pp ?? '-') + '%</span></div>').join('') + '</div>';
   let alert = '';
-  if (w && w.storm) alert = '<div class="alert red"><b>악천후 예보:</b> ' + esc(w.reasons.join(', ')) + '. ' + (plan === 'B' ? 'Plan B 일정으로 바꿔서 보여주고 있어요.' : 'Plan B로 바꿀 수 있어요.') + '</div>';
-  else if (w && w.lo <= -12) alert = '<div class="alert amb">최저 ' + Math.round(w.lo) + '°까지 내려가요. 핫팩, 귀마개, 방한화 꼭 챙기기.</div>';
+  if (!navigator.onLine) alert += '<div class="alert amb">인터넷이 끊겨 있어요. 저장된 일정은 그대로 보이고, 날씨·지도·사진은 연결되면 다시 불러와요.</div>';
+  if (w && w.storm) alert += '<div class="alert red"><b>악천후 예보:</b> ' + esc(w.reasons.join(', ')) + '. ' + (plan === 'B' ? 'Plan B 일정으로 바꿔서 보여주고 있어요.' : 'Plan B로 바꿀 수 있어요.') + '</div>';
+  else if (w && w.lo <= -12) alert += '<div class="alert amb">최저 ' + Math.round(w.lo) + '°까지 내려가요. 핫팩, 귀마개, 방한화 꼭 챙기기.</div>';
+  const lo = w && w.lo != null ? w.lo : nm.lo;
+  const wear = lo <= -12 ? '롱패딩 + 히트텍 2겹 + 기모 바지, 핫팩 여러 개, 귀마개·목도리 필수' : lo <= -7 ? '롱패딩 + 히트텍, 장갑·목도리, 핫팩' : '패딩 + 니트, 장갑. 실내는 더워서 벗기 쉬운 옷';
+  const extra = (day.items.some(it => it.type === 'activity') ? ' · 썰매: 방수 바지·여벌 양말' : '') + (day.items.some(it => it.type === 'onsen') ? ' · 온천: 작은 수건' : '');
+  alert += '<div class="wear"><b>옷차림</b> ' + esc(wear + extra) + '</div>';
   const hasAlt = !!(TRIP.planB && TRIP.planB[day.id]);
   if (plan === 'B' && hasAlt) alert += '<div class="alert red"><b>Plan B 진행 중.</b> ' + esc(TRIP.planB[day.id].why) + '</div>';
   if (day.moved) alert += '<div class="alert amb">원래 ' + (order()[cur] + 1) + '일차 일정을 이 날로 옮겨 왔어요.</div>';
@@ -363,13 +368,45 @@ function editForm(day, raw) {
 
 /* ---------- 지도 탭 ---------- */
 let bigMap = null;
+let mapMode = 'day', meMarker = null, meWatch = null;
+const DAYC = ['#d93a2b', '#1e88c8', '#7a52c7', '#0f8f8f', '#e0762b'];
 function renderMap() {
   const day = getDay(cur);
-  $('#mapTitle').textContent = (cur + 1) + '일차 · ' + day.title;
-  const pts = dayItems(day).map(it => resolve(day, it)).filter(it => it.lat).map((it, i) => ({ lat: it.lat, lon: it.lon, n: i + 1, label: it.time + ' ' + it.title, c: (TYPES[it.type] || TYPES.etc).c }));
-  if (bigMap) { bigMap.remove(); bigMap = null; }
+  $('#mapModes').innerHTML = '<div class="seg"><button type="button" data-mm="day" class="' + (mapMode === 'day' ? 'on' : '') + '">' + (cur + 1) + '일차</button><button type="button" data-mm="all" class="' + (mapMode === 'all' ? 'on' : '') + '">여행 전체</button><button type="button" data-mm="fav" class="' + (mapMode === 'fav' ? 'on' : '') + '">가볼곳</button></div><button type="button" class="btn sm" id="meBtn">' + (meWatch != null ? '내 위치 끄기' : '내 위치') + '</button>';
+  let pts, line = true;
+  if (mapMode === 'all') {
+    $('#mapTitle').textContent = '여행 전체 · 날짜별 색';
+    pts = []; TRIP.days.forEach((_, i) => { const d = getDay(i); dayItems(d).filter(it => it.lat).forEach(it => pts.push({ lat: it.lat, lon: it.lon, n: i + 1, label: (i + 1) + '일차 ' + it.time + ' ' + it.title, c: DAYC[i] })); });
+    line = false;
+  } else if (mapMode === 'fav') {
+    $('#mapTitle').textContent = '가볼 만한 곳 (♥ 찜한 곳은 빨간색)';
+    pts = []; (window.PLACES || []).forEach(g => g.items.forEach(p => pts.push({ lat: p.lat, lon: p.lon, n: S.fav && S.fav[p.id] ? '♥' : '·', label: p.title + ' · ' + (p.sub || ''), c: S.fav && S.fav[p.id] ? '#d93a2b' : '#5f6f68' })));
+    line = false;
+  } else {
+    $('#mapTitle').textContent = (cur + 1) + '일차 · ' + day.title;
+    pts = dayItems(day).filter(it => it.lat).map((it, i) => ({ lat: it.lat, lon: it.lon, n: i + 1, label: it.time + ' ' + it.title, c: (TYPES[it.type] || TYPES.etc).c }));
+  }
+  if (bigMap) { bigMap.remove(); bigMap = null; meMarker = null; }
   const el = $('#bigMap'); el.innerHTML = '';
-  makeMap(el, pts, true).then(m => { bigMap = m; $('#bigMapOff').hidden = true; }).catch(() => { $('#bigMapOff').hidden = false; });
+  makeMap(el, pts, line).then(m => { bigMap = m; $('#bigMapOff').hidden = true; if (meLast) showMe(meLast); }).catch(() => { $('#bigMapOff').hidden = false; });
+  $('#meBtn').onclick = toggleMe;
+  $('#mapModes').querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { mapMode = b.dataset.mm; renderMap(); });
+}
+let meLast = null;
+function showMe(c) {
+  meLast = c;
+  // 가장 가까운 오늘 일정
+  const day = getDay(cur); let best = null;
+  dayItems(day).filter(it => it.lat).forEach(it => { const d = distKm(c.latitude, c.longitude, it.lat, it.lon); if (!best || d < best.d) best = { d, it }; });
+  if (bigMap && window.L) { const ll = [c.latitude, c.longitude]; if (!meMarker) meMarker = L.circleMarker(ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#1e6bff', fillOpacity: 1 }).addTo(bigMap).bindPopup('내 위치'); else meMarker.setLatLng(ll); }
+  $('#meInfo').textContent = best ? '가장 가까운 ' + (cur + 1) + '일차 일정: ' + best.it.title + ' · 약 ' + (best.d < 1 ? Math.round(best.d * 1000) + 'm' : best.d.toFixed(1) + 'km') : '';
+}
+function distKm(a, b, c, d) { const R = 6371, r = Math.PI / 180; const x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+function toggleMe() {
+  if (meWatch != null) { navigator.geolocation.clearWatch(meWatch); meWatch = null; meLast = null; if (meMarker) { meMarker.remove(); meMarker = null; } $('#meInfo').textContent = ''; renderMap(); return; }
+  if (!navigator.geolocation) { toast('이 브라우저는 위치를 지원하지 않아요'); return; }
+  meWatch = navigator.geolocation.watchPosition(p => { showMe(p.coords); if (bigMap && meMarker && !meMarker._moved) { bigMap.setView([p.coords.latitude, p.coords.longitude], 15); meMarker._moved = 1; } }, () => { toast('위치 권한이 필요해요'); meWatch = null; renderMap(); }, { enableHighAccuracy: true, maximumAge: 10000 });
+  renderMap();
 }
 
 /* ---------- 정보·설정 탭 ---------- */
@@ -527,5 +564,6 @@ loadRate().then(render);
 loadWeather();
 setInterval(() => { renderTop(); if ($('#sheet').hidden) render(); }, 30e3);
 setInterval(loadWeather, 30 * 60e3);
+addEventListener('online', () => { loadWeather(); render(); }); addEventListener('offline', render);
 if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); }
 }
