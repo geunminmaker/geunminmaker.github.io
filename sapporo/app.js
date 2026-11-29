@@ -871,6 +871,14 @@ function shiftForm(day, items) {
 }
 
 /* ---------- 지금 카드 (여행 당일) ---------- */
+/* 가족에게 안부: 지금 일정·다음 일정·날씨를 한국어 문장으로 */
+function helloText() {
+  const day = getDay(cur), items = dayItems(day), m = jstMin(), w = wxDay(day);
+  const curIt = items.filter(it => toMin(it.time) <= m).pop(), next = items.find(it => toMin(it.time) > m);
+  const kst = fmt(m);
+  return '[삿포로 여행 ' + (cur + 1) + '일차] 한국 시간 ' + kst + ' 기준이에요.\n' + (curIt ? '지금: ' + (curIt.place || curIt.title) + '\n' : '') + (next ? '다음: ' + next.time + ' ' + (next.place || next.title) + '\n' : '오늘 일정은 끝났어요.\n') + (w && w.hi != null ? '오늘 삿포로 날씨 ' + Math.round(w.hi) + '°/' + Math.round(w.lo) + '°\n' : '') + '둘 다 잘 다니고 있어요! - ' + TRIP.people;
+}
+document.addEventListener('click', async e => { if (!e.target.closest('[data-hello]')) return; const t = helloText(); if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (x) { if (x && x.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(t); toast('복사했어요. 카톡에 붙여넣기 하세요'); } catch (x) { openSheet('<h2>안부 문장</h2><p class="muted">길게 눌러 복사하세요.</p><pre class="hello">' + esc(t) + '</pre>'); } });
 function nowCard(day, items) {
   const days = Math.ceil((new Date(TRIP.start + 'T00:00:00Z') - new Date(jstDate() + 'T00:00:00Z')) / 864e5);
   if (days > 0 && cur === 0) {
@@ -894,6 +902,7 @@ function nowCard(day, items) {
   const ht = S.hotel && placeById(S.hotel);
   if (ht) h += '<div class="btns" style="margin-top:6px"><a class="btn sm" href="' + esc(gdir(null, ht, 'transit')) + '" target="_blank" rel="noopener">숙소로 가는 길</a><button type="button" class="btn sm" id="hotelTaxi">택시 기사님께 숙소 보여주기</button></div>';
   const lastRide = items.filter(it => it.ride && it.ride.last && toMin(it.time) >= m - 15).map(it => ({ it, l: toMin(it.ride.last) })).filter(x => x.l >= m && x.l - m <= 120).sort((a, b) => a.l - b.l)[0];
+  h += '<div class="btns" style="margin-top:6px"><button type="button" class="btn sm" data-hello="1">가족에게 안부 보내기</button></div>';
   if (lastRide) h += '<div class="warn">막차 주의: ' + esc(lastRide.it.ride.line) + ' 마지막 출발 ' + esc(lastRide.it.ride.last) + ' (' + dur(lastRide.l - m) + ' 남음, 시간표 기준)</div>';
   return h + '</div>';
 }
