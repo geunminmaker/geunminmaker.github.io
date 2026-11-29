@@ -221,3 +221,9 @@ body>*:not(#printArea){display:none!important}
 .pfs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .pfb{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:6px 12px;min-height:36px}
 .pfb.on{background:var(--head);border-color:var(--head);color:#fff;font-weight:600}
+.ckd summary{cursor:pointer;list-style:none}
+.ckd summary::-webkit-details-marker{display:none}
+.ckd summary h3{display:inline}
+.ckd summary::after{content:" ▾";color:var(--mut)}
+.ckd[open] summary::after{content:" ▴"}
+.ckd{margin:18px 0 6px}
