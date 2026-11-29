@@ -525,7 +525,7 @@ function renderInfo() {
   $('#preBtn').onclick = prefetchAll;
   $('#expBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-일정-' + jstDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-backup-' + jstDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
     S.lastBackup = Date.now(); save(); setTimeout(renderInfo, 300);
   };
   $('#impIn').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || typeof j !== 'object' || !j.edits) throw 0; S = Object.assign(S, j); save(); render(); renderInfo(); toast('가져왔어요'); }).catch(() => toast('이 앱에서 내보낸 파일이 아니에요')); };
@@ -593,8 +593,9 @@ function shrink(file, max, q) {
 }
 function renderDiary(day) {
   S.diary = S.diary || {}; const d = S.diary[day.id] || { text: '', photos: [] };
-  $('#diarySlot').innerHTML = '<div class="box diary"><h4>오늘의 기록</h4><textarea id="diaryTxt" placeholder="오늘 좋았던 것, 맛있었던 것, 다음에 또 오고 싶은 곳…">' + esc(d.text || '') + '</textarea><div class="gal">' + (d.photos || []).map((p, i) => '<button type="button" class="gp" data-gp="' + i + '"><img alt="" src="' + esc(p) + '"></button>').join('') + '<label class="gadd">+ 사진<input type="file" accept="image/*" multiple id="diaryIn" hidden></label></div><p class="muted" style="font-size:13px;margin:6px 0 0">이 휴대폰에만 저장돼요. 사진은 작게 줄여서 저장해요.</p><div class="btns"><button type="button" class="btn sm" id="recapBtn">여행 기록 모아 인쇄·PDF (5일 전체)</button></div></div>';
+  $('#diarySlot').innerHTML = '<div class="box diary"><h4>오늘의 기록</h4><textarea id="diaryTxt" placeholder="오늘 좋았던 것, 맛있었던 것, 다음에 또 오고 싶은 곳…">' + esc(d.text || '') + '</textarea><div class="gal">' + (d.photos || []).map((p, i) => '<button type="button" class="gp" data-gp="' + i + '"><img alt="" src="' + esc(p) + '"></button>').join('') + '<label class="gadd">+ 사진<input type="file" accept="image/*" multiple id="diaryIn" hidden></label></div><p class="muted" style="font-size:13px;margin:6px 0 0">이 휴대폰에만 저장돼요. 사진은 작게 줄여서 저장해요.</p><div class="btns"><button type="button" class="btn sm" id="recapBtn">여행 기록 모아 인쇄·PDF (5일 전체)</button><button type="button" class="btn sm" id="collBtn">오늘 사진 콜라주</button></div></div>';
   $('#recapBtn').onclick = printRecap;
+  $('#collBtn').onclick = () => collage(day);
   $('#diaryTxt').onchange = e => { d.text = e.target.value; S.diary[day.id] = d; save(); };
   $('#diaryIn').onchange = async e => {
     for (const f of e.target.files) { try { (d.photos = d.photos || []).push(await shrink(f, 700, 0.65)); } catch (x) {} }
@@ -893,11 +894,38 @@ function renderWallet() {
   $('#viewWallet').querySelectorAll('[data-exdel]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '삭제?'; return; } S.exp = (S.exp || []).filter(e => e.id !== b.dataset.exdel); save(); renderWallet(); });
 }
 
+/* ---------- 하루 사진 콜라주 ---------- */
+function collage(day) {
+  const d = (S.diary || {})[day.id] || {}, itemPh = dayItems(day).map(it => S.photos[it.id]).filter(Boolean);
+  const ph = itemPh.concat(d.photos || []).slice(0, 9);
+  if (!ph.length) { toast('먼저 일정이나 오늘의 기록에 사진을 넣어 주세요'); return; }
+  const W = 1080, H = 1350, top = 170, bot = 120, gap = 8, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#f6f3ee'; g.fillRect(0, 0, W, H);
+  const F = '"IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo",sans-serif', idx = TRIP.days.findIndex(x => x.id === day.id) + 1, dt = new Date(day.date + 'T00:00:00');
+  g.fillStyle = '#00965a'; g.font = '700 40px ' + F; g.fillText(idx + '일차 · ' + (dt.getMonth() + 1) + '/' + dt.getDate() + ' (' + DOW[dt.getDay()] + ')', 48, 78);
+  g.fillStyle = '#16221c'; g.font = '700 52px ' + F; let t = day.title; while (g.measureText(t).width > W - 96 && t.length > 2) t = t.slice(0, -1); g.fillText(t === day.title ? t : t + '…', 48, 140);
+  const n = ph.length, cols = n === 1 ? 1 : n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), cw = (W - 96 - gap * (cols - 1)) / cols, ch = (H - top - bot - gap * (rows - 1)) / rows;
+  let done = 0;
+  const fin = () => {
+    const line = (d.text || '').split('\n')[0];
+    g.fillStyle = '#5b6b63'; g.font = '500 32px ' + F; let l = line || '근민 · 호원 삿포로 여행'; while (g.measureText(l).width > W - 96 && l.length > 2) l = l.slice(0, -1); g.fillText(l, 48, H - 50);
+    c.toBlob(async blob => {
+      const name = 'sapporo-day' + idx + '-collage.jpg';
+      try { const f = new File([blob], name, { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: idx + '일차 사진' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('콜라주를 저장했어요');
+    }, 'image/jpeg', 0.9);
+  };
+  ph.forEach((src, i) => { const im = new Image(); im.onload = im.onerror = () => {
+    if (im.naturalWidth) { const x = 48 + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap); let w = n === 3 && i === 2 ? W - 96 : cw;
+      const r = Math.max(w / im.naturalWidth, ch / im.naturalHeight), sw = w / r, sh = ch / r; g.save(); g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, ch, 18); else g.rect(x, y, w, ch); g.clip(); g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, x, y, w, ch); g.restore(); }
+    if (++done === n) fin(); }; im.src = src; });
+}
+
 /* ---------- 저장 공간 ---------- */
 function storeHtml() {
   let len = 0; try { len = (localStorage.getItem(KEY) || '').length; } catch (e) {}
   const lim = 5e6, pct = Math.min(100, len / lim * 100), mb = (len / 1e6).toFixed(1);
-  const nPh = Object.keys(S.photos || {}).length, nDoc = Object.keys(S.docs || {}).length;
+  const nPh = Object.keys(S.photos || {}).length + Object.values(S.diary || {}).reduce((a, x) => a + ((x && x.photos) || []).length, 0), nDoc = Object.keys(S.docs || {}).length;
   const lb = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) : null;
   return '<div class="box store"><h4>이 휴대폰 저장 공간</h4><div class="bar"><span>사용</span><i style="width:' + pct.toFixed(1) + '%' + (pct > 80 ? ';background:var(--red)' : '') + '"></i><b>' + Math.round(pct) + '%</b></div>' +
     '<p class="muted" style="margin:6px 0 0">약 ' + mb + 'MB / 5MB · 일정 사진 ' + nPh + '장' + (nDoc ? ' · 캡처 ' + nDoc + '장' : '') + '. 사진이 많아지면 꽉 찰 수 있어요. 80%가 넘으면 파일로 내보내고 오래된 사진을 지워 주세요.</p>' +
