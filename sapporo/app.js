@@ -422,11 +422,12 @@ function toggleMe() {
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
   $('#viewInfo').innerHTML = '<div class="info">' + checklistHtml() + (window.INFO_HTML || '') +
-    '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 한 명이 내보내기로 파일을 만들어 카톡으로 보내고, 다른 한 명이 가져오기 하면 돼요.</p><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
+    '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>날짜 맞바꾸기</h3><p>날씨가 나쁜 날과 좋은 날의 일정을 통째로 바꿀 수 있어요. 첫날·마지막 날은 비행기 때문에 고정이에요.</p><div class="btns">' + [[1, 2], [1, 3], [2, 3]].map(([x, y]) => '<button class="btn" type="button" data-swap="' + x + ',' + y + '">' + (x + 1) + '일차 ↔ ' + (y + 1) + '일차</button>').join('') + '<button class="btn" type="button" data-swap="reset">원래 순서로</button></div><p class="muted">지금 순서: ' + order().map(i => (i + 1) + '일차').join(' → ') + '</p>' +
     '<h3>날씨 자동 변경 테스트</h3><p>Plan B가 있는 날(3일차, 4일차)에 폭설 예보가 온 것처럼 가정해서 화면이 어떻게 바뀌는지 볼 수 있어요.</p><div class="btns">' + TRIP.days.filter(d => TRIP.planB && TRIP.planB[d.id]).map(d => '<button class="btn" type="button" data-force="' + d.id + '">' + (S.plan['force.' + d.id] ? '✓ ' : '') + d.date.slice(5).replace('-', '/') + ' 폭설 가정</button>').join('') + '</div></div>';
   $('#viewInfo').querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { S.check[c.dataset.ck] = c.checked; if (!c.checked) delete S.check[c.dataset.ck]; save(); renderInfo(); });
+  $('#shareLink').onclick = async () => { try { const u = await makeShareLink(); try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { openSheet('<h2>공유 링크</h2><p>길게 눌러 복사하세요.</p><textarea class="fld" style="width:100%;min-height:120px" readonly>' + esc(u) + '</textarea>'); } } catch (e) { toast('이 브라우저에서는 링크를 만들 수 없어요. 파일 내보내기를 써 주세요'); } };
   $('#expBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-일정-' + jstDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
@@ -439,6 +440,33 @@ function renderInfo() {
     save(); renderTop(); render(); renderInfo(); toast('일정 순서를 바꿨어요');
   });
   $('#viewInfo').querySelectorAll('[data-force]').forEach(b => b.onclick = () => { const k = 'force.' + b.dataset.force; if (S.plan[k]) delete S.plan[k]; else S.plan[k] = 1; save(); render(); renderInfo(); });
+}
+
+/* ---------- 공유 링크 (수정 내용만 압축) ---------- */
+const SHARE_KEYS = ['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'order', 'fav', 'check'];
+async function makeShareLink() {
+  const o = {}; SHARE_KEYS.forEach(k => { if (S[k] != null) o[k] = S[k]; });
+  const bytes = new TextEncoder().encode(JSON.stringify(o));
+  const cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const buf = new Uint8Array(await new Response(cs).arrayBuffer());
+  let bin = ''; buf.forEach(b => { bin += String.fromCharCode(b); });
+  return location.origin + location.pathname + '#s=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function readShareLink(code) {
+  const b64 = code.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(b64); const buf = Uint8Array.from(bin, c => c.charCodeAt(0));
+  const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(ds).text());
+}
+async function checkShareLink() {
+  const m = location.hash.match(/^#s=([\w-]+)$/); if (!m) return;
+  try {
+    const o = await readShareLink(m[1]);
+    const n = Object.keys(o.edits || {}).length + Object.values(o.added || {}).reduce((a, b) => a + b.length, 0) + Object.keys(o.deleted || {}).length;
+    openSheet('<h2>받은 일정 적용하기</h2><p>상대방이 보낸 일정 수정 내용이에요 (수정·추가·삭제 ' + n + '개, 메모 ' + Object.keys(o.memo || {}).length + '개).</p><p class="muted">적용하면 이 휴대폰의 일정 수정·메모·찜·체크리스트가 받은 내용으로 바뀌어요. 사진·일기·지출은 그대로예요.</p><div class="btns"><button class="btn pri" type="button" id="shApply">적용</button><button class="btn" type="button" id="shCancel">취소</button></div>', () => {
+      $('#shApply').onclick = () => { SHARE_KEYS.forEach(k => { if (o[k] != null) S[k] = o[k]; else delete S[k]; }); save(); try { history.replaceState(null, '', location.pathname); } catch (e) {} closeSheet(); renderTop(); render(); toast('적용했어요'); };
+      $('#shCancel').onclick = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} closeSheet(); };
+    });
+  } catch (e) { toast('공유 링크를 읽지 못했어요'); }
 }
 
 /* ---------- 토스트 ---------- */
@@ -613,6 +641,7 @@ cur = pickDefaultDay();
 renderTop(); render();
 try { const m = location.hash.match(/^#i=([\w-]+)$/); if (m) { const f = findItem(m[1]); if (f && !f.isPlace) { cur = f.day.slot; renderTop(); render(); } detail(m[1]); } } catch (e) {}
 loadRate().then(render);
+checkShareLink();
 loadWeather();
 setInterval(() => { renderTop(); if ($('#sheet').hidden) render(); }, 30e3);
 setInterval(loadWeather, 30 * 60e3);
