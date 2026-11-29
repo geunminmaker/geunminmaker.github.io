@@ -1,5 +1,5 @@
 /* 오프라인에서도 일정이 보이도록 앱 파일을 저장. 앱 파일은 네트워크 우선, 사진·지도 조각은 캐시 우선. */
-const V = 'sapporo-v78';
+const V = 'sapporo-v79';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'data.js', 'info.js', 'places.js', 'ja.js', 'cost.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sapporo-') && k !== V && k !== 'sapporo-media').map(k => caches.delete(k)))).then(() => self.clients.claim())); });

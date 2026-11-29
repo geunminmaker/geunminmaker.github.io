@@ -256,8 +256,9 @@ function render() {
   $('#costSlot').innerHTML = '<div class="brief"><div><span>시작</span><b>' + esc(items[0] ? items[0].time : '-') + '</b></div><div><span>끝</span><b>' + esc(items.length ? items[items.length - 1].time : '-') + '</b></div><div><span>이동</span><b>' + rides.length + '회 · ' + dur(rideMin) + '</b></div><div><span>일몰</span><b>' + esc(ss) + '</b></div><div class="wide"><span>걷기 (추정)</span><b>' + walkEst(items) + '</b></div><div class="wide"><span>예상 경비 (2인, 쇼핑 제외)</span><b>' + yen(cost) + ' · 약 ' + won(cost * rate) + '</b></div></div>';
   const iss = checkDay(day, items);
   $('#issueSlot').innerHTML = iss.length ? '<details class="issues"><summary>일정 점검: 확인할 것 ' + iss.length + '개</summary><ul>' + iss.map(x => '<li><button type="button" class="lnk" data-open="' + esc(x.id) + '">' + esc(x.time + ' ' + x.title) + '</button> ' + esc(x.msg) + '</li>').join('') + '</ul></details>' : '<p class="okline">일정 점검: 영업시간·막차·이동시간 문제 없음</p>';
-  $('#copySlot').innerHTML = copyBtn + '<button type="button" class="btn sm" id="shiftBtn">늦어졌어요: 시간 밀기</button><button type="button" class="btn sm" id="printBtn">전체 일정표 인쇄·PDF</button>';
+  $('#copySlot').innerHTML = copyBtn + '<button type="button" class="btn sm" id="shiftBtn">늦어졌어요: 시간 밀기</button><button type="button" class="btn sm" id="printBtn">전체 일정표 인쇄·PDF</button><button type="button" class="btn sm" id="wallBtn">잠금화면용 일정 이미지</button>';
   $('#printBtn').onclick = printPlan;
+  $('#wallBtn').onclick = () => wallpaper(day, items, w);
   $('#shiftBtn').onclick = () => shiftForm(day, items);
   renderDiary(day);
   $('#copyDay').onclick = async () => { const t = day.date + ' (' + dayOf(day.date) + ') ' + day.title + '\n' + items.map(it => it.time + ' ' + it.title + (it.place ? ' - ' + it.place : '')).join('\n'); try { await navigator.clipboard.writeText(t); toast('복사했어요'); } catch (e) { toast('복사가 안 되는 브라우저예요'); } };
@@ -877,6 +878,37 @@ function renderWallet() {
     save(); renderWallet(); toast('기록했어요');
   });
   $('#viewWallet').querySelectorAll('[data-exdel]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '삭제?'; return; } S.exp = (S.exp || []).filter(e => e.id !== b.dataset.exdel); save(); renderWallet(); });
+}
+
+/* ---------- 잠금화면용 일정 이미지 ---------- */
+function wallpaper(day, items, w) {
+  const W = 1170, H = 2532, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0e2236'); bg.addColorStop(1, '#16384f'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  g.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 140; i++) { g.beginPath(); g.arc(rnd() * W, rnd() * H, 2 + rnd() * 5, 0, 7); g.fill(); }
+  const F = '"IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo",sans-serif';
+  const fit = (t, max) => { if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  const idx = TRIP.days.findIndex(x => x.id === day.id) + 1, dt = new Date(day.date + 'T00:00:00');
+  let y = 930; g.textAlign = 'left';
+  g.fillStyle = '#9fd3ff'; g.font = '600 46px ' + F; g.fillText(idx + '일차 · ' + (dt.getMonth() + 1) + '/' + dt.getDate() + ' (' + DOW[dt.getDay()] + ')' + (w && w.hi != null ? '   ' + WXI(w.code) + ' ' + Math.round(w.lo) + '° / ' + Math.round(w.hi) + '°' : ''), 90, y);
+  y += 84; g.fillStyle = '#fff'; g.font = '700 66px ' + F; g.fillText(fit(day.title, W - 180), 90, y);
+  y += 60; g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 3; g.beginPath(); g.moveTo(90, y); g.lineTo(W - 90, y); g.stroke();
+  const list = items.slice(0, 16), lh = Math.min(92, Math.floor((H - 260 - y) / Math.max(1, list.length)));
+  const fs = Math.min(46, lh - 34);
+  y += lh * 0.85;
+  list.forEach(it => {
+    g.fillStyle = '#9fd3ff'; g.font = '700 ' + fs + 'px ' + F; g.fillText(it.time || '', 90, y);
+    g.fillStyle = '#fff'; g.font = '500 ' + fs + 'px ' + F; g.fillText(fit(it.title + (it.place ? ' · ' + it.place : ''), W - 330), 290, y);
+    y += lh;
+  });
+  if (items.length > list.length) { g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '500 36px ' + F; g.fillText('외 ' + (items.length - list.length) + '개', 290, y); }
+  g.fillStyle = 'rgba(255,255,255,.45)'; g.font = '500 32px ' + F; g.textAlign = 'center'; g.fillText('근민 · 호원 삿포로 여행', W / 2, H - 150);
+  c.toBlob(async blob => {
+    const name = 'sapporo-day' + idx + '.png';
+    try { const f = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: idx + '일차 일정' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('이미지를 저장했어요. 사진 앱에서 배경화면으로 지정하세요');
+  }, 'image/png');
 }
 
 /* ---------- 교통카드 잔액 계획 ---------- */
