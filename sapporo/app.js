@@ -740,6 +740,8 @@ function nowCard(day, items) {
     const left = toMin(next.time) - m;
     h += '<div>다음: <b>' + esc(next.time) + ' ' + esc(next.title) + '</b> · ' + dur(left) + ' 남음</div>';
     if (next.ride && next.ride.freq) { const d = nextDeps(next.ride, m, 1)[0]; if (d != null) h += '<div>' + esc(next.ride.line) + ' 다음 출발 약 ' + fmt(d) + ' (' + (d - m) + '분 후, 추정)</div>'; }
+    const tgt = next.ride ? { lat: next.ride.to.lat, lon: next.ride.to.lon } : (next.lat ? next : null);
+    if (tgt) h += '<div class="btns" style="margin-top:8px"><a class="btn sm" href="' + esc(gdir(null, tgt, next.ride && next.ride.mode === 'walk' ? 'walking' : 'transit')) + '" target="_blank" rel="noopener">지금 위치에서 다음 장소 길찾기</a><button type="button" class="btn sm" data-open="' + esc(next.id) + '">다음 일정 자세히</button></div>';
   } else h += '<div>오늘 일정은 끝났어요. 푹 쉬어요.</div>';
   const lastRide = items.filter(it => it.ride && it.ride.last && toMin(it.time) >= m - 15).map(it => ({ it, l: toMin(it.ride.last) })).filter(x => x.l >= m && x.l - m <= 120).sort((a, b) => a.l - b.l)[0];
   if (lastRide) h += '<div class="warn">막차 주의: ' + esc(lastRide.it.ride.line) + ' 마지막 출발 ' + esc(lastRide.it.ride.last) + ' (' + dur(lastRide.l - m) + ' 남음, 시간표 기준)</div>';
