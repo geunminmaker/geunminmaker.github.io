@@ -327,7 +327,7 @@ function openSheet(html, after) {
   hydratePhotos($('#sheetBody'));
   if (after) after();
 }
-function closeSheet() { $('#sheet').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; if (sheetMap) { sheetMap.remove(); sheetMap = null; } }
+function closeSheet() { if (window.__compStop) { window.__compStop(); window.__compStop = null; } $('#sheet').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; if (sheetMap) { sheetMap.remove(); sheetMap = null; } }
 function findItem(id) {
   for (let i = 0; i < TRIP.days.length; i++) { const day = getDay(i); const it = dayItems(day).find(x => x.id === id); if (it) return { day, it: resolve(day, it), raw: it }; }
   const p = placeById(id); if (p) return { day: getDay(cur), it: p, raw: p, isPlace: true };
@@ -371,7 +371,7 @@ function detail(id) {
   const txh = S.hotel && placeById(S.hotel);
   if (it.lat && txh && txh.lat && txh.id !== it.id && inSapporo(it) && inSapporo(txh)) { const km = distKm(txh.lat, txh.lon, it.lat, it.lon) * 1.3; if (km >= 0.5) { const f = taxiYen(km); h += '<div class="box taxie"><h4>숙소에서 택시로 가면</h4><p style="margin:0">약 ' + km.toFixed(1) + 'km · <b>' + yen(f) + '</b> <span class="muted">(겨울 할증 붙으면 ' + yen(Math.round(f * 1.2 / 10) * 10) + ')</span></p><p class="muted" style="margin:6px 0 0;font-size:13px">2025.12 개정 요금(첫 1.05km ¥600, 272m마다 ¥100)으로 거리만 계산했어요. 막히거나 신호 대기가 길면 더 나와요. 겨울 할증(2할)은 택시 회사마다 붙이기도 하고 안 붙이기도 해요. 밤 22시~새벽 5시도 2할이고 둘은 겹치지 않아요. 둘이 타면 1인 ' + yen(Math.round(f / 20) * 10) + '쯤.</p></div>'; } }
   if (!it.ride && it.lat) h += '<div class="mini" id="miniMap"></div>';
-  if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '</div>';
+  if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '<button type="button" class="btn" data-compass="' + it.lat + ',' + it.lon + '" data-cname="' + esc(it.place || it.title) + '">방향 화살표</button></div>';
   if (/food|dessert|sight|onsen|activity|shop|hotel/.test(it.type) && !isPlace) { S.rate = S.rate || {}; const rr = S.rate[it.id] || {}; h += '<div class="box"><h4>우리 별점</h4>' + [['g', '근민'], ['h', '호원']].map(([k, n]) => '<div class="stars"><span>' + n + '</span>' + [1, 2, 3, 4, 5].map(v => '<button type="button" class="st' + ((rr[k] || 0) >= v ? ' on' : '') + '" data-rate="' + k + v + '" aria-label="' + n + ' ' + v + '점">★</button>').join('') + '</div>').join('') + '</div>'; }
   h += '<div class="box"><h4>우리 메모</h4><textarea id="memoTxt" class="fld" style="width:100%;min-height:70px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="예약번호, 먹고 싶은 메뉴, 주의할 점…">' + esc(S.memo[it.id] || '') + '</textarea></div>';
   { const mine = (S.exp || []).filter(e => e.iid === it.id), sp = mine.reduce((a, e) => a + e.jpy, 0);
@@ -1052,6 +1052,23 @@ document.addEventListener('click', e => {
   if (e.target.closest('#meetDone')) { delete S.meet; save(); render(); toast('반가워요!'); }
 });
 
+/* ---------- 방향 화살표 (GPS + 나침반, 인터넷 없이) ---------- */
+function bearing(a, b, c, d) { const r = Math.PI / 180, y = Math.sin((d - b) * r) * Math.cos(c * r), x = Math.cos(a * r) * Math.sin(c * r) - Math.sin(a * r) * Math.cos(c * r) * Math.cos((d - b) * r); return (Math.atan2(y, x) / r + 360) % 360; }
+function compassSheet(lat, lon, name) {
+  openSheet('<h2>' + esc(name) + ' 방향</h2><div class="comp"><svg viewBox="0 0 200 200" width="220" height="220" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-width="4"/><g id="compArrow"><path d="M100 18 L128 110 L100 92 L72 110 Z" fill="#00965a"/><path d="M100 92 L128 110 L100 182 L72 110 Z" fill="var(--line)"/></g></svg><p id="compDist" class="compd">위치 찾는 중…</p><p id="compNote" class="muted" style="font-size:13px">휴대폰을 평평하게 들고 화살표 쪽으로 걸어가요. GPS와 나침반만 써서 인터넷이 없어도 돼요.</p></div>');
+  let me = null, head = null; const ar = $('#compArrow');
+  const draw = () => { if (!me) return; const br = bearing(me.lat, me.lon, lat, lon), km = distKm(me.lat, me.lon, lat, lon); ar.setAttribute('transform', 'rotate(' + ((head == null ? br : br - head) % 360) + ' 100 100)'); $('#compDist').textContent = (km < 1 ? Math.round(km * 1000) + 'm' : km.toFixed(1) + 'km') + ' · 걸어서 약 ' + Math.max(1, Math.round(km * 1300 / 75)) + '분'; $('#compNote').textContent = head == null ? '나침반을 못 읽어서 "위쪽 = 북쪽" 기준으로 보여 줘요. 지도 앱의 북쪽과 맞춰 보세요.' : '휴대폰을 평평하게 들고 화살표 쪽으로 걸어가요. 직선 방향이라 실제 길은 돌아갈 수 있어요.'; };
+  const onOri = e => { const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (h != null) { head = h; draw(); } };
+  window.addEventListener('deviceorientationabsolute', onOri); window.addEventListener('deviceorientation', onOri);
+  const wid = navigator.geolocation ? navigator.geolocation.watchPosition(p => { me = { lat: p.coords.latitude, lon: p.coords.longitude }; draw(); }, () => { $('#compDist').textContent = '위치 권한이 필요해요'; }, { enableHighAccuracy: true, maximumAge: 5000 }) : null;
+  window.__compStop = () => { window.removeEventListener('deviceorientationabsolute', onOri); window.removeEventListener('deviceorientation', onOri); if (wid != null) navigator.geolocation.clearWatch(wid); };
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-compass]'); if (!b) return;
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch (x) {}
+  const [la, lo] = b.dataset.compass.split(',').map(Number); compassSheet(la, lo, b.dataset.cname || '다음 장소');
+});
+
 /* ---------- 저장 공간 ---------- */
 function storeHtml() {
   let len = 0; try { len = (localStorage.getItem(KEY) || '').length; } catch (e) {}
@@ -1286,7 +1303,7 @@ function nowCard(day, items) {
     if (left >= 75) { const here = meP || (curIt && curIt.lat ? curIt : null); if (here) { const sug = (window.PLACES || []).flatMap(g => g.items).filter(p => p.lat && p.type !== 'hotel').map(p => ({ p, km: distKm(here.lat, here.lon, p.lat, p.lon) })).filter(x => x.km < 1.5 && x.km > 0.12 && (!x.p.hours || (openState(x.p.hours, m, jstDate()) || {}).open)).sort((a, b) => a.km - b.km).slice(0, 3); if (sug.length) h += '<div class="gap">빈 시간 ' + dur(left) + ' · 근처에서 갈 만한 곳: ' + sug.map(x => '<button type="button" class="lnk" data-gap="' + esc(x.p.id) + '">' + esc(x.p.title) + ' (' + (x.km < 1 ? Math.round(x.km * 1000) + 'm' : x.km.toFixed(1) + 'km') + ')</button>').join(', ') + '</div>'; } }
     if (next.ride && next.ride.freq) { const d = nextDeps(next.ride, m, 1)[0]; if (d != null) h += '<div>' + esc(next.ride.line) + ' 다음 출발 약 ' + fmt(d) + ' (' + (d - m) + '분 후, 추정)</div>'; }
     const tgt = next.ride ? { lat: next.ride.to.lat, lon: next.ride.to.lon } : (next.lat ? next : null);
-    if (tgt) h += '<div class="btns" style="margin-top:8px"><a class="btn sm" href="' + esc(gdir(null, tgt, next.ride && next.ride.mode === 'walk' ? 'walking' : 'transit')) + '" target="_blank" rel="noopener">지금 위치에서 다음 장소 길찾기</a><button type="button" class="btn sm" data-open="' + esc(next.id) + '">다음 일정 자세히</button></div>';
+    if (tgt) h += '<div class="btns" style="margin-top:8px"><a class="btn sm" href="' + esc(gdir(null, tgt, next.ride && next.ride.mode === 'walk' ? 'walking' : 'transit')) + '" target="_blank" rel="noopener">지금 위치에서 다음 장소 길찾기</a><button type="button" class="btn sm" data-open="' + esc(next.id) + '">다음 일정 자세히</button><button type="button" class="btn sm" data-compass="' + tgt.lat + ',' + tgt.lon + '" data-cname="' + esc(next.place || next.title) + '">방향 화살표 (데이터 없이)</button></div>';
   } else h += '<div>오늘 일정은 끝났어요. 푹 쉬어요.</div>';
   const ht = S.hotel && placeById(S.hotel);
   if (ht) h += '<div class="btns" style="margin-top:6px"><a class="btn sm" href="' + esc(gdir(null, ht, 'transit')) + '" target="_blank" rel="noopener">숙소로 가는 길</a><button type="button" class="btn sm" id="hotelTaxi">택시 기사님께 숙소 보여주기</button></div>';

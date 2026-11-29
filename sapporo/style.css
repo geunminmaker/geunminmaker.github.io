@@ -282,3 +282,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .hcw{overflow-x:auto}.hcmp table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}.hcmp th,.hcmp td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.hcmp tbody th{text-align:left;white-space:normal}.hcmp tr.on{background:color-mix(in srgb,var(--pri,#00965a) 10%,transparent)}.hcn{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;text-align:left;cursor:pointer}
 .hcmp table{font-size:13px}.hcmp tbody th{min-width:7.5em;word-break:keep-all}.hcmp th,.hcmp td{padding:6px 3px}
 .nowcard.meet.soon{outline:2px solid #e8590c}
+.comp{text-align:center;padding:8px 0}.comp svg{display:block;margin:0 auto}#compArrow{transition:transform .25s}.compd{font-size:22px;font-weight:700;margin:10px 0 4px}
