@@ -284,3 +284,5 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .nowcard.meet.soon{outline:2px solid #e8590c}
 .comp{text-align:center;padding:8px 0}.comp svg{display:block;margin:0 auto}#compArrow{transition:transform .25s}.compd{font-size:22px;font-weight:700;margin:10px 0 4px}
 .fxtg{margin:0 0 8px}.fxtg summary{cursor:pointer;font-size:14px;color:var(--mut)}.okmsg{color:var(--head);font-weight:700}
+.dphr{margin:8px 0 0;padding:4px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.dphr .lbl{font-size:12px;color:var(--mut);display:block;margin-top:4px}
+@media (max-width:360px){.brief div{padding:8px 7px}.brief b{font-size:13.5px;white-space:normal}}

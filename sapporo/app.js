@@ -232,6 +232,18 @@ function renderTop() {
 }
 
 /* ---------- 화면: 하루 일정 ---------- */
+/* 그날 일정에 맞는 일본어 한 마디 (내가 고른 문장) */
+const DAY_PHRASE = {
+  d1: ['チェックインお願いします', '체크인 부탁해요', '체크인 오네가이시마스'],
+  d2: ['日帰り入浴はできますか', '당일 온천 입욕 되나요?', '히가에리 뉴요쿠와 데키마스카?'],
+  d3: ['このバスは白金温泉に行きますか', '이 버스 시로가네 온천 가요?', '코노 바스와 시로가네 온센니 이키마스카?'],
+  d4: ['ソリを借りたいです', '썰매 빌리고 싶어요', '소리오 카리타이데스'],
+  d5: ['免税の手続きをお願いします', '면세 절차 부탁해요', '멘제이노 테츠즈키오 오네가이시마스']
+};
+function dayPhraseHtml(day) {
+  const p = DAY_PHRASE[day.id]; if (!p) return '';
+  return '<div class="dphr"><span class="lbl">오늘의 일본어</span> <button type="button" class="sayb" data-say="' + esc(p[0]) + '">🔊 ' + esc(p[1]) + ' <span class="muted">' + esc(p[2]) + ' (' + esc(p[0]) + ')</span></button></div>';
+}
 function render() {
   const day = getDay(cur);
   const w = wxDay(day), nm = TRIP.normals[day.area.key];
@@ -273,7 +285,7 @@ function render() {
   const cost = items.reduce((a, it) => a + (it.cost || 0), 0) * 2;
   const rides = items.filter(it => it.ride), rideMin = rides.reduce((a, it) => a + (it.ride.min || 0), 0);
   const ss = w && w.sunset ? w.sunset : '16:40경';
-  $('#costSlot').innerHTML = '<div class="brief"><div><span>시작</span><b>' + esc(items[0] ? items[0].time : '-') + '</b></div><div><span>끝</span><b>' + esc(items.length ? items[items.length - 1].time : '-') + '</b></div><div><span>이동</span><b>' + rides.length + '회 · ' + dur(rideMin) + '</b></div><div><span>일몰</span><b>' + esc(ss) + '</b></div><div class="wide"><span>걷기 (추정)</span><b>' + walkEst(items) + '</b></div><div class="wide"><span>예상 경비 (2인, 쇼핑 제외)</span><b>' + yen(cost) + ' · 약 ' + won(cost * rate) + '</b></div></div>';
+  $('#costSlot').innerHTML = '<div class="brief"><div><span>시작</span><b>' + esc(items[0] ? items[0].time : '-') + '</b></div><div><span>끝</span><b>' + esc(items.length ? items[items.length - 1].time : '-') + '</b></div><div><span>이동</span><b>' + rides.length + '회 · ' + dur(rideMin) + '</b></div><div><span>일몰</span><b>' + esc(ss) + '</b></div><div class="wide"><span>걷기 (추정)</span><b>' + walkEst(items) + '</b></div><div class="wide"><span>예상 경비 (2인, 쇼핑 제외)</span><b>' + yen(cost) + ' · 약 ' + won(cost * rate) + '</b></div></div>' + dayPhraseHtml(day);
   const iss = checkDay(day, items);
   $('#issueSlot').innerHTML = iss.length ? '<details class="issues"><summary>일정 점검: 확인할 것 ' + iss.length + '개</summary><ul>' + iss.map(x => '<li><button type="button" class="lnk" data-open="' + esc(x.id) + '">' + esc(x.time + ' ' + x.title) + '</button> ' + esc(x.msg) + '</li>').join('') + '</ul></details>' : '<p class="okline">일정 점검: 영업시간·막차·이동시간 문제 없음</p>';
   $('#copySlot').innerHTML = copyBtn + '<button type="button" class="btn sm" id="shiftBtn">늦어졌어요: 시간 밀기</button><button type="button" class="btn sm" id="printBtn">전체 일정표 인쇄·PDF</button><button type="button" class="btn sm" id="wallBtn">잠금화면용 일정 이미지</button><button type="button" class="btn sm" id="readBtn">🔊 일정 읽어 주기</button>';
