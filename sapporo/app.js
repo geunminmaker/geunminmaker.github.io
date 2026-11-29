@@ -426,6 +426,7 @@ function renderInfo() {
   $('#viewInfo').innerHTML = '<div class="info">' + checklistHtml() + (window.INFO_HTML || '') +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
+    '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
     '<h3>휴대폰 캘린더에 넣기</h3><p>지금 보이는 일정(수정·Plan B·날짜 바꾸기 반영)을 캘린더 파일(.ics)로 저장해요. 열면 아이폰·갤럭시 캘린더에 추가할 수 있고, 각 일정 15분 전에 알림이 와요. 일정을 바꾸면 다시 저장하세요.</p><div class="btns"><button class="btn" type="button" id="icsBtn">캘린더 파일 저장 (.ics)</button></div>' +
     '<h3>날짜 맞바꾸기</h3><p>날씨가 나쁜 날과 좋은 날의 일정을 통째로 바꿀 수 있어요. 첫날·마지막 날은 비행기 때문에 고정이에요.</p><div class="btns">' + [[1, 2], [1, 3], [2, 3]].map(([x, y]) => '<button class="btn" type="button" data-swap="' + x + ',' + y + '">' + (x + 1) + '일차 ↔ ' + (y + 1) + '일차</button>').join('') + '<button class="btn" type="button" data-swap="reset">원래 순서로</button></div><p class="muted">지금 순서: ' + order().map(i => (i + 1) + '일차').join(' → ') + '</p>' +
     '<h3>날씨 자동 변경 테스트</h3><p>Plan B가 있는 날(3일차, 4일차)에 폭설 예보가 온 것처럼 가정해서 화면이 어떻게 바뀌는지 볼 수 있어요.</p><div class="btns">' + TRIP.days.filter(d => TRIP.planB && TRIP.planB[d.id]).map(d => '<button class="btn" type="button" data-force="' + d.id + '">' + (S.plan['force.' + d.id] ? '✓ ' : '') + d.date.slice(5).replace('-', '/') + ' 폭설 가정</button>').join('') + '</div></div>';
@@ -433,6 +434,7 @@ function renderInfo() {
   $('#viewInfo').querySelectorAll('[data-ckd]').forEach(d => d.ontoggle = () => { S.open = S.open || {}; if (d.open) S.open[d.dataset.ckd] = 1; else delete S.open[d.dataset.ckd]; save(); });
   $('#shareLink').onclick = async () => { try { const u = await makeShareLink(); try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { openSheet('<h2>공유 링크</h2><p>길게 눌러 복사하세요.</p><textarea class="fld" style="width:100%;min-height:120px" readonly>' + esc(u) + '</textarea>'); } } catch (e) { toast('이 브라우저에서는 링크를 만들 수 없어요. 파일 내보내기를 써 주세요'); } };
   $('#icsBtn').onclick = saveIcs;
+  $('#preBtn').onclick = prefetchAll;
   $('#expBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-일정-' + jstDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
@@ -500,6 +502,24 @@ function renderDiary(day) {
 }
 
 /* ---------- 인쇄용 일정표 ---------- */
+async function prefetchAll() {
+  const msg = $('#preMsg'), btn = $('#preBtn');
+  if (!navigator.onLine) { toast('인터넷이 연결돼 있을 때 눌러 주세요'); return; }
+  const set = new Set();
+  const add = it => { if (it && it.wiki) set.add(it.wiki); (it && it.options || []).forEach(o => o.wiki && set.add(o.wiki)); };
+  TRIP.days.forEach(d => d.items.forEach(add));
+  Object.values(TRIP.planB || {}).forEach(b => b.items.forEach(add));
+  Object.values(TRIP.variants || {}).forEach(v => Object.values(v).forEach(x => x.items.forEach(add)));
+  (window.PLACES || []).forEach(g => g.items.forEach(add));
+  const list = [...set]; let done = 0, ok = 0;
+  btn.disabled = true;
+  try { await loadLeaflet(); } catch (e) {}
+  const step = async t => { const p = await wikiPhoto(t); if (p && p.src) { try { await fetch(p.src, { mode: 'no-cors' }); ok++; } catch (e) {} } done++; if (msg) msg.textContent = '받는 중 ' + done + '/' + list.length; };
+  for (let i = 0; i < list.length; i += 4) await Promise.all(list.slice(i, i + 4).map(step));
+  btn.disabled = false;
+  if (msg) msg.textContent = '사진 ' + ok + '장을 저장했어요 (' + jstDate() + ' ' + fmt(jstMin()) + ')';
+  toast('미리 받기 끝');
+}
 function makeIcs() {
   const pad = n => String(n).padStart(2, '0');
   const utc = (date, min) => { const d = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), 0, min) - 9 * 3600e3); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z'; };
