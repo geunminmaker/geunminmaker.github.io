@@ -480,9 +480,19 @@ function applyUi() { const u = S.ui || {}; const r = document.documentElement; i
 applyUi();
 function uiHtml() { const u = S.ui || {}; const seg = (k, opts) => '<div class="seg">' + opts.map(([v, t]) => '<button type="button" data-ui="' + k + ':' + v + '" class="' + (String(u[k] || '') === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'; return '<h3>화면 설정</h3><div class="uiset"><span>화면 밝기</span>' + seg('theme', [['', '휴대폰 설정 따라'], ['light', '밝게'], ['dark', '어둡게']]) + '<span>글자 크기</span>' + seg('big', [['', '보통'], ['1', '크게']]) + '</div>'; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ui]'); if (!b) return; const [k, v] = b.dataset.ui.split(':'); S.ui = S.ui || {}; if (v) S.ui[k] = v; else delete S.ui[k]; save(); applyUi(); const y = window.scrollY; renderInfo(); window.scrollTo(0, y); });
+/* 못 먹는 음식 카드 (식당에서 보여 주기) */
+const FOODNG = [['새우', 'えび'], ['게', 'かに'], ['조개·굴', '貝類'], ['생선 알', '魚卵'], ['날생선(회)', '生魚'], ['돼지고기', '豚肉'], ['소고기', '牛肉'], ['양고기', 'ラム肉'], ['땅콩', 'ピーナッツ'], ['견과류', 'ナッツ類'], ['달걀', '卵'], ['우유·유제품', '乳製品'], ['밀', '小麦'], ['메밀', 'そば'], ['고수', 'パクチー'], ['매운 것', '辛いもの'], ['술(알코올)', 'アルコール']];
+function foodHtml() {
+  const F = S.foodng || {};
+  return '<h3>못 먹는 음식 카드</h3><p class="muted" style="margin-top:0">못 먹는 걸 골라 두면 식당에서 일본어 카드로 보여 줄 수 있어요.</p><div class="pfs">' + FOODNG.map(([k], i) => '<button type="button" class="pfb' + (F[i] ? ' on' : '') + '" data-fng="' + i + '" aria-pressed="' + !!F[i] + '">' + esc(k) + '</button>').join('') + '</div><div class="btns"><button type="button" class="btn pri" id="fngShow"' + (Object.keys(F).length ? '' : ' disabled') + '>식당에 보여 줄 카드 열기</button></div>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fng]'); if (b) { S.foodng = S.foodng || {}; const i = b.dataset.fng; if (S.foodng[i]) delete S.foodng[i]; else S.foodng[i] = 1; save(); const y = window.scrollY; renderInfo(); window.scrollTo(0, y); return; }
+  if (e.target.closest('#fngShow')) { const F = S.foodng || {}, list = FOODNG.filter((_, i) => F[i]); const ja = list.map(x => x[1]).join('・'); openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 주문할 때 보여 주세요.</p><p class="tj" style="font-size:clamp(24px,7vw,34px);word-break:normal;overflow-wrap:anywhere">' + esc(ja) + 'が食べられません。<br>これらが入っていない料理はありますか？</p><p class="muted">' + esc(list.map(x => x[0]).join(', ')) + '를 못 먹어요. 이게 안 들어간 메뉴가 있나요?</p><div class="btns"><button type="button" class="btn sayb" data-say="' + esc(ja) + 'が食べられません。これらが入っていない料理はありますか">🔊 일본어로 읽어 주기</button></div></div>'); }
+});
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
-  $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') + uiHtml() +
+  $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') + foodHtml() + uiHtml() +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
