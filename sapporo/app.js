@@ -337,6 +337,7 @@ function detail(id) {
   if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '</div>';
   if (/food|dessert|sight|onsen|activity|shop|hotel/.test(it.type) && !isPlace) { S.rate = S.rate || {}; const rr = S.rate[it.id] || {}; h += '<div class="box"><h4>우리 별점</h4>' + [['g', '근민'], ['h', '호원']].map(([k, n]) => '<div class="stars"><span>' + n + '</span>' + [1, 2, 3, 4, 5].map(v => '<button type="button" class="st' + ((rr[k] || 0) >= v ? ' on' : '') + '" data-rate="' + k + v + '" aria-label="' + n + ' ' + v + '점">★</button>').join('') + '</div>').join('') + '</div>'; }
   h += '<div class="box"><h4>우리 메모</h4><textarea id="memoTxt" class="fld" style="width:100%;min-height:70px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="예약번호, 먹고 싶은 메뉴, 주의할 점…">' + esc(S.memo[it.id] || '') + '</textarea></div>';
+  if (/^d1a$|^d5h$|^d5d$/.test(it.id)) { const D = S.docs || {}; const ks = it.id === 'd1a' ? ['vjw_g', 'vjw_h'] : ['air']; const have = ks.filter(k => D[k]); h += '<div class="btns">' + (have.length ? have.map(k => '<button type="button" class="btn pri" data-docview="' + k + '">' + esc(DOCS.find(x => x[0] === k)[1]) + ' 열기</button>').join('') : '<span class="muted" style="font-size:14px">지갑 탭 캡처 보관함에 ' + (it.id === 'd1a' ? 'Visit Japan Web QR' : '탑승권') + ' 캡처를 넣어 두면 여기서 바로 열려요.</span>') + '</div>'; }
   h += '<div class="btns"><button type="button" class="btn" id="shareBtn">이 일정 링크 복사</button></div>';
   h += '<div class="btns">' + (isPlace ? (it.type === 'hotel' ? '<button type="button" class="btn pri" id="hotelBtn">우리 숙소로 정하기</button>' : '') + '<button type="button" class="btn' + (it.type === 'hotel' ? '' : ' pri') + '" id="addPlBtn">일정에 추가</button>' : '<button type="button" class="btn" id="editBtn">일정 수정</button>') + '<label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
   openSheet(h, () => {
@@ -792,6 +793,24 @@ function taxFreeBox(ex) {
   const sum = tf.reduce((a, e) => a + e.jpy, 0), back = tf.reduce((a, e) => a + Math.floor(e.jpy * (e.cat === '식비' || e.cat === '디저트·간식' ? 8 / 108 : 10 / 110)), 0);
   return '<div class="box"><h4>면세 환급 대기 ' + tf.length + '건 · ' + yen(sum) + '</h4><p style="margin:0 0 6px">돌려받을 세금 약 <b>' + yen(back) + '</b> (' + won(back * rate) + ', 가게별 수수료에 따라 줄 수 있어요)</p><ul class="tips">' + tf.map(e => '<li>' + esc(e.d.slice(5).replace('-', '/')) + ' ' + esc(e.t || e.cat) + ' ' + yen(e.jpy) + (e.jpy < 5500 ? ' <span class="muted">(세전 ¥5,000 안 될 수도)</span>' : '') + '</li>').join('') + '</ul><p class="muted" style="margin:6px 0 0">출국 날 이 물건들은 손에 들고, 체크인 전에 키오스크에서 세관 확인 (5일차 10:25 일정). 영수증도 같이.</p></div>';
 }
+/* 캡처 보관함: VJW QR·예약 확인 화면 캡처를 이 휴대폰에만 저장 (공유 링크에 안 들어감) */
+const DOCS = [['vjw_g', 'Visit Japan Web QR (근민)'], ['vjw_h', 'Visit Japan Web QR (호원)'], ['air', '항공권·탑승권'], ['hotel', '호텔 예약 확인'], ['jr', 'JR·버스 예약'], ['tour', '투어·체험 바우처'], ['etc', '기타']];
+function docsHtml() {
+  const D = S.docs || {};
+  return '<div class="box"><h4>캡처 보관함 <span class="muted" style="font-weight:400;font-size:14px">이 휴대폰에만 저장돼요</span></h4><div class="docs">' + DOCS.map(([k, t]) => '<div class="doc">' + (D[k] ? '<button type="button" class="dthumb" data-docview="' + k + '"><img alt="" src="' + esc(D[k]) + '"></button>' : '<label class="dadd">+ 캡처 넣기<input type="file" accept="image/*" data-docin="' + k + '" hidden></label>') + '<span>' + esc(t) + '</span></div>').join('') + '</div><p class="muted" style="margin:6px 0 0;font-size:13px">입국심사·세관 줄에서 인터넷이 안 돼도 바로 열 수 있게 캡처를 넣어 두세요. 공유 링크에는 안 들어가요.</p></div>';
+}
+function docView(k) {
+  const D = S.docs || {}, t = (DOCS.find(x => x[0] === k) || [])[1] || '';
+  if (!D[k]) return;
+  openSheet('<h2>' + esc(t) + '</h2><p class="muted">QR은 화면 밝기를 최대로 올리면 잘 읽혀요.</p><img class="docbig" alt="" src="' + esc(D[k]) + '"><div class="btns"><label class="btn">다른 캡처로 바꾸기<input type="file" accept="image/*" data-docin="' + k + '" hidden></label><button type="button" class="btn" id="docDel">지우기</button></div>', () => {
+    const b = $('#docDel'); b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워져요'; return; } delete S.docs[k]; save(); closeSheet(); renderWallet(); };
+  });
+}
+document.addEventListener('click', e => { const v = e.target.closest('[data-docview]'); if (v) docView(v.dataset.docview); });
+document.addEventListener('change', async e => {
+  const k = e.target.dataset && e.target.dataset.docin; if (!k || !e.target.files[0]) return;
+  try { const u = await shrink(e.target.files[0], 1400, 0.85); S.docs = S.docs || {}; const old = S.docs[k]; S.docs[k] = u; if (!save()) { if (old) S.docs[k] = old; else delete S.docs[k]; return; } toast('저장했어요'); if (!$('#sheet').hidden) closeSheet(); renderWallet(); } catch (x) { toast('이미지를 읽지 못했어요'); }
+});
 function renderWallet() {
   const ex = S.exp || [];
   const tot = ex.reduce((a, e) => a + e.jpy, 0);
@@ -807,7 +826,7 @@ function renderWallet() {
     '<div class="box"><h4>지출 기록</h4><form id="exf"><div class="row2"><label class="fld"><span>금액 (엔)</span><input id="ex_y" inputmode="numeric" required placeholder="1230"></label><label class="fld"><span>분류</span><select id="ex_c">' + CATS.map(c => '<option>' + c + '</option>').join('') + '</select></label></div><label class="fld"><span>내용</span><input id="ex_t" placeholder="예: 다루마 징기스칸"></label><div class="row2"><label class="fld"><span>누가 냈나요</span><select id="ex_w"><option>근민</option><option>호원</option></select></label><label class="fld"><span>나눠 내기</span><select id="ex_s"><option value="1">반반</option><option value="0">각자 (정산 제외)</option></select></label><label class="fld"><span>면세 구매</span><select id="ex_tf"><option value="0">아니오</option><option value="1">예 (출국 때 세관 확인)</option></select></label></div><div class="btns"><button class="btn pri" type="submit">기록</button></div></form></div>' +
     (() => { const est = TRIP.days.map((_, i) => { const d = getDay(i); return dayItems(d).reduce((a, it) => a + (it.cost || 0), 0) * 2; }); const all = est.reduce((a, b) => a + b, 0); return '<div class="box"><h4>현지 예상 경비 (2인, 쇼핑 제외)</h4>' + est.map((v, i) => '<div class="bar"><span>' + (i + 1) + '일차</span><i style="width:' + (v / Math.max(1, ...est) * 100).toFixed(1) + '%;background:var(--iceink)"></i><b>' + yen(v) + '</b></div>').join('') + '<p style="margin:8px 0 0"><b>합계 ' + yen(all) + ' · 약 ' + won(all * rate) + '</b><br><span class="muted">지금까지 쓴 돈 ' + yen(tot) + ' (' + (all ? Math.round(tot / all * 100) : 0) + '%)</span></p></div>'; })() +
     '<div class="box"><h4>합계 ' + yen(tot) + ' · ' + won(tot * rate) + '</h4>' + (byCat.length ? byCat.map(([c, v]) => '<div class="bar"><span>' + c + '</span><i style="width:' + (v / max * 100).toFixed(1) + '%"></i><b>' + yen(v) + '</b></div>').join('') : '<p class="muted" style="margin:0">아직 기록이 없어요.</p>') + '<p style="margin:10px 0 0"><b>정산:</b> ' + settle + '</p></div>' + budgetBox(tot) +
-    taxFreeBox(ex) +
+    taxFreeBox(ex) + docsHtml() +
     (ex.length ? '<div class="box"><h4>기록 ' + ex.length + '건</h4><div class="tbl"><table><tbody>' + ex.slice().reverse().map(e => '<tr><td>' + esc(e.d.slice(5).replace('-', '/')) + '</td><td>' + esc(e.t || e.cat) + '<br><span class="muted">' + esc(e.cat) + ' · ' + esc(e.who) + (e.split ? ' · 반반' : '') + (e.tf ? ' · 면세' : '') + '</span></td><td style="text-align:right;white-space:nowrap">' + yen(e.jpy) + '<br><span class="muted">' + won(e.jpy * rate) + '</span></td><td><button class="btn" type="button" data-exdel="' + esc(e.id) + '" aria-label="삭제">×</button></td></tr>').join('') + '</tbody></table></div></div>' : '') +
     (ex.length ? '<div class="btns"><button type="button" class="btn" id="exCsv">지출 기록 엑셀(CSV)로 저장</button></div>' : '') +
     '<p class="muted">사전 결제한 항공권·보험은 결제내역 엑셀에 있어요. 여기는 현지에서 쓴 돈만 적어요.</p></div>';
