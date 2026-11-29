@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>삿포로 4박 5일</title>
+<meta name="description" content="근민·호원의 삿포로 여행 일정 앱 (2027.1.23~1.27)">
+<meta name="theme-color" content="#00965a">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="삿포로">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="ttl">
+      <h1 id="tripTitle">삿포로 4박 5일</h1>
+      <p class="who"><span id="tripWho">근민 · 호원</span> · 2027.1.23(토) ~ 1.27(수)</p>
+    </div>
+    <div class="now">
+      <div class="clock"><span class="lbl">일본 시간</span><b id="jstClock">--:--</b></div>
+      <div class="wx-now" id="wxNow"><span class="lbl">삿포로 지금</span><b>…</b></div>
+      <div class="dday" id="dday"></div>
+    </div>
+  </div>
+  <nav class="route" id="route" aria-label="날짜 선택"></nav>
+</header>
+
+<main id="main">
+  <section id="viewPlan" class="view">
+    <div class="dayhead" id="dayHead"></div>
+    <ol class="tl" id="timeline"></ol>
+    <button class="add" id="addBtn" type="button">+ 이 날에 일정 추가</button>
+  </section>
+  <section id="viewMap" class="view" hidden>
+    <div class="maphead"><b id="mapTitle"></b><span class="muted">번호는 일정 순서예요. 선은 실제 경로가 아니라 순서를 이은 선이에요.</span></div>
+    <div id="bigMap" class="bigmap"></div>
+    <p class="nomap" id="bigMapOff" hidden>지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>
+  </section>
+  <section id="viewInfo" class="view" hidden></section>
+</main>
+
+<nav class="tabs" aria-label="화면">
+  <button type="button" data-view="viewPlan" class="on">일정</button>
+  <button type="button" data-view="viewMap">지도</button>
+  <button type="button" data-view="viewInfo">정보·설정</button>
+</nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" hidden aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <button class="x" id="sheetClose" type="button" aria-label="닫기">닫기</button>
+  <div id="sheetBody"></div>
+</section>
+
+<script src="data.js"></script>
+<script src="info.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

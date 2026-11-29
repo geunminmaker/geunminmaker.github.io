@@ -1,0 +1,406 @@
+/* 삿포로 여행 일정 앱 */
+{
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'sapporo.v1';
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const TYPES = {
+  flight: { k: '항공', c: '#5b6cff' }, train: { k: 'JR 열차', c: '#00965a' }, subway: { k: '지하철', c: '#00965a' },
+  tram: { k: '노면전차', c: '#00965a' }, bus: { k: '버스', c: '#1e88c8' }, walk: { k: '도보', c: '#6b7d74' },
+  food: { k: '식사', c: '#e0762b' }, dessert: { k: '디저트·간식', c: '#d6478f' }, sight: { k: '관광', c: '#7a52c7' },
+  onsen: { k: '온천', c: '#c2410c' }, activity: { k: '액티비티', c: '#0f8f8f' }, hotel: { k: '숙소', c: '#5f6f68' },
+  shop: { k: '쇼핑', c: '#a16207' }, etc: { k: '기타', c: '#6b7d74' }
+};
+
+/* ---------- 저장 ---------- */
+let S = { edits: {}, added: {}, deleted: {}, choice: {}, photos: {}, plan: {}, memo: {}, done: {}, check: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('저장 공간이 부족해요. 사진을 줄여 주세요.'); return false; } };
+const cache = {
+  get(k, maxAgeMs) { try { const v = JSON.parse(localStorage.getItem('c.' + k)); if (v && (!maxAgeMs || Date.now() - v.t < maxAgeMs)) return v.d; } catch (e) {} return null; },
+  set(k, d) { try { localStorage.setItem('c.' + k, JSON.stringify({ t: Date.now(), d })); } catch (e) {} }
+};
+
+/* ---------- 일본 시간 ---------- */
+const jst = () => new Date(Date.now() + 9 * 3600e3);
+const jstDate = () => jst().toISOString().slice(0, 10);
+const jstMin = () => { const d = jst(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+const fmt = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const dur = m => m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '') : m + '분';
+const dayOf = iso => DOW[new Date(iso + 'T00:00:00Z').getUTCDay()];
+
+/* ---------- 데이터 합치기 (기본 일정 + 내 수정) ---------- */
+const order = () => (Array.isArray(S.order) && S.order.length === TRIP.days.length ? S.order : TRIP.days.map((_, i) => i));
+function getDay(i) { const c = TRIP.days[order()[i]]; return Object.assign({}, c, { date: TRIP.days[i].date, slot: i, moved: order()[i] !== i }); }
+function dayItems(day) {
+  const B = planOf(day) === 'B' && TRIP.planB && TRIP.planB[day.id];
+  const src = B ? B.items.map(x => Object.assign({ isAlt: true }, x)) : day.items;
+  const base = src.filter(it => !S.deleted[it.id]);
+  const list = base.concat(S.added[day.id] || []).map(it => {
+    const e = S.edits[it.id];
+    const o = Object.assign({}, it, e || {});
+    o.edited = !!e || !!it.mine;
+    const ci = S.choice[it.id];
+    if (it.options && ci != null && it.options[ci]) {
+      const op = it.options[ci];
+      o.place = op.name; o.lat = op.lat; o.lon = op.lon; o.hours = op.hours || o.hours; o.wiki = op.wiki || o.wiki; o.check = op.check;
+    } else if (it.options) { o.place = it.options[0].name; o.hours = it.options[0].hours || o.hours; o.check = it.options[0].check || o.check; }
+    return o;
+  });
+  return list.sort((a, b) => toMin(a.time) - toMin(b.time));
+}
+function planOf(day) {
+  const p = S.plan[day.id] || 'auto';
+  if (p === 'A' || p === 'B') return p;
+  const w = wxDay(day);
+  return w && w.storm ? 'B' : 'A';
+}
+function resolve(day, it) { return it; }
+
+/* ---------- 영업 상태 ---------- */
+function openState(h, atMin, iso) {
+  if (!h) return null;
+  const o = toMin(h.o), c = toMin(h.c);
+  const dow = new Date(iso + 'T00:00:00Z').getUTCDay();
+  if (h.off && h.off.includes(dow)) return { open: false, txt: DOW[dow] + '요일 휴무' };
+  const close = c <= o ? c + 1440 : c;
+  const t = atMin < o && close > 1440 ? atMin + 1440 : atMin;
+  if (h.o === '00:00' && h.c === '24:00') return { open: true, txt: '24시간 영업' };
+  if (t >= o && t < close) { const left = close - t; return { open: true, txt: '영업 중 · ' + h.c + ' 마감' + (left <= 90 ? ' (' + dur(left) + ' 남음)' : '') }; }
+  if (t < o) return { open: false, txt: '영업 전 · ' + h.o + ' 오픈' + (o - t <= 120 ? ' (' + dur(o - t) + ' 후)' : '') };
+  return { open: false, txt: '영업 종료 · ' + h.o + '~' + h.c };
+}
+function isTripToday(day) { return jstDate() === day.date; }
+
+/* ---------- 열차 다음 출발 (시간표 패턴 추정) ---------- */
+function nextDeps(r, fromMin, n) {
+  if (!r || !r.freq) return [];
+  const f = toMin(r.first), l = toMin(r.last), out = [];
+  let t = f;
+  while (t < fromMin && t <= l) t += r.freq;
+  for (; t <= l && out.length < n; t += r.freq) out.push(t);
+  return out;
+}
+
+/* ---------- 날씨 (Open-Meteo, 키 필요 없음) ---------- */
+const WX = { 0: '맑음', 1: '대체로 맑음', 2: '구름 조금', 3: '흐림', 45: '안개', 48: '안개', 51: '이슬비', 53: '이슬비', 55: '이슬비', 56: '어는 이슬비', 57: '어는 이슬비', 61: '비', 63: '비', 65: '강한 비', 66: '어는 비', 67: '어는 비', 71: '눈', 73: '눈', 75: '폭설', 77: '싸락눈', 80: '소나기', 81: '소나기', 82: '강한 소나기', 85: '눈보라', 86: '강한 눈보라', 95: '뇌우', 96: '뇌우·우박', 99: '뇌우·우박' };
+const WXI = c => c == null ? '' : c >= 71 && c <= 77 || c === 85 || c === 86 ? '❄' : c >= 51 && c <= 67 || c >= 80 && c <= 82 ? '☂' : c >= 95 ? '⚡' : c <= 1 ? '☀' : '☁';
+const wx = { now: null, days: {} };
+const AREAS = { sapporo: [43.0618, 141.3545], jozankei: [42.968, 141.166], asahikawa: [43.7627, 142.3581], biei: [43.4936, 142.6141] };
+function stormOf(d) {
+  const r = [];
+  if (d.gust >= 17) r.push('순간 최대풍속 ' + d.gust.toFixed(0) + 'm/s');
+  if (d.snow >= 20) r.push('적설 ' + d.snow.toFixed(0) + 'cm');
+  if (d.code === 75 || d.code === 86) r.push(WX[d.code]);
+  return r;
+}
+async function loadWeather() {
+  const keys = Object.keys(AREAS);
+  await Promise.all(keys.map(async k => {
+    let j = cache.get('wx.' + k, 30 * 60e3);
+    if (!j) {
+      try {
+        const [la, lo] = AREAS[k];
+        const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&timezone=Asia%2FTokyo&forecast_days=16&wind_speed_unit=ms&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,wind_gusts_10m_max,sunrise,sunset';
+        const res = await fetch(u); if (!res.ok) throw 0; j = await res.json(); cache.set('wx.' + k, j);
+      } catch (e) { j = cache.get('wx.' + k); }
+    }
+    if (!j) return;
+    if (k === 'sapporo' && j.current) wx.now = j.current;
+    const dl = j.daily; if (!dl) return;
+    dl.time.forEach((t, i) => {
+      const d = { code: dl.weather_code[i], hi: dl.temperature_2m_max[i], lo: dl.temperature_2m_min[i], snow: dl.snowfall_sum[i] || 0, pop: dl.precipitation_probability_max[i], gust: dl.wind_gusts_10m_max[i] || 0, sunset: (dl.sunset[i] || '').slice(11) };
+      d.reasons = stormOf(d); d.storm = d.reasons.length > 0;
+      wx.days[k + '|' + t] = d;
+    });
+  }));
+  renderTop(); render();
+}
+function wxDay(day) {
+  const k = day.area.key;
+  const d = wx.days[k + '|' + day.date];
+  if (S.plan['force.' + day.id]) return Object.assign({}, d || {}, { storm: true, reasons: ['테스트로 폭설 가정'] });
+  return d || null;
+}
+
+/* ---------- 사진 (위키백과 실제 사진) ---------- */
+const photoMem = {};
+async function wikiPhoto(title) {
+  if (!title) return null;
+  if (photoMem[title] !== undefined) return photoMem[title];
+  const c = cache.get('wp.' + title, 30 * 864e5);
+  if (c) return (photoMem[title] = c);
+  try {
+    const res = await fetch('https://ja.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')));
+    if (!res.ok) throw 0;
+    const j = await res.json();
+    const src = (j.thumbnail && j.thumbnail.source) || (j.originalimage && j.originalimage.source);
+    const v = src ? { src: src.replace(/\/(\d+)px-/, '/800px-'), page: j.content_urls && j.content_urls.mobile && j.content_urls.mobile.page, title: j.title } : { src: null };
+    cache.set('wp.' + title, v);
+    return (photoMem[title] = v);
+  } catch (e) { return (photoMem[title] = null); }
+}
+function hydratePhotos(root) {
+  root.querySelectorAll('img[data-wiki]').forEach(async img => {
+    const p = await wikiPhoto(img.dataset.wiki);
+    if (p && p.src) { img.src = p.src; img.hidden = false; const cr = img.nextElementSibling; if (cr && cr.classList.contains('cr')) cr.innerHTML = '사진: 위키백과 「' + esc(p.title) + '」' + (p.page && /^https:\/\//.test(p.page) ? ' · <a href="' + esc(p.page) + '" target="_blank" rel="noopener">출처</a>' : ''); }
+    else { const cr = img.nextElementSibling; if (cr && cr.classList.contains('cr')) cr.remove(); const ph = document.createElement('div'); ph.className = 'ph-none'; ph.textContent = '사진을 불러오지 못했어요. 아래 "구글 지도에서 보기"에서 실제 사진을 볼 수 있어요.'; img.replaceWith(ph); }
+  });
+}
+
+/* ---------- 지도 (Leaflet + OpenStreetMap) ---------- */
+let leafletP = null;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  if (!leafletP) leafletP = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    s.onload = () => ok(window.L); s.onerror = no; document.head.appendChild(s);
+  });
+  return leafletP;
+}
+function makeMap(el, pts, line) {
+  return loadLeaflet().then(L => {
+    const m = L.map(el, { zoomControl: true, attributionControl: true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    const ll = pts.map(p => [p.lat, p.lon]);
+    pts.forEach((p, i) => {
+      const icon = L.divIcon({ className: '', html: '<div class="num" style="background:' + (p.c || '#00965a') + '">' + (p.n || i + 1) + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+      const mk = L.marker([p.lat, p.lon], { icon }).addTo(m);
+      if (p.label) mk.bindPopup(esc(p.label));
+    });
+    if (line && ll.length > 1) L.polyline(ll, { color: '#00965a', weight: 4, dashArray: '6 8' }).addTo(m);
+    if (ll.length > 1) m.fitBounds(ll, { padding: [30, 30] }); else if (ll.length) m.setView(ll[0], 15);
+    setTimeout(() => m.invalidateSize(), 200);
+    return m;
+  });
+}
+const gmap = (lat, lon, q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q ? q : lat + ',' + lon);
+const gdir = (a, b, mode) => 'https://www.google.com/maps/dir/?api=1' + (a ? '&origin=' + a.lat + ',' + a.lon : '') + '&destination=' + b.lat + ',' + b.lon + '&travelmode=' + (mode || 'transit');
+
+/* ---------- 화면: 상단 ---------- */
+let cur = 0;
+function pickDefaultDay() {
+  const t = jstDate(); const i = TRIP.days.findIndex(d => d.date === t);
+  if (i >= 0) return i;
+  try { const h = location.hash.match(/^#d(\d)$/); if (h) return Math.min(TRIP.days.length - 1, Number(h[1]) - 1); } catch (e) {}
+  return 0;
+}
+function renderTop() {
+  const d = jst();
+  $('#jstClock').textContent = String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  const days = Math.ceil((new Date(TRIP.start + 'T00:00:00Z') - new Date(jstDate() + 'T00:00:00Z')) / 864e5);
+  $('#dday').textContent = days > 0 ? 'D-' + days : days > -5 ? '여행 ' + (1 - days) + '일차' : '다녀왔어요';
+  const n = wx.now;
+  $('#wxNow').innerHTML = '<span class="lbl">삿포로 지금</span><b>' + (n ? WXI(n.weather_code) + ' ' + Math.round(n.temperature_2m) + '° <small style="font-size:13px;font-weight:500">체감 ' + Math.round(n.apparent_temperature) + '°</small>' : '—') + '</b>';
+  $('#route').innerHTML = TRIP.days.map((_, i) => {
+    const dy = getDay(i);
+    const m = dy.date.slice(5).replace('-', '.').replace(/^0/, '');
+    const short = dy.short || dy.title;
+    return '<button type="button" class="stop' + (i === cur ? ' on' : '') + (isTripToday(dy) ? ' today' : '') + '" data-day="' + i + '"><i></i><b>' + m + ' ' + dayOf(dy.date) + '</b><span>' + esc(short) + '</span></button>';
+  }).join('');
+}
+
+/* ---------- 화면: 하루 일정 ---------- */
+function render() {
+  const day = getDay(cur);
+  const w = wxDay(day), nm = TRIP.normals[day.area.key];
+  const plan = planOf(day), p = S.plan[day.id] || 'auto';
+  let wxHtml;
+  if (w && w.hi != null) wxHtml = '<div class="wx"><div class="big">' + WXI(w.code) + ' ' + Math.round(w.hi) + '°/' + Math.round(w.lo) + '°</div><div class="t">' + esc(nm.name) + ' 예보 · ' + (WX[w.code] || '') + '</div><div class="s">강수확률 ' + (w.pop ?? '-') + '% · 적설 ' + w.snow.toFixed(1) + 'cm · 돌풍 ' + w.gust.toFixed(0) + 'm/s' + (w.sunset ? ' · 일몰 ' + w.sunset : '') + '</div></div>';
+  else wxHtml = '<div class="wx"><div class="big">❄ ' + nm.hi + '°/' + nm.lo + '°</div><div class="t">' + esc(nm.name) + ' 1월 평년 기온</div><div class="s">실제 예보는 여행 16일 전(1월 7일경)부터 자동으로 떠요.</div></div>';
+  let alert = '';
+  if (w && w.storm) alert = '<div class="alert red"><b>악천후 예보:</b> ' + esc(w.reasons.join(', ')) + '. ' + (plan === 'B' ? 'Plan B 일정으로 바꿔서 보여주고 있어요.' : 'Plan B로 바꿀 수 있어요.') + '</div>';
+  else if (w && w.lo <= -12) alert = '<div class="alert amb">최저 ' + Math.round(w.lo) + '°까지 내려가요. 핫팩, 귀마개, 방한화 꼭 챙기기.</div>';
+  const hasAlt = !!(TRIP.planB && TRIP.planB[day.id]);
+  if (plan === 'B' && hasAlt) alert += '<div class="alert red"><b>Plan B 진행 중.</b> ' + esc(TRIP.planB[day.id].why) + '</div>';
+  if (day.moved) alert += '<div class="alert amb">원래 ' + (order()[cur] + 1) + '일차 일정을 이 날로 옮겨 왔어요.</div>';
+  $('#dayHead').innerHTML = '<div class="date">' + day.date.replace(/-/g, '.') + ' (' + dayOf(day.date) + ') · ' + (cur + 1) + '일차</div><h2>' + esc(day.title) + '</h2>' + wxHtml + alert +
+    (hasAlt ? '<div class="planbar"><span class="muted" style="font-size:14px">날씨 대체 일정</span><div class="seg" id="planSeg">' + [['auto', '자동'], ['A', 'Plan A'], ['B', 'Plan B']].map(([v, l]) => '<button type="button" data-plan="' + v + '" class="' + (p === v ? 'on' : '') + '">' + l + (v === 'auto' ? ' (' + plan + ')' : '') + '</button>').join('') + '</div></div>' : '') +
+    (day.note && plan !== 'B' ? '<div class="alert note">' + esc(day.note) + '</div>' : '');
+  const today = isTripToday(day), nowM = jstMin();
+  const items = dayItems(day).map(it => resolve(day, it));
+  let nowIdx = -1;
+  if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
+  $('#timeline').innerHTML = items.map((it, i) => {
+    const T = TYPES[it.type] || TYPES.etc;
+    const at = today ? nowM : toMin(it.time);
+    const os = openState(it.hours, at, day.date);
+    const chips = [];
+    if (os) chips.push('<span class="chip ' + (os.open ? 'open' : 'closed') + '">' + (today ? '' : '예정 시각 ') + esc(os.txt) + '</span>');
+    if (it.ride && it.ride.freq) {
+      const nx = nextDeps(it.ride, today ? nowM : toMin(it.time), 1)[0];
+      if (nx != null) chips.push('<span class="chip ride">' + (today ? '다음 약 ' + (nx - nowM) + '분 후' : fmt(nx) + '경 출발') + ' · ' + dur(it.ride.min) + '</span>');
+    } else if (it.ride) chips.push('<span class="chip ride">' + dur(it.ride.min) + '</span>');
+    if (it.options) chips.push('<span class="chip">후보 ' + it.options.length + '곳</span>');
+    if (it.check) chips.push('<span class="chip chk">출발 전 확인</span>');
+    if (it.edited) chips.push('<span class="chip mine">내가 수정</span>');
+    if (S.memo[it.id]) chips.push('<span class="chip">메모</span>');
+    const ph = S.photos[it.id];
+    const cls = ['it', i === nowIdx ? 'now' : '', today && i < nowIdx ? 'done' : '', it.isAlt ? 'alt' : ''].join(' ');
+    return '<li class="' + cls + '" style="--c:' + T.c + '" data-id="' + esc(it.id) + '" tabindex="0"><div class="tm">' + esc(it.time) + '</div><div class="rail"><span class="dot"></span></div><div class="bd"><div class="kind">' + esc(T.k) + (it.isAlt ? ' · Plan B' : '') + (i === nowIdx ? ' · 지금' : '') + '</div><h3>' + esc(it.title) + '</h3>' + (it.place ? '<div class="sub">' + esc(it.place) + '</div>' : it.sub ? '<div class="sub">' + esc(it.sub) + '</div>' : '') + (chips.length ? '<div class="chips">' + chips.join('') + '</div>' : '') + (ph ? '<img class="thumb" alt="" src="' + esc(ph) + '">' : '') + '</div></li>';
+  }).join('');
+  if ($('#viewMap').hidden === false) renderMap();
+}
+
+/* ---------- 상세 시트 ---------- */
+let sheetMap = null;
+function openSheet(html, after) {
+  $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; $('#scrim').hidden = false;
+  $('#sheet').scrollTop = 0; document.body.style.overflow = 'hidden';
+  hydratePhotos($('#sheetBody'));
+  if (after) after();
+}
+function closeSheet() { $('#sheet').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; if (sheetMap) { sheetMap.remove(); sheetMap = null; } }
+function findItem(id) {
+  for (let i = 0; i < TRIP.days.length; i++) { const day = getDay(i); const it = dayItems(day).find(x => x.id === id); if (it) return { day, it: resolve(day, it), raw: it }; }
+  return null;
+}
+function detail(id) {
+  const f = findItem(id); if (!f) return;
+  const { day, it, raw } = f; const T = TYPES[it.type] || TYPES.etc;
+  const today = isTripToday(day), nowM = jstMin();
+  let h = '';
+  const ph = S.photos[it.id];
+  if (ph) h += '<div class="photo"><img alt="" src="' + esc(ph) + '"><div class="cr">내가 넣은 사진</div></div>';
+  else if (it.wiki) h += '<div class="photo"><img alt="" hidden data-wiki="' + esc(it.wiki) + '"><div class="cr">사진 불러오는 중…</div></div>';
+  h += '<div class="kind" style="color:' + T.c + ';font-weight:700;font-size:14px">' + esc(day.date.slice(5).replace('-', '/')) + ' ' + esc(it.time) + (it.end ? '~' + esc(it.end) : '') + ' · ' + esc(T.k) + (it.isAlt ? ' · Plan B (날씨 대체)' : '') + '</div>';
+  h += '<h2>' + esc(it.title) + '</h2>' + (it.sub ? '<p class="sub">' + esc(it.sub) + '</p>' : '');
+  if (it.isAlt) h += '<div class="alert red">날씨 때문에 바뀐 Plan B 일정이에요.</div>';
+  if (it.desc) h += '<p>' + esc(it.desc) + '</p>';
+  if (raw.options && !it.isAlt) {
+    const ci = S.choice[raw.id] ?? 0;
+    h += '<div class="box"><h4>가게 고르기</h4>' + raw.options.map((o, i) => '<button type="button" class="opt' + (i === ci ? ' on' : '') + '" data-opt="' + i + '" data-id="' + esc(raw.id) + '"><b>' + esc(o.name) + '</b><span>' + esc(o.note || '') + (o.hours ? ' · ' + esc(o.hours.o + '~' + o.hours.c) : '') + '</span></button>').join('') + '</div>';
+  }
+  const os = openState(it.hours, today ? nowM : toMin(it.time), day.date);
+  if (it.hours) h += '<div class="box"><h4>영업 시간</h4><dl class="kv"><dt>운영</dt><dd>' + esc(it.hours.o + ' ~ ' + it.hours.c) + (it.hours.note ? ' (' + esc(it.hours.note) + ')' : '') + '</dd><dt>' + (today ? '지금' : '예정 시각') + '</dt><dd class="' + (os && os.open ? 'ok' : 'no') + '">' + esc(os ? os.txt : '') + '</dd></dl>' + (it.check ? '<p class="muted" style="font-size:13px;margin:6px 0 0">2025~26 시즌 기준이거나 추정치예요. 출발 전에 구글 지도에서 최신 영업시간을 확인하세요.</p>' : '') + '</div>';
+  if (it.ride) {
+    const r = it.ride;
+    const base = today ? nowM : toMin(it.time);
+    const deps = nextDeps(r, base, 4);
+    h += '<div class="box"><h4>' + esc(r.line || '이동') + '</h4><dl class="kv"><dt>구간</dt><dd>' + esc(r.from.name) + ' → ' + esc(r.to.name) + '</dd><dt>소요</dt><dd>약 ' + dur(r.min) + (deps[0] != null ? ' · ' + fmt(deps[0] + r.min) + '경 도착' : '') + '</dd>' + (r.fare ? '<dt>요금</dt><dd>' + esc(r.fare) + '</dd>' : '') + (r.platform ? '<dt>타는 곳</dt><dd>' + esc(r.platform) + '</dd>' : '') + (r.freq ? '<dt>간격</dt><dd>약 ' + r.freq + '분마다 · ' + esc(r.first) + '~' + esc(r.last) + '</dd>' : '') + '</dl>';
+    if (deps.length) h += '<div class="deps">' + deps.map((t, i) => '<div class="dep' + (i === 0 ? ' first' : '') + '"><b>' + fmt(t) + '</b>' + (today ? ' · ' + (t - nowM) + '분 후' : '') + '</div>').join('') + '</div><p class="muted" style="font-size:13px;margin:0">시간표 간격으로 계산한 추정 시각이에요. JR 홋카이도는 실시간 도착 정보를 공개 API로 주지 않아서, 실제 시각과 지연은 역 전광판과 공식 운행정보로 확인하세요.</p>';
+    h += '<div class="btns">' + (r.official && TRIP.links[r.official] ? '<a class="btn pri" href="' + esc(TRIP.links[r.official]) + '" target="_blank" rel="noopener">JR 공식 운행정보 (지연·운휴)</a>' : '') + '<a class="btn" href="' + esc(gdir(r.from, r.to, r.mode === 'walk' ? 'walking' : 'transit')) + '" target="_blank" rel="noopener">구글 지도 길찾기 (실제 시각표)</a></div>';
+    h += '<div class="mini" id="miniMap"></div></div>';
+  }
+  if (it.tips && it.tips.length) h += '<div class="box"><h4>꿀팁</h4><ul class="tips">' + it.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
+  if (!it.ride && it.lat) h += '<div class="mini" id="miniMap"></div>';
+  if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.place)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a></div>';
+  h += '<div class="box"><h4>우리 메모</h4><textarea id="memoTxt" class="fld" style="width:100%;min-height:70px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="예약번호, 먹고 싶은 메뉴, 주의할 점…">' + esc(S.memo[it.id] || '') + '</textarea></div>';
+  h += '<div class="btns"><button type="button" class="btn" id="editBtn">일정 수정</button><label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
+  openSheet(h, () => {
+    const mm = $('#miniMap');
+    if (mm) {
+      const pts = it.ride ? [{ lat: it.ride.from.lat, lon: it.ride.from.lon, n: '출', label: it.ride.from.name }, { lat: it.ride.to.lat, lon: it.ride.to.lon, n: '도', label: it.ride.to.name, c: '#d93a2b' }] : [{ lat: it.lat, lon: it.lon, n: '●', label: it.place || it.title }];
+      makeMap(mm, pts, !!it.ride).then(m => { sheetMap = m; }).catch(() => { mm.outerHTML = '<p class="nomap">지도를 불러오지 못했어요. 인터넷이 연결되면 다시 열어 주세요.</p>'; });
+    }
+    const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
+    $('#editBtn').onclick = () => editForm(day, raw);
+    $('#photoIn').onchange = e => addPhoto(it.id, e.target.files[0]);
+    const pd = $('#photoDel'); if (pd) pd.onclick = () => { delete S.photos[it.id]; save(); render(); detail(it.id); };
+    $('#sheetBody').querySelectorAll('.opt').forEach(b => b.onclick = () => { S.choice[b.dataset.id] = Number(b.dataset.opt); save(); render(); detail(b.dataset.id); });
+  });
+}
+function addPhoto(id, file) {
+  if (!file) return;
+  const img = new Image(); const url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, 900 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    S.photos[id] = c.toDataURL('image/jpeg', 0.72); URL.revokeObjectURL(url);
+    if (save()) { render(); detail(id); toast('사진을 넣었어요'); } else delete S.photos[id];
+  };
+  img.src = url;
+}
+
+/* ---------- 수정·추가 ---------- */
+function editForm(day, raw) {
+  const isNew = !raw;
+  const it = raw || { id: 'm' + Date.now().toString(36), time: '12:00', type: 'food', title: '', sub: '', desc: '', mine: true };
+  const types = Object.entries(TYPES).map(([k, v]) => '<option value="' + k + '"' + (k === it.type ? ' selected' : '') + '>' + v.k + '</option>').join('');
+  openSheet('<h2>' + (isNew ? '일정 추가' : '일정 수정') + '</h2><form id="ef"><div class="row2"><label class="fld"><span>시간</span><input id="f_time" type="time" value="' + esc(it.time) + '" required></label><label class="fld"><span>종류</span><select id="f_type">' + types + '</select></label></div><label class="fld"><span>제목</span><input id="f_title" value="' + esc(it.title) + '" required></label><label class="fld"><span>한 줄 설명</span><input id="f_sub" value="' + esc(it.sub || '') + '"></label><label class="fld"><span>자세한 설명</span><textarea id="f_desc">' + esc(it.desc || '') + '</textarea></label><label class="fld"><span>구글 지도 검색어 또는 좌표 (예: 43.0687,141.3508)</span><input id="f_loc" value="' + esc(it.lat ? it.lat + ',' + it.lon : '') + '"></label><div class="btns"><button class="btn pri" type="submit">저장</button>' + (!isNew ? '<button class="btn" type="button" id="f_reset">기본값으로</button><button class="btn dng" type="button" id="f_del">이 일정 삭제</button>' : '') + '</div></form>', () => {
+    $('#ef').addEventListener('submit', e => {
+      e.preventDefault();
+      const patch = { time: $('#f_time').value, type: $('#f_type').value, title: $('#f_title').value.trim(), sub: $('#f_sub').value.trim(), desc: $('#f_desc').value.trim() };
+      const m = $('#f_loc').value.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (m) { patch.lat = Number(m[1]); patch.lon = Number(m[2]); } else if ($('#f_loc').value.trim()) patch.place = $('#f_loc').value.trim();
+      if (it.mine) { const arr = S.added[day.id] = S.added[day.id] || []; const i = arr.findIndex(x => x.id === it.id); const v = Object.assign({}, it, patch, { mine: true }); if (i >= 0) arr[i] = v; else arr.push(v); }
+      else S.edits[it.id] = patch;
+      save(); render(); closeSheet(); toast('저장했어요');
+    });
+    const r = $('#f_reset'); if (r) r.onclick = () => { delete S.edits[it.id]; save(); render(); closeSheet(); toast('기본 일정으로 되돌렸어요'); };
+    const d = $('#f_del'); if (d) d.onclick = () => {
+      if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = '한 번 더 누르면 삭제'; return; }
+      if (it.mine) S.added[day.id] = (S.added[day.id] || []).filter(x => x.id !== it.id); else S.deleted[it.id] = 1;
+      save(); render(); closeSheet(); toast('삭제했어요. 정보·설정에서 되살릴 수 있어요');
+    };
+  });
+}
+
+/* ---------- 지도 탭 ---------- */
+let bigMap = null;
+function renderMap() {
+  const day = getDay(cur);
+  $('#mapTitle').textContent = (cur + 1) + '일차 · ' + day.title;
+  const pts = dayItems(day).map(it => resolve(day, it)).filter(it => it.lat).map((it, i) => ({ lat: it.lat, lon: it.lon, n: i + 1, label: it.time + ' ' + it.title, c: (TYPES[it.type] || TYPES.etc).c }));
+  if (bigMap) { bigMap.remove(); bigMap = null; }
+  const el = $('#bigMap'); el.innerHTML = '';
+  makeMap(el, pts, true).then(m => { bigMap = m; $('#bigMapOff').hidden = true; }).catch(() => { $('#bigMapOff').hidden = false; });
+}
+
+/* ---------- 정보·설정 탭 ---------- */
+function renderInfo() {
+  const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
+  $('#viewInfo').innerHTML = '<div class="info">' + (window.INFO_HTML || '') +
+    '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 한 명이 내보내기로 파일을 만들어 카톡으로 보내고, 다른 한 명이 가져오기 하면 돼요.</p><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
+    '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
+    '<h3>날짜 맞바꾸기</h3><p>날씨가 나쁜 날과 좋은 날의 일정을 통째로 바꿀 수 있어요. 첫날·마지막 날은 비행기 때문에 고정이에요.</p><div class="btns">' + [[1, 2], [1, 3], [2, 3]].map(([x, y]) => '<button class="btn" type="button" data-swap="' + x + ',' + y + '">' + (x + 1) + '일차 ↔ ' + (y + 1) + '일차</button>').join('') + '<button class="btn" type="button" data-swap="reset">원래 순서로</button></div><p class="muted">지금 순서: ' + order().map(i => (i + 1) + '일차').join(' → ') + '</p>' +
+    '<h3>날씨 자동 변경 테스트</h3><p>Plan B가 있는 날(3일차, 4일차)에 폭설 예보가 온 것처럼 가정해서 화면이 어떻게 바뀌는지 볼 수 있어요.</p><div class="btns">' + TRIP.days.filter(d => TRIP.planB && TRIP.planB[d.id]).map(d => '<button class="btn" type="button" data-force="' + d.id + '">' + (S.plan['force.' + d.id] ? '✓ ' : '') + d.date.slice(5).replace('-', '/') + ' 폭설 가정</button>').join('') + '</div></div>';
+  $('#expBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-일정-' + jstDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  $('#impIn').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || typeof j !== 'object' || !j.edits) throw 0; S = Object.assign(S, j); save(); render(); renderInfo(); toast('가져왔어요'); }).catch(() => toast('이 앱에서 내보낸 파일이 아니에요')); };
+  $('#undelBtn').onclick = () => { S.deleted = {}; save(); render(); renderInfo(); toast('되살렸어요'); };
+  $('#resetBtn').onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 전부 지워져요'; return; } S = { edits: {}, added: {}, deleted: {}, choice: {}, photos: {}, plan: {}, memo: {}, done: {}, check: {} }; save(); render(); renderInfo(); toast('초기화했어요'); };
+  $('#viewInfo').querySelectorAll('[data-swap]').forEach(b => b.onclick = () => {
+    if (b.dataset.swap === 'reset') delete S.order; else { const o = order().slice(); const [x, y] = b.dataset.swap.split(',').map(Number); [o[x], o[y]] = [o[y], o[x]]; S.order = o; }
+    save(); renderTop(); render(); renderInfo(); toast('일정 순서를 바꿨어요');
+  });
+  $('#viewInfo').querySelectorAll('[data-force]').forEach(b => b.onclick = () => { const k = 'force.' + b.dataset.force; if (S.plan[k]) delete S.plan[k]; else S.plan[k] = 1; save(); render(); renderInfo(); });
+}
+
+/* ---------- 토스트 ---------- */
+let toastT;
+function toast(msg) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:2000;font-size:15px;max-width:90vw;text-align:center'; document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400);
+}
+
+/* ---------- 이벤트 ---------- */
+$('#route').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; cur = Number(b.dataset.day); try { history.replaceState(null, '', '#d' + (cur + 1)); } catch (x) {} renderTop(); render(); window.scrollTo({ top: 0 }); });
+$('#timeline').addEventListener('click', e => { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); });
+$('#timeline').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); } });
+$('#dayHead').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (!b) return; S.plan[getDay(cur).id] = b.dataset.plan; save(); render(); });
+$('#addBtn').onclick = () => editForm(getDay(cur), null);
+$('#scrim').onclick = closeSheet; $('#sheetClose').onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== b.dataset.view; });
+  if (b.dataset.view === 'viewMap') renderMap();
+  if (b.dataset.view === 'viewInfo') renderInfo();
+  window.scrollTo({ top: 0 });
+});
+
+/* ---------- 시작 ---------- */
+cur = pickDefaultDay();
+renderTop(); render();
+loadWeather();
+setInterval(() => { renderTop(); if ($('#sheet').hidden) render(); }, 30e3);
+setInterval(loadWeather, 30 * 60e3);
+if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+}
