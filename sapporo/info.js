@@ -407,6 +407,11 @@ window.INFO_HTML = `
 <dt>쇼핑: 입어 봐도 돼요?</dt><dd><button type="button" class="sayb" data-say="試着してもいいですか">🔊 시차쿠시테모 이이데스카? <span class="muted">(試着してもいいですか)</span></button></dd>
 <dt>쇼핑: 선물용으로 포장해 주세요</dt><dd><button type="button" class="sayb" data-say="プレゼント用に包んでください">🔊 푸레젠토요니 츠츤데 쿠다사이 <span class="muted">(プレゼント用に包んでください)</span></button></dd>
 <dt>쇼핑: 유통기한이 언제까지예요?</dt><dd><button type="button" class="sayb" data-say="賞味期限はいつまでですか">🔊 쇼미키겐와 이츠마데데스카? <span class="muted">(賞味期限はいつまでですか)</span></button></dd>
+<dt>쇼핑: 다른 사이즈 있어요?</dt><dd><button type="button" class="sayb" data-say="別のサイズはありますか">🔊 베츠노 사이즈와 아리마스카? <span class="muted">(別のサイズはありますか)</span></button></dd>
+<dt>쇼핑: 다른 색 있어요?</dt><dd><button type="button" class="sayb" data-say="別の色はありますか">🔊 베츠노 이로와 아리마스카? <span class="muted">(別の色はありますか)</span></button></dd>
+<dt>쇼핑: 낱개 포장이에요? (나눠 줄 선물)</dt><dd><button type="button" class="sayb" data-say="個包装ですか">🔊 코호-소-데스카? <span class="muted">(個包装ですか)</span></button></dd>
+<dt>쇼핑: 봉투 따로 몇 장 주세요</dt><dd><button type="button" class="sayb" data-say="小分けの袋を何枚かください">🔊 코와케노 후쿠로오 난마이카 쿠다사이 <span class="muted">(小分けの袋を何枚かください)</span></button></dd>
+<dt>쇼핑: 비행기에 들고 타도 돼요? (액체·잼)</dt><dd><button type="button" class="sayb" data-say="機内に持ち込めますか">🔊 키나이니 모치코메마스카? <span class="muted">(機内に持ち込めますか)</span></button></dd>
 <dt>아플 때: 감기약 있어요?</dt><dd><button type="button" class="sayb" data-say="風邪薬はありますか">🔊 카제구스리와 아리마스카? <span class="muted">(風邪薬はありますか)</span></button></dd>
 <dt>아플 때: 열이 있어요</dt><dd><button type="button" class="sayb" data-say="熱があります">🔊 네츠가 아리마스 <span class="muted">(熱があります)</span></button></dd>
 <dt>아플 때: 넘어져서 다쳤어요</dt><dd><button type="button" class="sayb" data-say="転んでけがをしました">🔊 코론데 케가오 시마시타 <span class="muted">(転んでけがをしました)</span></button></dd>
