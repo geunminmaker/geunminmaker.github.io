@@ -1035,7 +1035,7 @@ function meetHtml() {
   const m = S.meet; if (!m) return '';
   const left = toMin(m.t) - jstMin();
   if (m.d !== jstDate() || left < -30) { delete S.meet; save(); return ''; }
-  return '<div class="nowcard meet' + (left <= 5 ? ' soon' : '') + '"><span class="lbl">만날 약속</span><b>' + esc(m.t) + ' · ' + esc(m.p) + '</b><div>' + (left > 0 ? left + '분 남았어요' : left === 0 ? '지금이에요' : (-left) + '분 지났어요') + '</div><div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="meLoc">내 위치 보내기</button><button type="button" class="btn sm" id="meetDone">만났어요</button></div></div>';
+  return '<div class="nowcard meet' + (left <= 5 ? ' soon' : '') + '"><span class="lbl">만날 약속</span><b>' + esc(m.t) + ' · ' + esc(m.p) + '</b><div>' + (left > 0 ? left + '분 남았어요' : left === 0 ? '지금이에요' : (-left) + '분 지났어요') + '</div><div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="meSend">약속 보내기</button><button type="button" class="btn sm" id="meLoc">내 위치 보내기</button><button type="button" class="btn sm" id="meetDone">만났어요</button></div></div>';
 }
 function sendMyLoc() {
   if (!navigator.geolocation) { toast('위치를 쓸 수 없는 기기예요'); return; }
@@ -1048,6 +1048,7 @@ function sendMyLoc() {
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#meLoc')) sendMyLoc();
+  if (e.target.closest('#meSend') && S.meet) { const t = S.meet.t + ' ' + S.meet.p + '에서 만나요'; (navigator.share ? navigator.share({ text: t }).catch(() => {}) : navigator.clipboard.writeText(t).then(() => toast('복사했어요. 카톡에 붙여 넣기')).catch(() => toast(t))); }
   if (e.target.closest('#meetDone')) { delete S.meet; save(); render(); toast('반가워요!'); }
 });
 
@@ -1063,7 +1064,7 @@ function storeHtml() {
 }
 
 /* ---------- 새로 생긴 기능 (한 번만) ---------- */
-const WHATS_NEW = { v: '2026-11-30', items: ['지갑: 선물 장부, 짐 무게, 교통카드 잔액 계획, 지갑 속 현금, 정산 내역 보내기, 엔·원 금액표', '일정 상세: 가게 전화, 메뉴판 번역, 예약 일본어, 줄 서기 타이머, 여기서 쓴 돈 바로 기록, 숙소에서 택시 요금', '일정 탭: 저녁 "내일 준비" 카드, 잠금화면용 일정 이미지, 일정 읽어 주기, 하루 사진 콜라주, 여행 결산 이미지', '정보 탭: 기능 안내, 지하철 개념도, 비상 전화 버튼, 지진 대처, 한국 입국 세관, 지도 파일(KML) 저장, 귀국 전날 짐 정리', '확인한 정보: 맥주박물관 유료(¥1,000), 신치토세 연결 시설 3층 공사, 아사히야마 1/25 개원, 시계탑 ¥350, 삿포로 택시 기본요금 ¥600(2025.12 개정)', '가볼 곳: 라멘 요코초, 스프카레 Suage+ (4일차 저녁 선택지에도 추가)'] };
+const WHATS_NEW = { v: '2026-11-30', items: ['지갑: 선물 장부, 짐 무게, 교통카드 잔액 계획, 지갑 속 현금, 정산 내역 보내기, 엔·원 금액표', '일정 상세: 가게 전화, 메뉴판 번역, 예약 일본어, 줄 서기 타이머, 여기서 쓴 돈 바로 기록, 숙소에서 택시 요금', '일정 탭: 저녁 "내일 준비" 카드, 잠금화면용 일정 이미지, 일정 읽어 주기, 하루 사진 콜라주, 여행 결산 이미지', '정보 탭: 기능 안내, 지하철 개념도, 비상 전화 버튼, 지진 대처, 한국 입국 세관, 지도 파일(KML) 저장, 귀국 전날 짐 정리', '확인한 정보: 맥주박물관 유료(¥1,000), 신치토세 연결 시설 3층 공사, 아사히야마 1/25 개원, 시계탑 ¥350, 삿포로 택시 기본요금 ¥600(2025.12 개정), 노면전차 ¥230, 공항버스 ¥1,500, 특급 전석 지정석, 다키노 튜브 썰매는 눈 쌓여야 개장, 청의호수 18:05 막차 가능성', '가볼 곳: 라멘 요코초, 스프카레 Suage+ (4일차 저녁 선택지에도 추가), 숙소 후보 비교표', '따로 다닐 때: 만날 약속 카드, 약속·내 위치 카톡으로 보내기 / 정보 탭: 기차에서 둘이 할 질문 카드·일본어 퀴즈'] };
 function whatsNewHtml() {
   if (S.seenNew === WHATS_NEW.v) return '';
   return '<div class="nowcard wnew"><span class="lbl">새로 생긴 기능</span><ul>' + WHATS_NEW.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><div class="btns"><button type="button" class="btn sm" id="wnOk">확인했어요</button><button type="button" class="btn sm" id="wnGuide">기능 안내 보기</button></div></div>';
