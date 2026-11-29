@@ -244,6 +244,7 @@ function render() {
   let nowIdx = -1;
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
   $('#nowSlot').innerHTML = nowCard(day, items);
+  const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
   const gc = $('#goCheck'); if (gc) gc.onclick = () => document.querySelector('.tabs [data-view="viewInfo"]').click();
   const cost = items.reduce((a, it) => a + (it.cost || 0), 0) * 2;
   const rides = items.filter(it => it.ride), rideMin = rides.reduce((a, it) => a + (it.ride.min || 0), 0);
@@ -802,6 +803,8 @@ function nowCard(day, items) {
     const tgt = next.ride ? { lat: next.ride.to.lat, lon: next.ride.to.lon } : (next.lat ? next : null);
     if (tgt) h += '<div class="btns" style="margin-top:8px"><a class="btn sm" href="' + esc(gdir(null, tgt, next.ride && next.ride.mode === 'walk' ? 'walking' : 'transit')) + '" target="_blank" rel="noopener">지금 위치에서 다음 장소 길찾기</a><button type="button" class="btn sm" data-open="' + esc(next.id) + '">다음 일정 자세히</button></div>';
   } else h += '<div>오늘 일정은 끝났어요. 푹 쉬어요.</div>';
+  const ht = S.hotel && placeById(S.hotel);
+  if (ht) h += '<div class="btns" style="margin-top:6px"><a class="btn sm" href="' + esc(gdir(null, ht, 'transit')) + '" target="_blank" rel="noopener">숙소로 가는 길</a><button type="button" class="btn sm" id="hotelTaxi">택시 기사님께 숙소 보여주기</button></div>';
   const lastRide = items.filter(it => it.ride && it.ride.last && toMin(it.time) >= m - 15).map(it => ({ it, l: toMin(it.ride.last) })).filter(x => x.l >= m && x.l - m <= 120).sort((a, b) => a.l - b.l)[0];
   if (lastRide) h += '<div class="warn">막차 주의: ' + esc(lastRide.it.ride.line) + ' 마지막 출발 ' + esc(lastRide.it.ride.last) + ' (' + dur(lastRide.l - m) + ' 남음, 시간표 기준)</div>';
   return h + '</div>';
