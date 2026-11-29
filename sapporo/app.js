@@ -540,7 +540,7 @@ document.addEventListener('click', e => {
 });
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
-  $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') + foodHtml() + uiHtml() +
+  $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + talkHtml() + (window.INFO_HTML || '') + foodHtml() + uiHtml() +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 지출 기록은 링크로 서로 합쳐지고(겹치는 건 한 번만), 사진·일기는 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     storeHtml() +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
@@ -1003,6 +1003,19 @@ function recapCard() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('결산 이미지를 저장했어요');
   }, 'image/png');
 }
+
+/* ---------- 기차에서 둘이 할 것 ---------- */
+const TALK = ['이번 여행에서 제일 기대되는 순간은?', '처음 만난 날 서로의 첫인상은?', '지금까지 먹은 것 중 1등은? (이유도)', '다음에 같이 가고 싶은 나라는?', '10년 뒤 겨울엔 어디서 뭘 하고 있을까?', '상대방이 제일 귀여웠던 순간은?', '오늘 찍은 사진 중 하나만 남긴다면?', '삿포로에서 살면 하고 싶은 것 하나', '여행에서 꼭 지키고 싶은 우리만의 규칙은?', '서로에게 고마웠던 일 하나씩', '둘만 아는 웃긴 일 베스트 3', '눈 오는 날 하면 좋은 데이트는?', '내일 일정에서 하나만 바꾼다면?', '상대방이 모르는 나의 작은 취향 하나', '한국 가서 제일 먼저 먹고 싶은 것', '이번 여행 한 단어로 표현하면?', '여행 중 상대방의 새로 발견한 모습은?', '기념품 하나만 산다면 뭘?', '어머님께 드릴 선물 아이디어 회의', '오늘 별점 5개 줄 곳은?'];
+const WORDS = [['고마워요', 'ありがとう', '아리가토'], ['맛있다', 'おいしい', '오이시이'], ['춥다', 'さむい', '사무이'], ['예쁘다', 'きれい', '키레이'], ['눈(내리는 눈)', 'ゆき', '유키'], ['좋아해', 'すき', '스키'], ['건배', 'かんぱい', '칸파이'], ['귀엽다', 'かわいい', '카와이'], ['따뜻하다', 'あたたかい', '아타타카이'], ['얼마예요?', 'いくらですか', '이쿠라데스카'], ['배불러', 'おなかいっぱい', '오나카 잇파이'], ['또 올게요', 'またきます', '마타 키마스']];
+function talkHtml() {
+  return '<h3>기차에서 둘이 할 것</h3><p class="muted" style="margin-top:0">아사히카와 가는 특급(약 1시간 25분)이나 공항 열차에서 심심할 때.</p><div class="box talk"><h4>질문 카드</h4><p id="talkQ" class="talkq">버튼을 눌러 질문을 뽑아요</p><div class="btns"><button type="button" class="btn sm pri" id="talkBtn">질문 뽑기</button></div></div>' +
+    '<div class="box talk"><h4>일본어 한 단어 퀴즈</h4><p id="wordQ" class="talkq">한국어를 보고 일본어로 말해 봐요</p><p id="wordA" class="muted" hidden></p><div class="btns"><button type="button" class="btn sm pri" id="wordBtn">문제</button><button type="button" class="btn sm" id="wordAns">정답 보기</button></div></div>';
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#talkBtn')) { let i; do { i = Math.floor(Math.random() * TALK.length); } while (TALK.length > 1 && i === talkHtml.last); talkHtml.last = i; $('#talkQ').textContent = TALK[i]; }
+  if (e.target.closest('#wordBtn')) { const i = Math.floor(Math.random() * WORDS.length); talkHtml.w = i; $('#wordQ').textContent = WORDS[i][0]; const a = $('#wordA'); a.hidden = true; a.textContent = WORDS[i][1] + ' (' + WORDS[i][2] + ')'; }
+  if (e.target.closest('#wordAns')) { const a = $('#wordA'); if (talkHtml.w == null) return; a.hidden = false; }
+});
 
 /* ---------- 저장 공간 ---------- */
 function storeHtml() {

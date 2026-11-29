@@ -277,3 +277,5 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .guide{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.guide summary{cursor:pointer}.guide h4{margin:12px 0 4px}
 .kv dt{white-space:normal}.kv{grid-template-columns:minmax(0,38%) minmax(0,1fr)}.kv .sayb{max-width:100%;overflow-wrap:anywhere;text-align:left}@media (max-width:360px){.kv{grid-template-columns:1fr}.kv dd{margin-bottom:8px}}
 .wnew ul{margin:6px 0 0;padding-left:18px}.wnew li{margin:3px 0}.wnew{margin-bottom:10px}
+
+.talkq{font-size:18px;font-weight:600;margin:4px 0 8px;line-height:1.45}
