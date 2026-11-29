@@ -245,7 +245,7 @@ function render() {
   const items = dayItems(day).map(it => resolve(day, it));
   let nowIdx = -1;
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
-  $('#nowSlot').innerHTML = nowCard(day, items);
+  $('#nowSlot').innerHTML = queueHtml() + nowCard(day, items); bindQueue();
   const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
   $('#nowSlot').querySelectorAll('[data-gap]').forEach(b => b.onclick = () => detail(b.dataset.gap));
   const er = $('#endRecap'); if (er) er.onclick = printRecap;
@@ -342,6 +342,8 @@ function detail(id) {
   { const mine = (S.exp || []).filter(e => e.iid === it.id), sp = mine.reduce((a, e) => a + e.jpy, 0);
     h += '<div class="box qex"><h4>여기서 쓴 돈' + (sp ? ' <span class="muted">' + yen(sp) + ' · ' + won(sp * rate) + '</span>' : '') + '</h4><form id="qexf" class="qexr"><input id="qx_y" inputmode="numeric" placeholder="엔"' + (it.cost && !sp ? ' value="' + it.cost * 2 + '"' : '') + '><select id="qx_w"><option>근민</option><option>호원</option></select><button class="btn">기록</button></form>' + (it.cost ? '<p class="muted" style="margin:4px 0 0">예상 2인 ' + yen(it.cost * 2) + '. 반반 정산으로 지갑 탭에 들어가요</p>' : '<p class="muted" style="margin:4px 0 0">반반 정산으로 지갑 탭 지출 기록에 들어가요</p>') + '</div>'; }
   if (/^d1a$|^d5h$|^d5d$/.test(it.id)) { const D = S.docs || {}; const ks = it.id === 'd1a' ? ['vjw_g', 'vjw_h'] : ['air']; const have = ks.filter(k => D[k]); h += '<div class="btns">' + (have.length ? have.map(k => '<button type="button" class="btn pri" data-docview="' + k + '">' + esc(DOCS.find(x => x[0] === k)[1]) + ' 열기</button>').join('') : '<span class="muted" style="font-size:14px">지갑 탭 캡처 보관함에 ' + (it.id === 'd1a' ? 'Visit Japan Web QR' : '탑승권') + ' 캡처를 넣어 두면 여기서 바로 열려요.</span>') + '</div>'; }
+  if (['food', 'dessert'].includes(it.type)) { const q = S.queue && S.queue.id === it.id; const ql = S.qlog && S.qlog[it.id];
+    h += '<div class="box"><h4>줄 서기 타이머' + (ql != null ? ' <span class="muted">지난번 ' + ql + '분 기다림</span>' : '') + '</h4><p class="muted" style="margin:0 0 6px">줄 서기 시작을 누르면 일정 탭 위에 기다린 시간과 다른 후보가 떠요. 30분이 넘으면 다른 곳을 생각해 보라고 알려 드려요.</p><div class="btns"><button type="button" class="btn" id="qBtn">' + (q ? '줄 서기 멈추기' : '줄 서기 시작') + '</button></div></div>'; }
   h += '<div class="btns"><button type="button" class="btn" id="shareBtn">이 일정 링크 복사</button></div>';
   h += '<div class="btns">' + (isPlace ? (it.type === 'hotel' ? '<button type="button" class="btn pri" id="hotelBtn">우리 숙소로 정하기</button>' : '') + '<button type="button" class="btn' + (it.type === 'hotel' ? '' : ' pri') + '" id="addPlBtn">일정에 추가</button>' : '<button type="button" class="btn" id="editBtn">일정 수정</button>') + '<label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
   openSheet(h, () => {
@@ -354,6 +356,7 @@ function detail(id) {
     const qf = $('#qexf'); if (qf) qf.addEventListener('submit', ev => { ev.preventDefault(); const v = Number($('#qx_y').value.replace(/[^\d]/g, '')); if (!v) { toast('금액을 넣어 주세요'); return; }
       const cat = { food: '식비', dessert: '디저트·간식', shop: '쇼핑', train: '교통', bus: '교통', subway: '교통', tram: '교통', taxi: '교통', flight: '교통', sight: '입장료·체험', activity: '입장료·체험', onsen: '입장료·체험', hotel: '숙소' }[it.type] || '기타';
       (S.exp = S.exp || []).push({ id: Date.now().toString(36), d: jstDate(), jpy: v, cat, t: it.title.slice(0, 40), who: $('#qx_w').value, split: true, iid: it.id }); save(); toast(yen(v) + ' 기록했어요 (' + cat + ')'); detail(it.id); });
+    const qb = $('#qBtn'); if (qb) qb.onclick = () => { if (S.queue && S.queue.id === it.id) delete S.queue; else S.queue = { id: it.id, t: Date.now(), name: it.place || it.title }; save(); closeSheet(); render(); toast(S.queue ? '타이머 시작! 일정 탭 위에서 볼 수 있어요' : '타이머를 껐어요'); };
     const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
     $('#shareBtn').onclick = async () => { const u = location.origin + location.pathname + '#i=' + it.id; try { await navigator.clipboard.writeText(it.title + ' ' + u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { toast(u); } };
     const tx = $('#taxiBtn'); if (tx) tx.onclick = () => openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(it.ja) + '</p><p class="tq">ここへ行ってください。<br>여기로 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(it.ja) + 'へ行ってください">🔊 일본어로 읽어 주기</button></div><p class="muted">' + esc(it.title) + (it.lat ? ' · ' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) : '') + '</p><div class="btns"><button type="button" class="btn" id="taxiBack">돌아가기</button></div></div>', () => { $('#taxiBack').onclick = () => detail(it.id); });
@@ -883,6 +886,24 @@ function renderWallet() {
     save(); renderWallet(); toast('기록했어요');
   });
   $('#viewWallet').querySelectorAll('[data-exdel]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '삭제?'; return; } S.exp = (S.exp || []).filter(e => e.id !== b.dataset.exdel); save(); renderWallet(); });
+}
+
+/* ---------- 줄 서기 타이머 ---------- */
+function queueHtml() {
+  const q = S.queue; if (!q) return '';
+  const m = Math.max(0, Math.floor((Date.now() - q.t) / 60000));
+  const f = findItem(q.id); const alts = [];
+  if (f && f.raw && f.raw.options) { const ci = S.choice[q.id] ?? 0; f.raw.options.forEach((o, i) => { if (i !== ci) alts.push('<button type="button" class="chip" data-qalt="' + i + '">' + esc(o.name.replace(/\s*\(.*$/, '')) + '</button>'); }); }
+  return '<div class="alert ' + (m >= 30 ? 'red' : 'amb') + ' queue"><b>' + esc(q.name) + '</b> 줄 선 지 <b>' + m + '분</b>' + (m >= 30 ? ' · 30분 넘었어요. 다른 후보도 생각해 보세요' : '') +
+    (alts.length ? '<div class="qalts">다른 후보로 바꾸기: ' + alts.join('') + '</div>' : '') +
+    '<div class="btns"><button type="button" class="btn sm" id="qIn">들어갔어요</button><button type="button" class="btn sm" id="qOut">포기</button></div></div>';
+}
+function bindQueue() {
+  const q = S.queue; if (!q) return;
+  const done = (keep) => { if (keep) { S.qlog = S.qlog || {}; S.qlog[q.id] = Math.floor((Date.now() - q.t) / 60000); } delete S.queue; save(); render(); };
+  const a = $('#qIn'); if (a) a.onclick = () => { done(true); toast('맛있게 드세요!'); };
+  const b = $('#qOut'); if (b) b.onclick = () => done(false);
+  document.querySelectorAll('[data-qalt]').forEach(x => x.onclick = () => { S.choice[q.id] = Number(x.dataset.qalt); delete S.queue; save(); render(); toast('후보를 바꿨어요. 일정에 반영했어요'); });
 }
 
 /* ---------- 잠금화면용 일정 이미지 ---------- */

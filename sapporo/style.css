@@ -268,3 +268,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .subway svg{width:100%;max-width:420px;display:block;margin:4px auto}.subway .st circle{fill:var(--card,#fff);stroke:var(--ink,#222);stroke-width:2.5}.subway .lb text{font-size:12px;fill:var(--ink,#222)}.subway .lb .m{fill:var(--muted,#777)}.subway .legend{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:4px 0}.subway .legend b{font-weight:400;white-space:nowrap}.subway .legend span{display:inline-block;width:14px;height:6px;border-radius:3px;vertical-align:middle}
 .icr{grid-template-columns:76px 90px 1fr}.icr b{text-align:right}
 .qexr{display:grid;grid-template-columns:1fr 86px auto;gap:8px}.qexr input,.qexr select{padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px;min-width:0}
+.queue .qalts{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.queue .btns{margin-top:8px}
