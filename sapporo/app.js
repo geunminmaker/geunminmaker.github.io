@@ -268,7 +268,7 @@ function render() {
   $('#nowSlot').querySelectorAll('[data-tmr]').forEach(b => b.onclick = () => { const r = document.querySelector('#route [data-day="' + b.dataset.tmr + '"]'); if (r) { r.click(); scrollTo(0, 0); } });
   const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
   $('#nowSlot').querySelectorAll('[data-gap]').forEach(b => b.onclick = () => detail(b.dataset.gap));
-  const er = $('#endRecap'); if (er) er.onclick = printRecap;
+  const er = $('#endRecap'); if (er) er.onclick = printRecap; const ec = $('#endCard'); if (ec) ec.onclick = recapCard;
   const gc = $('#goCheck'); if (gc) gc.onclick = () => document.querySelector('.tabs [data-view="viewInfo"]').click();
   const cost = items.reduce((a, it) => a + (it.cost || 0), 0) * 2;
   const rides = items.filter(it => it.ride), rideMin = rides.reduce((a, it) => a + (it.ride.min || 0), 0);
@@ -631,8 +631,8 @@ function shrink(file, max, q) {
 }
 function renderDiary(day) {
   S.diary = S.diary || {}; const d = S.diary[day.id] || { text: '', photos: [] };
-  $('#diarySlot').innerHTML = '<div class="box diary"><h4>오늘의 기록</h4><textarea id="diaryTxt" placeholder="오늘 좋았던 것, 맛있었던 것, 다음에 또 오고 싶은 곳…">' + esc(d.text || '') + '</textarea><div class="gal">' + (d.photos || []).map((p, i) => '<button type="button" class="gp" data-gp="' + i + '"><img alt="" src="' + esc(p) + '"></button>').join('') + '<label class="gadd">+ 사진<input type="file" accept="image/*" multiple id="diaryIn" hidden></label></div><p class="muted" style="font-size:13px;margin:6px 0 0">이 휴대폰에만 저장돼요. 사진은 작게 줄여서 저장해요.</p><div class="btns"><button type="button" class="btn sm" id="recapBtn">여행 기록 모아 인쇄·PDF (5일 전체)</button><button type="button" class="btn sm" id="collBtn">오늘 사진 콜라주</button></div></div>';
-  $('#recapBtn').onclick = printRecap;
+  $('#diarySlot').innerHTML = '<div class="box diary"><h4>오늘의 기록</h4><textarea id="diaryTxt" placeholder="오늘 좋았던 것, 맛있었던 것, 다음에 또 오고 싶은 곳…">' + esc(d.text || '') + '</textarea><div class="gal">' + (d.photos || []).map((p, i) => '<button type="button" class="gp" data-gp="' + i + '"><img alt="" src="' + esc(p) + '"></button>').join('') + '<label class="gadd">+ 사진<input type="file" accept="image/*" multiple id="diaryIn" hidden></label></div><p class="muted" style="font-size:13px;margin:6px 0 0">이 휴대폰에만 저장돼요. 사진은 작게 줄여서 저장해요.</p><div class="btns"><button type="button" class="btn sm" id="recapBtn">여행 기록 모아 인쇄·PDF (5일 전체)</button><button type="button" class="btn sm" id="cardBtn">여행 결산 이미지</button><button type="button" class="btn sm" id="collBtn">오늘 사진 콜라주</button></div></div>';
+  $('#recapBtn').onclick = printRecap; $('#cardBtn').onclick = recapCard;
   $('#collBtn').onclick = () => collage(day);
   $('#diaryTxt').onchange = e => { d.text = e.target.value; S.diary[day.id] = d; save(); };
   $('#diaryIn').onchange = async e => {
@@ -973,6 +973,37 @@ function collage(day) {
     if (++done === n) fin(); }; im.src = src; });
 }
 
+/* ---------- 여행 결산 이미지 ---------- */
+function recapCard() {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const F = '"IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo",sans-serif';
+  const ex = S.exp || [], spent = ex.reduce((a, e) => a + e.jpy, 0), B = S.bingo || {}, lines = BINGO_LINES.filter(l => l.every(i => B[i])).length;
+  const pics = Object.keys(S.photos || {}).length + Object.values(S.diary || {}).reduce((a, d) => a + ((d && d.photos) || []).length, 0);
+  const ate = CHECKS.eat ? CHECKS.eat.items.filter((_, i) => S.check && S.check['eat' + i]).length : 0;
+  const rated = []; TRIP.days.forEach((_, i) => dayItems(getDay(i)).forEach(it => { const a = rateAvg(it.id); if (a) rated.push([Number(a), it.place || it.title]); })); rated.sort((a, b) => b[0] - a[0]);
+  const cats = {}; ex.forEach(e => { cats[e.cat] = (cats[e.cat] || 0) + e.jpy; }); const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0e2236'); bg.addColorStop(1, '#1d4a63'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; g.fillStyle = 'rgba(255,255,255,.3)'; for (let i = 0; i < 90; i++) { g.beginPath(); g.arc(rnd() * W, rnd() * H, 1.5 + rnd() * 3, 0, 7); g.fill(); }
+  const fit = (t, w) => { let x = t; while (g.measureText(x).width > w && x.length > 2) x = x.slice(0, -1); return x === t ? t : x + '…'; };
+  g.fillStyle = '#9fe3c4'; g.font = '700 36px ' + F; g.fillText('2027.1.23 ~ 1.27 · 4박 5일', 60, 100);
+  g.fillStyle = '#fff'; g.font = '800 76px ' + F; g.fillText('우리의 삿포로 결산', 60, 190);
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '500 34px ' + F; g.fillText(TRIP.people || '근민 · 호원', 60, 245);
+  const stat = [['쓴 돈', yen(spent), won(spent * rate)], ['1인 약', yen(spent / 2), won(spent * rate / 2)], ['사진', pics + '장', ''], ['먹어 본 것', ate + '가지', ''], ['별점 준 곳', rated.length + '곳', ''], ['커플 빙고', lines + '줄', Object.keys(B).length + '/9칸']];
+  stat.forEach(([k, v, sub], i) => { const x = 60 + (i % 2) * 490, y = 300 + Math.floor(i / 2) * 170; g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); if (g.roundRect) g.roundRect(x, y, 470, 150, 24); else g.rect(x, y, 470, 150); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '500 28px ' + F; g.fillText(k, x + 28, y + 46); g.fillStyle = '#fff'; g.font = '800 52px ' + F; g.fillText(fit(v, 420), x + 28, y + 108); if (sub) { g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '500 24px ' + F; g.fillText(sub, x + 28, y + 138); } });
+  let y = 845; g.fillStyle = '#9fe3c4'; g.font = '700 34px ' + F; g.fillText('우리 별점 베스트', 60, y); y += 56;
+  if (rated.length) rated.slice(0, 3).forEach((r, i) => { g.fillStyle = '#fff'; g.font = '600 36px ' + F; g.fillText(fit((i + 1) + '. ' + r[1], 760), 60, y); g.fillStyle = '#ffd166'; g.fillText('★' + r[0], 880, y); y += 54; });
+  else { g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '500 30px ' + F; g.fillText('일정 상세에서 별점을 주면 여기에 나와요', 60, y); y += 54; }
+  if (top.length && spent) { y += 30; g.fillStyle = '#9fe3c4'; g.font = '700 34px ' + F; g.fillText('어디에 썼나', 60, y); y += 30;
+    top.forEach(([k, v]) => { const w = Math.max(8, 600 * v / top[0][1]); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 28px ' + F; g.fillText(k, 60, y + 34); g.fillStyle = '#00b36b'; g.fillRect(300, y + 12, w, 26); g.fillStyle = '#fff'; g.font = '600 26px ' + F; g.fillText(Math.round(v * 100 / spent) + '%', 300 + w + 14, y + 34); y += 50; }); }
+  g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '500 26px ' + F; g.fillText('geunminmaker.github.io/sapporo', 60, H - 50);
+  c.toBlob(async blob => {
+    const name = 'sapporo-recap.png';
+    try { const f = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '삿포로 여행 결산' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('결산 이미지를 저장했어요');
+  }, 'image/png');
+}
+
 /* ---------- 저장 공간 ---------- */
 function storeHtml() {
   let len = 0; try { len = (localStorage.getItem(KEY) || '').length; } catch (e) {}
@@ -1193,7 +1224,7 @@ function nowCard(day, items) {
   if (jstDate() > TRIP.end && cur === 0) {
     const spent = (S.exp || []).reduce((a, e) => a + e.jpy, 0), B = S.bingo || {}, lines = BINGO_LINES.filter(l => l.every(i => B[i])).length;
     const rated = Object.keys(S.rate || {}).length, pics = Object.keys(S.photos || {}).length + Object.values(S.diary || {}).reduce((a, d) => a + ((d && d.photos) || []).length, 0);
-    return '<div class="nowcard"><span class="lbl">여행 끝, 수고했어요!</span><b>삿포로 4박 5일 다녀온 기록</b><div>쓴 돈 ' + yen(spent) + ' (' + won(spent * rate) + ') · 사진 ' + pics + '장 · 별점 ' + rated + '곳 · 빙고 ' + lines + '줄</div><div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="endRecap">여행 기록 모아 보기·PDF</button></div></div>';
+    return '<div class="nowcard"><span class="lbl">여행 끝, 수고했어요!</span><b>삿포로 4박 5일 다녀온 기록</b><div>쓴 돈 ' + yen(spent) + ' (' + won(spent * rate) + ') · 사진 ' + pics + '장 · 별점 ' + rated + '곳 · 빙고 ' + lines + '줄</div><div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="endRecap">여행 기록 모아 보기·PDF</button><button type="button" class="btn sm" id="endCard">결산 이미지</button></div></div>';
   }
   if (!isTripToday(day)) return '';
   const m = jstMin();
