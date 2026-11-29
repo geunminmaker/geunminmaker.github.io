@@ -876,6 +876,10 @@ function renderWallet() {
     '<p class="muted">사전 결제한 항공권·보험은 결제내역 엑셀에 있어요. 여기는 현지에서 쓴 돈만 적어요.</p></div>';
   const bf = $('#bdForm'); if (bf) bf.addEventListener('submit', e => { e.preventDefault(); const v = Number($('#bd_y').value.replace(/[^\d.]/g, '')); if (v) S.budget = v; else delete S.budget; save(); renderWallet(); toast(v ? '예산을 저장했어요' : '예산을 지웠어요'); });
   bindGifts(); bindBag(); bindIc();
+  { const box = $('#viewWallet .info'), hs = [...box.querySelectorAll('.box > h4')]; if (hs.length > 4) { const nav = document.createElement('div'); nav.className = 'toc';
+    nav.innerHTML = '<b>바로 가기</b>' + hs.map((h, i) => { h.id = 'wh' + i; return '<button type="button" class="tocb" data-toc="wh' + i + '">' + esc((h.firstChild && h.firstChild.textContent || h.textContent).replace(/\s*\(.*$/, '').replace(/\s*[¥\d].*$/, '').trim() || '기록') + '</button>'; }).join('');
+    const h2 = box.querySelector('h2'); box.insertBefore(nav, h2 ? h2.nextSibling : box.firstChild);
+    nav.onclick = e => { const b = e.target.closest('[data-toc]'); if (b) document.getElementById(b.dataset.toc).scrollIntoView({ behavior: 'smooth', block: 'start' }); }; } }
   const cb = $('#exCsv'); if (cb) cb.onclick = () => {
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const rows = [['날짜', '내용', '분류', '낸 사람', '반반', '엔', '원(환산)']].concat(ex.map(e => [e.d, e.t || '', e.cat, e.who, e.split ? 'O' : '', e.jpy, Math.round(e.jpy * rate)]));
