@@ -429,6 +429,7 @@ function renderInfo() {
     '<h3>날짜 맞바꾸기</h3><p>날씨가 나쁜 날과 좋은 날의 일정을 통째로 바꿀 수 있어요. 첫날·마지막 날은 비행기 때문에 고정이에요.</p><div class="btns">' + [[1, 2], [1, 3], [2, 3]].map(([x, y]) => '<button class="btn" type="button" data-swap="' + x + ',' + y + '">' + (x + 1) + '일차 ↔ ' + (y + 1) + '일차</button>').join('') + '<button class="btn" type="button" data-swap="reset">원래 순서로</button></div><p class="muted">지금 순서: ' + order().map(i => (i + 1) + '일차').join(' → ') + '</p>' +
     '<h3>날씨 자동 변경 테스트</h3><p>Plan B가 있는 날(3일차, 4일차)에 폭설 예보가 온 것처럼 가정해서 화면이 어떻게 바뀌는지 볼 수 있어요.</p><div class="btns">' + TRIP.days.filter(d => TRIP.planB && TRIP.planB[d.id]).map(d => '<button class="btn" type="button" data-force="' + d.id + '">' + (S.plan['force.' + d.id] ? '✓ ' : '') + d.date.slice(5).replace('-', '/') + ' 폭설 가정</button>').join('') + '</div></div>';
   $('#viewInfo').querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { S.check[c.dataset.ck] = c.checked; if (!c.checked) delete S.check[c.dataset.ck]; save(); renderInfo(); });
+  $('#viewInfo').querySelectorAll('[data-ckd]').forEach(d => d.ontoggle = () => { S.open = S.open || {}; if (d.open) S.open[d.dataset.ckd] = 1; else delete S.open[d.dataset.ckd]; save(); });
   $('#shareLink').onclick = async () => { try { const u = await makeShareLink(); try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { openSheet('<h2>공유 링크</h2><p>길게 눌러 복사하세요.</p><textarea class="fld" style="width:100%;min-height:120px" readonly>' + esc(u) + '</textarea>'); } } catch (e) { toast('이 브라우저에서는 링크를 만들 수 없어요. 파일 내보내기를 써 주세요'); } };
   $('#expBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
@@ -600,11 +601,13 @@ function renderWallet() {
 /* ---------- 체크리스트 ---------- */
 const CHECKS = {
   before: { t: '출발 전 할 일', items: ['Visit Japan Web 등록 (입국·세관 QR)', '삿포로역 근처 호텔 예약', '카파 라이너(조잔케이 버스) 가는 편 웹 예약 (1개월 전부터)', '아사히카와 날: 대중교통+택시 vs 1일 버스투어 결정', '로밍·eSIM 준비', '엔화 환전 또는 트래블카드', '교통카드 준비 (아이폰 Suica 또는 실물 카드)', '조잔케이에서 돌아오는 버스 막차 시각 확인 (유키토로 18시~)', '아사히야마 동물원 펭귄 산책 시작 여부 확인', '위탁 수하물 추가 여부 결정 (에어부산은 1/24 16:30까지)', '앱을 휴대폰 홈 화면에 추가', 'JR 특급(삿포로↔아사히카와) 지정석 예약 (에키넷, 1개월 전 10시부터)', '아사히카와 동물원 버스용 동전·소액 엔화 (지역 교통카드만 됨)', '3일차 청의호수 → 비에이역 택시 예약 (돌아오는 버스 없음) 또는 버스투어로 변경'] },
-  pack: { t: '짐 싸기', items: ['여권', '롱패딩', '방수·미끄럼 방지 신발 또는 신발 아이젠', '장갑·귀마개·목도리', '붙이는 핫팩', '썰매용 방수 바지·여벌 양말', '보조배터리', '충전기 (일본은 110V, 11자 돼지코)', '상비약 (감기약·소화제)', '립밤·핸드크림 (건조함)', '선글라스 (눈 반사)', '에코백 (편의점 봉투 유료)'] }
+  pack: { t: '짐 싸기', items: ['여권', '롱패딩', '방수·미끄럼 방지 신발 또는 신발 아이젠', '장갑·귀마개·목도리', '붙이는 핫팩', '썰매용 방수 바지·여벌 양말', '보조배터리', '충전기 (일본은 110V, 11자 돼지코)', '상비약 (감기약·소화제)', '립밤·핸드크림 (건조함)', '선글라스 (눈 반사)', '에코백 (편의점 봉투 유료)'] },
+  eat: { t: '홋카이도 먹킷리스트', items: ['징기스칸 (양고기 불고기)', '수프카레', '삿포로 미소라멘', '아사히카와 쇼유라멘', '시메 파르페 (밤 디저트)', '카이센동 (해산물 덮밥)', '게 (털게·대게)', '신코야키 (닭 반 마리 구이)', '잔기 (홋카이도식 닭튀김)', '홋카이도 우유 소프트크림', '롯카테이 버터샌드', '르타오 치즈케이크', '시로이 코이비토', '로이스 생초콜릿', '세이코마트 핫셰프 가츠동', '가라나 음료 (홋카이도 탄산)', '삿포로 클래식 맥주 (홋카이도 한정)', '자가포쿠루 (감자 과자)', '온천 만쥬'] },
+  buy: { t: '기념품·선물 리스트', items: ['부모님: 롯카테이 마르세이 버터샌드', '부모님: 로이스 생초콜릿 (보냉백)', '친구들: 시로이 코이비토', '친구들: 자가포쿠루 (공항 인기, 품절 잦음)', '우리: 유리 공예 커플 컵 (오타루 갈 때)', '우리: 스노우 미쿠·홋카이도 한정 굿즈', '돈키호테: 화장품·약·간식', '면세 환급 서류·영수증 챙기기'] }
 };
 function checklistHtml() {
   S.check = S.check || {};
-  return Object.entries(CHECKS).map(([k, c]) => { const done = c.items.filter((_, i) => S.check[k + i]).length; return '<h3>' + c.t + ' <span class="muted" style="font-size:14px">' + done + '/' + c.items.length + '</span></h3><div class="cl">' + c.items.map((t, i) => '<label class="ck"><input type="checkbox" data-ck="' + k + i + '"' + (S.check[k + i] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>').join('') + '</div>'; }).join('');
+  return Object.entries(CHECKS).map(([k, c]) => { const done = c.items.filter((_, i) => S.check[k + i]).length; const head = c.t + ' <span class="muted" style="font-size:14px">' + done + '/' + c.items.length + '</span>'; const body = '<div class="cl">' + c.items.map((t, i) => '<label class="ck"><input type="checkbox" data-ck="' + k + i + '"' + (S.check[k + i] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>').join('') + '</div>'; return k === 'before' || k === 'pack' ? '<h3>' + head + '</h3>' + body : '<details class="ckd"' + (S.open && S.open[k] ? ' open' : '') + ' data-ckd="' + k + '"><summary><h3>' + head + '</h3></summary>' + body + '</details>'; }).join('');
 }
 
 /* ---------- 남은 일정 한꺼번에 밀기 ---------- */
