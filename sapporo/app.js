@@ -426,11 +426,13 @@ function renderInfo() {
   $('#viewInfo').innerHTML = '<div class="info">' + checklistHtml() + (window.INFO_HTML || '') +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
+    '<h3>휴대폰 캘린더에 넣기</h3><p>지금 보이는 일정(수정·Plan B·날짜 바꾸기 반영)을 캘린더 파일(.ics)로 저장해요. 열면 아이폰·갤럭시 캘린더에 추가할 수 있고, 각 일정 15분 전에 알림이 와요. 일정을 바꾸면 다시 저장하세요.</p><div class="btns"><button class="btn" type="button" id="icsBtn">캘린더 파일 저장 (.ics)</button></div>' +
     '<h3>날짜 맞바꾸기</h3><p>날씨가 나쁜 날과 좋은 날의 일정을 통째로 바꿀 수 있어요. 첫날·마지막 날은 비행기 때문에 고정이에요.</p><div class="btns">' + [[1, 2], [1, 3], [2, 3]].map(([x, y]) => '<button class="btn" type="button" data-swap="' + x + ',' + y + '">' + (x + 1) + '일차 ↔ ' + (y + 1) + '일차</button>').join('') + '<button class="btn" type="button" data-swap="reset">원래 순서로</button></div><p class="muted">지금 순서: ' + order().map(i => (i + 1) + '일차').join(' → ') + '</p>' +
     '<h3>날씨 자동 변경 테스트</h3><p>Plan B가 있는 날(3일차, 4일차)에 폭설 예보가 온 것처럼 가정해서 화면이 어떻게 바뀌는지 볼 수 있어요.</p><div class="btns">' + TRIP.days.filter(d => TRIP.planB && TRIP.planB[d.id]).map(d => '<button class="btn" type="button" data-force="' + d.id + '">' + (S.plan['force.' + d.id] ? '✓ ' : '') + d.date.slice(5).replace('-', '/') + ' 폭설 가정</button>').join('') + '</div></div>';
   $('#viewInfo').querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { S.check[c.dataset.ck] = c.checked; if (!c.checked) delete S.check[c.dataset.ck]; save(); renderInfo(); });
   $('#viewInfo').querySelectorAll('[data-ckd]').forEach(d => d.ontoggle = () => { S.open = S.open || {}; if (d.open) S.open[d.dataset.ckd] = 1; else delete S.open[d.dataset.ckd]; save(); });
   $('#shareLink').onclick = async () => { try { const u = await makeShareLink(); try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { openSheet('<h2>공유 링크</h2><p>길게 눌러 복사하세요.</p><textarea class="fld" style="width:100%;min-height:120px" readonly>' + esc(u) + '</textarea>'); } } catch (e) { toast('이 브라우저에서는 링크를 만들 수 없어요. 파일 내보내기를 써 주세요'); } };
+  $('#icsBtn').onclick = saveIcs;
   $('#expBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-일정-' + jstDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
@@ -498,6 +500,33 @@ function renderDiary(day) {
 }
 
 /* ---------- 인쇄용 일정표 ---------- */
+function makeIcs() {
+  const pad = n => String(n).padStart(2, '0');
+  const utc = (date, min) => { const d = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), 0, min) - 9 * 3600e3); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z'; };
+  const tx = v => String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  const fold = l => { const out = []; let cur = ''; for (const ch of l) { if (new TextEncoder().encode(cur + ch).length > 73) { out.push(cur); cur = ' ' + ch; } else cur += ch; } out.push(cur); return out.join('\r\n'); };
+  const stamp = utc(jstDate(), jstMin());
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//sapporo-trip//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + tx(TRIP.title)];
+  TRIP.days.forEach((_, i) => {
+    const day = getDay(i), items = dayItems(day);
+    items.forEach((it, k) => {
+      const st = toMin(it.time), nx = items[k + 1] ? toMin(items[k + 1].time) : st + 60;
+      const en = Math.max(st + 15, Math.min(nx, st + (it.ride && it.ride.min ? Math.max(it.ride.min, 15) : 90)));
+      const desc = [it.sub, it.place ? '장소: ' + it.place : '', it.ride && it.ride.fare ? '요금: ' + it.ride.fare : '', it.ja ? '일본어: ' + it.ja : '', location.origin + location.pathname + '#i=' + it.id].filter(Boolean).join('\n');
+      L.push('BEGIN:VEVENT', 'UID:' + it.id + '-' + day.date + '@sapporo-trip', 'DTSTAMP:' + stamp, 'DTSTART:' + utc(day.date, st), 'DTEND:' + utc(day.date, en), 'SUMMARY:' + tx(it.title), 'DESCRIPTION:' + tx(desc));
+      if (it.lat) L.push('GEO:' + it.lat + ';' + it.lon, 'LOCATION:' + tx(it.place || it.ja || it.title));
+      if (it.type !== 'flight' || k === 0) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + tx(it.title), 'TRIGGER:-PT15M', 'END:VALARM');
+      L.push('END:VEVENT');
+    });
+  });
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+function saveIcs() {
+  const blob = new Blob([makeIcs()], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-trip.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('캘린더 파일을 저장했어요');
+}
 function printPlan() {
   const html = TRIP.days.map((_, i) => { const d = getDay(i); const its = dayItems(d); return '<section class="pday"><h2>' + (i + 1) + '일차 · ' + esc(d.date.replace(/-/g, '.')) + ' (' + dayOf(d.date) + ') ' + esc(d.title) + '</h2><table><tbody>' + its.map(it => '<tr><td class="pt">' + esc(it.time) + '</td><td><b>' + esc(it.title) + '</b>' + (it.place ? ' · ' + esc(it.place) : '') + (it.sub ? '<br><span>' + esc(it.sub) + '</span>' : '') + (it.ja ? '<br><span>' + esc(it.ja) + '</span>' : '') + (S.memo[it.id] ? '<br><i>메모: ' + esc(S.memo[it.id]) + '</i>' : '') + '</td></tr>').join('') + '</tbody></table></section>'; }).join('');
   let pa = $('#printArea'); if (!pa) { pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
