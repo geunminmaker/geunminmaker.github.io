@@ -300,3 +300,5 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 @media print{.qmfab{display:none}}
 .qmfab{transition:transform .2s,opacity .2s}.qmfab.away{transform:translateY(90px);opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){.qmfab{transition:none}}
 .flcd{display:flex;flex-direction:column;gap:2px;margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.14)}.flcd span{font-size:13px;opacity:.9}
+@media (max-width:360px){.route{padding-left:10px;padding-right:10px}.stop{min-width:54px}.stop b{font-size:13px}.stop span{font-size:11.5px}}
+@media (max-width:360px){.wx{grid-template-columns:1fr}.wx .big{grid-row:auto;font-size:28px}}
