@@ -98,13 +98,23 @@ window.INFO_HTML = `
 <li>Visit Japan Web 등록 (입국심사·세관 QR)</li>
 </ul>
 
-<h3>쓸모 있는 일본어</h3>
-<dl class="kv">
-<dt>두 명이에요</dt><dd>후타리데스 (二人です)</dd>
-<dt>기다리면 몇 분?</dt><dd>난푼 구라이 마치마스카? (何分くらい待ちますか)</dd>
-<dt>이거 주세요</dt><dd>코레 쿠다사이 (これください)</dd>
-<dt>계산해 주세요</dt><dd>오카이케 오네가이시마스 (お会計お願いします)</dd>
-<dt>카드 되나요?</dt><dd>카도 츠카에마스카? (カード使えますか)</dd>
-<dt>이 열차 삿포로 가요?</dt><dd>코노 덴샤 삿포로니 이키마스카?</dd>
+<h3>쓸모 있는 일본어 <span class="muted" style="font-size:14px">누르면 일본어로 읽어 줘요</span></h3>
+<dl class="kv say">
+<dt>두 명이에요</dt><dd><button type="button" class="sayb" data-say="二人です">🔊 후타리데스 <span class="muted">(二人です)</span></button></dd>
+<dt>기다리면 몇 분?</dt><dd><button type="button" class="sayb" data-say="何分くらい待ちますか">🔊 난푼 구라이 마치마스카? <span class="muted">(何分くらい待ちますか)</span></button></dd>
+<dt>이거 주세요</dt><dd><button type="button" class="sayb" data-say="これください">🔊 코레 쿠다사이 <span class="muted">(これください)</span></button></dd>
+<dt>추천 메뉴가 뭐예요?</dt><dd><button type="button" class="sayb" data-say="おすすめは何ですか">🔊 오스스메와 난데스카? <span class="muted">(おすすめは何ですか)</span></button></dd>
+<dt>계산해 주세요</dt><dd><button type="button" class="sayb" data-say="お会計お願いします">🔊 오카이케 오네가이시마스 <span class="muted">(お会計お願いします)</span></button></dd>
+<dt>카드 되나요?</dt><dd><button type="button" class="sayb" data-say="カード使えますか">🔊 카도 츠카에마스카? <span class="muted">(カード使えますか)</span></button></dd>
+<dt>따로 계산할게요</dt><dd><button type="button" class="sayb" data-say="別々でお願いします">🔊 베츠베츠데 오네가이시마스 <span class="muted">(別々でお願いします)</span></button></dd>
+<dt>포장돼요?</dt><dd><button type="button" class="sayb" data-say="持ち帰りできますか">🔊 모치카에리 데키마스카? <span class="muted">(持ち帰りできますか)</span></button></dd>
+<dt>화장실 어디예요?</dt><dd><button type="button" class="sayb" data-say="トイレはどこですか">🔊 토이레와 도코데스카? <span class="muted">(トイレはどこですか)</span></button></dd>
+<dt>사진 찍어 주시겠어요?</dt><dd><button type="button" class="sayb" data-say="写真を撮ってもらえますか">🔊 샤신오 톳테 모라에마스카? <span class="muted">(写真を撮ってもらえますか)</span></button></dd>
+<dt>이 열차 삿포로 가요?</dt><dd><button type="button" class="sayb" data-say="この電車は札幌に行きますか">🔊 코노 덴샤 삿포로니 이키마스카? <span class="muted">(この電車は札幌に行きますか)</span></button></dd>
+<dt>이 버스 ○○ 가요?</dt><dd><button type="button" class="sayb" data-say="このバスは○○に行きますか">🔊 코노 바스와 ○○니 이키마스카? <span class="muted">(このバスは○○に行きますか)</span></button></dd>
+<dt>여기서 내릴게요</dt><dd><button type="button" class="sayb" data-say="ここで降ります">🔊 코코데 오리마스 <span class="muted">(ここで降ります)</span></button></dd>
+<dt>면세 되나요?</dt><dd><button type="button" class="sayb" data-say="免税できますか">🔊 멘제이 데키마스카? <span class="muted">(免税できますか)</span></button></dd>
+<dt>봉투 필요 없어요</dt><dd><button type="button" class="sayb" data-say="袋いりません">🔊 후쿠로 이리마센 <span class="muted">(袋いりません)</span></button></dd>
+<dt>해산물 알레르기가 있어요</dt><dd><button type="button" class="sayb" data-say="海産物アレルギーがあります">🔊 카이산부츠 아레루기가 아리마스 <span class="muted">(海産物アレルギーがあります)</span></button></dd>
 </dl>
 `;
