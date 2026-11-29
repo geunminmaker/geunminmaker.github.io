@@ -547,7 +547,7 @@ function renderInfo() {
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 지출 기록은 링크로 서로 합쳐지고(겹치는 건 한 번만), 사진·일기는 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     storeHtml() +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
-    '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
+    '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button><button class="btn" type="button" id="offChk">준비 상태 확인</button></div><p class="muted" id="preMsg"></p>' +
     passBox() +
     '<h3>다음 일정 알림</h3><p>앱이 열려 있는(화면이 켜져 있거나 백그라운드에 있는) 동안 다음 일정 10분 전에 알림을 보내요. 앱을 완전히 닫아도 알림을 받으려면 아래 캘린더 파일을 쓰세요. 아이폰은 홈 화면에 추가한 앱에서만 알림이 돼요.</p><div class="btns"><button class="btn" type="button" id="notiBtn">' + (S.notify ? '일정 알림 끄기' : '일정 알림 켜기') + '</button></div>' +
     '<h3>지도 앱에 장소 한꺼번에 넣기</h3><p>일정(날짜별)과 가볼곳의 모든 장소를 지도 파일(.kml)로 저장해요. 구글 "내 지도(My Maps)"에서 가져오기 하거나, Organic Maps·MAPS.ME 같은 오프라인 지도 앱에서 열면 인터넷 없이도 위치를 볼 수 있어요.</p><div class="btns"><button class="btn" type="button" id="kmlBtn">지도 파일 저장 (.kml)</button></div>' +
@@ -562,7 +562,7 @@ function renderInfo() {
   $('#icsBtn').onclick = saveIcs;
   $('#kmlBtn').onclick = saveKml;
   $('#notiBtn').onclick = toggleNotify;
-  $('#preBtn').onclick = prefetchAll;
+  $('#preBtn').onclick = prefetchAll; $('#offChk').onclick = offlineCheck;
   $('#expBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-backup-' + jstDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
@@ -683,6 +683,28 @@ function passBox() {
   return '<h3>JR 패스 살까? (지금 일정 기준 계산)</h3><div class="box"><p style="margin:0 0 6px"><b>JR 삿포로-후라노 에어리어 패스</b>: 외국 여권 소지자용, 연속 4일, 신치토세공항·삿포로·오타루·아사히카와·비에이·후라노 구간 JR 특급·쾌속·보통 무제한. 한국에서 미리 사면 ¥11,000, 일본 역에서 사면 ¥12,000. 특급은 전석 지정석이라 탈 때마다 지정석을 따로 받아야 해요(무료). 지하철·버스는 안 돼요.</p>' +
     '<div class="tbl"><table><tbody>' + per.map((v, i) => '<tr><td>' + (i + 1) + '일차</td><td style="text-align:right">' + yen(v) + '</td></tr>').join('') + '<tr><td><b>JR 합계 (1인)</b></td><td style="text-align:right"><b>' + yen(total) + '</b></td></tr></tbody></table></div>' +
     '<p style="margin:8px 0 0">' + (best.v > 0 ? (best.i + 1) + '~' + (best.i + PASS.days) + '일차에 쓰면 JR 요금 ' + yen(best.v) + ' → 패스 ' + yen(PASS.pre) + (gain > 0 ? ' · <b class="ok">1인 ' + yen(gain) + ' 이득 (2인 ' + yen(gain * 2) + ')</b>' : ' · <b>패스가 ' + yen(-gain) + ' 더 비싸요</b>') : 'JR 이동이 거의 없어요') + '</p><p class="muted" style="font-size:13px;margin:6px 0 0">일정 버전(버스투어·오타루 등)을 바꾸면 계산도 바뀌어요. 역에서 사면 ¥1,000 더 비싸요. 삿포로역·신치토세공항역 여권 인식 발매기(2026.10.20~)에서도 살 수 있어요. 요금은 2026년 안내 기준.</p></div>';
+}
+/* 데이터 없이 쓸 준비가 됐는지 점검 */
+async function offlineCheck() {
+  const m = $('#preMsg'); if (!m) return; m.textContent = '확인 중…';
+  const row = (ok, t) => '<li>' + (ok ? '✅ ' : '⚠️ ') + t + '</li>';
+  const L = [];
+  if (!('caches' in window)) { m.innerHTML = '이 브라우저는 오프라인 저장을 지원하지 않아요. 홈 화면에 추가한 앱으로 열어 주세요.'; return; }
+  try {
+    const files = ['index.html', 'app.js', 'data.js', 'info.js', 'places.js', 'style.css'];
+    const hit = await Promise.all(files.map(f => caches.match(f, { ignoreSearch: true })));
+    const nOk = hit.filter(Boolean).length;
+    L.push(row(nOk === files.length && !!(navigator.serviceWorker && navigator.serviceWorker.controller), '앱 파일 ' + nOk + '/' + files.length + (navigator.serviceWorker && navigator.serviceWorker.controller ? '' : ' · 오프라인 모드 아직 안 켜짐 (한 번 닫았다 다시 열기)')));
+    const media = await caches.open('sapporo-media'), keys = await media.keys();
+    const lf = keys.some(k => /leaflet.*\.js/.test(k.url)), tiles = keys.filter(k => /tile\.openstreetmap/.test(k.url)).length, pics = keys.filter(k => /wikimedia/.test(k.url)).length;
+    L.push(row(lf, '지도 프로그램 ' + (lf ? '저장됨' : '없음 → 지도 탭을 한 번 열기')));
+    L.push(row(tiles > 30, '지도 조각 ' + tiles + '개 (지도에서 본 곳만 저장, 일정 날짜별로 한 번씩 열어 두면 좋아요)'));
+    L.push(row(pics > 20, '장소 사진 ' + pics + '장' + (pics > 20 ? '' : ' → "사진 미리 받아두기"')));
+  } catch (e) { L.push(row(false, '저장소를 읽지 못했어요')); }
+  const fx = (() => { try { const v = JSON.parse(localStorage.getItem('c.fx')); return v && v.t; } catch (e) { return null; } })();
+  L.push(row(!!fx, '환율 ' + (fx ? Math.max(0, Math.round((Date.now() - fx) / 36e5)) + '시간 전 값' : '기본값 사용 중')));
+  L.push(row(!!S.lastBackup, '백업 ' + (S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) + '일 전' : '안 함 → 위 "내보내기"')));
+  m.innerHTML = '<ul class="tips" style="margin:6px 0 0">' + L.join('') + '</ul>';
 }
 async function prefetchAll() {
   const msg = $('#preMsg'), btn = $('#preBtn');
