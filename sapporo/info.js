@@ -372,6 +372,12 @@ window.INFO_HTML = `
 <dt>사진 찍어 주시겠어요?</dt><dd><button type="button" class="sayb" data-say="写真を撮ってもらえますか">🔊 샤신오 톳테 모라에마스카? <span class="muted">(写真を撮ってもらえますか)</span></button></dd>
 <dt>이 열차 삿포로 가요?</dt><dd><button type="button" class="sayb" data-say="この電車は札幌に行きますか">🔊 코노 덴샤 삿포로니 이키마스카? <span class="muted">(この電車は札幌に行きますか)</span></button></dd>
 <dt>이 버스 ○○ 가요?</dt><dd><button type="button" class="sayb" data-say="このバスは○○に行きますか">🔊 코노 바스와 ○○니 이키마스카? <span class="muted">(このバスは○○に行きますか)</span></button></dd>
+<dt>몇 번 승강장이에요?</dt><dd><button type="button" class="sayb" data-say="何番線ですか">🔊 난반센데스카? <span class="muted">(何番線ですか)</span></button></dd>
+<dt>어디서 갈아타요?</dt><dd><button type="button" class="sayb" data-say="どこで乗り換えですか">🔊 도코데 노리카에데스카? <span class="muted">(どこで乗り換えですか)</span></button></dd>
+<dt>이 자리 비었나요?</dt><dd><button type="button" class="sayb" data-say="この席、空いていますか">🔊 코노 세키, 아이테이마스카? <span class="muted">(この席、空いていますか)</span></button></dd>
+<dt>제 지정석인데요 (표 보여 주며)</dt><dd><button type="button" class="sayb" data-say="ここ、私の指定席なんですが">🔊 코코, 와타시노 시테-세키난데스가 <span class="muted">(ここ、私の指定席なんですが)</span></button></dd>
+<dt>교통카드 충전하고 싶어요</dt><dd><button type="button" class="sayb" data-say="ICカードにチャージしたいです">🔊 아이시 카-도니 챠-지 시타이데스 <span class="muted">(ICカードにチャージしたいです)</span></button></dd>
+<dt>표를 잃어버렸어요</dt><dd><button type="button" class="sayb" data-say="切符をなくしました">🔊 킵푸오 나쿠시마시타 <span class="muted">(切符をなくしました)</span></button></dd>
 <dt>여기서 내릴게요</dt><dd><button type="button" class="sayb" data-say="ここで降ります">🔊 코코데 오리마스 <span class="muted">(ここで降ります)</span></button></dd>
 <dt>면세 되나요?</dt><dd><button type="button" class="sayb" data-say="免税できますか">🔊 멘제이 데키마스카? <span class="muted">(免税できますか)</span></button></dd>
 <dt>봉투 필요 없어요</dt><dd><button type="button" class="sayb" data-say="袋いりません">🔊 후쿠로 이리마센 <span class="muted">(袋いりません)</span></button></dd>
