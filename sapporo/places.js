@@ -48,6 +48,10 @@ window.PLACES = [
     { id: 'p_kitaichi', type: 'shop', title: '기타이치 가라스 3호관', sub: '석유 램프 167개로 밝힌 카페 · 유리 공예', desc: '오타루 사카이마치 거리의 유리공예 가게. 옛 창고를 고친 3호관 안쪽 "기타이치 홀" 카페는 석유 램프만으로 불을 밝혀서 분위기가 정말 좋아요.', lat: 43.1928, lon: 141.0045, wiki: '北一硝子', hours: { o: '09:00', c: '18:00' }, check: true },
     { id: 'p_letao', type: 'dessert', title: '르타오 본점', sub: '더블 프로마주 치즈케이크', lat: 43.1923, lon: 141.0078, wiki: 'ルタオ', hours: { o: '09:00', c: '18:00' }, check: true }
   ] },
+  { g: '조잔케이 더 보기 (2일차)', items: [
+    { id: 'p_jzjinja', type: 'sight', title: '조잔케이 신사', sub: '온천가 안 · 원천공원에서 도보 몇 분 · 무료', desc: '온천가 한가운데 작은 신사. 유키토로 기간엔 눈 촛불이 놓인다고 소개돼요. 해 지고 유키토로 시작(18시) 전후로 같이 걸어 보기.', lat: 42.9682, lon: 141.1668, check: true },
+    { id: 'p_jzlumina', type: 'sight', title: '유케무리 루미나 (원천공원 조명)', sub: '조잔 원천공원 주변 · 일 년 내내 · 무료', desc: '족욕·손 온천이 있는 원천공원과 주변에 설치된 조명이에요. 해 진 뒤 김이 피어오르는 온천가가 예뻐요.', lat: 42.9677, lon: 141.1660, check: true }
+  ] },
   { g: '아사히카와 · 비에이 더 보기', items: [
     { id: 'p_ramenmura', type: 'food', title: '아사히카와 라멘 마을', sub: '라멘집 8곳이 모인 곳 · 시내에서 버스', lat: 43.8150, lon: 142.3700, wiki: 'あさひかわラーメン村', hours: { o: '11:00', c: '20:00' }, check: true },
     { id: 'p_kenmary', type: 'sight', title: '켄과 메리의 나무', sub: '비에이 언덕의 포플러 나무 · 택시 권장', lat: 43.6020, lon: 142.4180, wiki: 'ケンとメリーの木', check: true },

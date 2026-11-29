@@ -28,7 +28,7 @@ window.JA = {
   p_keyaki: '味噌ラーメン けやき すすきの本店', p_shingen: '札幌らーめん 信玄', p_kani: 'かに本家 札幌駅前本店', p_beergarden: 'サッポロビール園',
   p_hanamaru: '根室花まる JRタワーステラプレイス店', p_seico: 'セイコーマート', p_otaru: '小樽運河', p_orgel: '小樽オルゴール堂 本館',
   p_letao: 'ルタオ 本店 小樽', p_ramenmura: 'あさひかわラーメン村', p_kenmary: 'ケンとメリーの木', p_shikisai: '四季彩の丘',
-  p_royce: 'ロイズ チョコレートワールド 新千歳空港', p_ichigen: 'えびそば一幻 総本店', p_milkmura: 'アイスクリームBar HOKKAIDO ミルク村', p_pokemon: 'ポケモンセンターサッポロ', p_daimaru: '大丸札幌店', p_hokudai: '北海道大学', p_illumi: 'さっぽろホワイトイルミネーション 駅前通会場', p_akapla: '札幌市北3条広場 アカプラ', p_nakajima: '中島公園', p_ramendojo: '北海道ラーメン道場 新千歳空港', p_cts_onsen: '新千歳空港温泉',
+  p_royce: 'ロイズ チョコレートワールド 新千歳空港', p_ichigen: 'えびそば一幻 総本店', p_milkmura: 'アイスクリームBar HOKKAIDO ミルク村', p_pokemon: 'ポケモンセンターサッポロ', p_daimaru: '大丸札幌店', p_hokudai: '北海道大学', p_illumi: 'さっぽろホワイトイルミネーション 駅前通会場', p_akapla: '札幌市北3条広場 アカプラ', p_nakajima: '中島公園', p_jzjinja: '定山渓神社', p_jzlumina: '定山源泉公園', p_ramendojo: '北海道ラーメン道場 新千歳空港', p_cts_onsen: '新千歳空港温泉',
   p_nikka: 'すすきの交差点 ニッカウヰスキー看板', p_tanuki: '狸小路商店街', p_factory: 'サッポロファクトリー', p_maruyamazoo: '札幌市円山動物園', p_kitaichi: '北一硝子 三号館',
   h_keihan: 'ホテル京阪札幌', h_cross: 'クロスホテル札幌', h_gracery: 'ホテルグレイスリー札幌', h_jrinn: 'JRイン札幌'
 };
