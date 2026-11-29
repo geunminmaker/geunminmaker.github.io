@@ -510,7 +510,7 @@ document.addEventListener('click', e => {
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
   $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') + foodHtml() + uiHtml() +
-    '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
+    '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 지출 기록은 링크로 서로 합쳐지고(겹치는 건 한 번만), 사진·일기는 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     storeHtml() +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
@@ -522,7 +522,7 @@ function renderInfo() {
   $('#viewInfo').querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { S.check[c.dataset.ck] = c.checked; if (!c.checked) delete S.check[c.dataset.ck]; save(); renderInfo(); });
   $('#viewInfo').querySelectorAll('[data-ckd]').forEach(d => d.ontoggle = () => { S.open = S.open || {}; if (d.open) S.open[d.dataset.ckd] = 1; else delete S.open[d.dataset.ckd]; save(); });
   $('#qrApp').onclick = () => showQr(location.origin + location.pathname, '앱 주소 QR', '옆 사람 휴대폰 카메라로 찍으면 이 앱이 열려요.');
-  $('#qrShare').onclick = async () => { try { showQr(await makeShareLink(), '내 수정 포함 QR', '찍어서 열고 "적용"을 누르면 내가 바꾼 일정이 그대로 옮겨져요. 사진·일기·지출은 안 들어가요.'); } catch (e) { toast('QR을 만들지 못했어요'); } };
+  $('#qrShare').onclick = async () => { try { showQr(await makeShareLink(), '내 수정 포함 QR', '찍어서 열고 "적용"을 누르면 내가 바꾼 일정이 그대로 옮겨져요. 지출은 합쳐지고, 사진·일기는 안 들어가요.'); } catch (e) { toast('QR을 만들지 못했어요'); } };
   $('#shareLink').onclick = async () => { try { const u = await makeShareLink(); try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { openSheet('<h2>공유 링크</h2><p>길게 눌러 복사하세요.</p><textarea class="fld" style="width:100%;min-height:120px" readonly>' + esc(u) + '</textarea>'); } } catch (e) { toast('이 브라우저에서는 링크를 만들 수 없어요. 파일 내보내기를 써 주세요'); } };
   $('#icsBtn').onclick = saveIcs;
   $('#notiBtn').onclick = toggleNotify;
@@ -561,6 +561,7 @@ async function showQr(text, title, help) {
 }
 async function makeShareLink() {
   const o = {}; SHARE_KEYS.forEach(k => { if (S[k] != null) o[k] = S[k]; });
+  if (S.exp && S.exp.length) o.exp = S.exp.map(e => ({ id: e.id, d: e.d, jpy: e.jpy, cat: e.cat, t: e.t, who: e.who, split: e.split, tf: e.tf }));
   const bytes = new TextEncoder().encode(JSON.stringify(o));
   const cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
   const buf = new Uint8Array(await new Response(cs).arrayBuffer());
@@ -577,8 +578,8 @@ async function checkShareLink() {
   try {
     const o = await readShareLink(m[1]);
     const n = Object.keys(o.edits || {}).length + Object.values(o.added || {}).reduce((a, b) => a + b.length, 0) + Object.keys(o.deleted || {}).length;
-    openSheet('<h2>받은 일정 적용하기</h2><p>상대방이 보낸 일정 수정 내용이에요 (수정·추가·삭제 ' + n + '개, 메모 ' + Object.keys(o.memo || {}).length + '개).</p><p class="muted">적용하면 이 휴대폰의 일정 수정·메모·찜·체크리스트가 받은 내용으로 바뀌어요. 사진·일기·지출은 그대로예요.</p><div class="btns"><button class="btn pri" type="button" id="shApply">적용</button><button class="btn" type="button" id="shCancel">취소</button></div>', () => {
-      $('#shApply').onclick = () => { SHARE_KEYS.forEach(k => { if (o[k] != null) S[k] = o[k]; else delete S[k]; }); save(); try { history.replaceState(null, '', location.pathname); } catch (e) {} closeSheet(); renderTop(); render(); toast('적용했어요'); };
+    openSheet('<h2>받은 일정 적용하기</h2><p>상대방이 보낸 일정 수정 내용이에요 (수정·추가·삭제 ' + n + '개, 메모 ' + Object.keys(o.memo || {}).length + '개' + (o.exp ? ', 지출 ' + o.exp.length + '건은 내 기록과 합쳐져요' : '') + ').</p><p class="muted">적용하면 이 휴대폰의 일정 수정·메모·찜·체크리스트가 받은 내용으로 바뀌어요. 사진·일기·지출은 그대로예요.</p><div class="btns"><button class="btn pri" type="button" id="shApply">적용</button><button class="btn" type="button" id="shCancel">취소</button></div>', () => {
+      $('#shApply').onclick = () => { SHARE_KEYS.forEach(k => { if (o[k] != null) S[k] = o[k]; else delete S[k]; }); if (o.exp) { const have = new Set((S.exp || []).map(e => e.id)); S.exp = (S.exp || []).concat(o.exp.filter(e => !have.has(e.id))).sort((a, b) => a.id < b.id ? -1 : 1); } save(); try { history.replaceState(null, '', location.pathname); } catch (e) {} closeSheet(); renderTop(); render(); toast('적용했어요'); };
       $('#shCancel').onclick = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} closeSheet(); };
     });
   } catch (e) { toast('공유 링크를 읽지 못했어요'); }
