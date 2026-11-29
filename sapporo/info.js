@@ -170,6 +170,13 @@ window.INFO_HTML = `
 <li>둘이 같이 들어가려면 '가족탕·전세탕(貸切風呂)'을 예약해요. 2일차 온천 후보 중 '누쿠모리노야도 후루카와' 전세 히노키탕이 그런 곳이에요.</li>
 </ul>
 <p><button type="button" class="sayb" data-say="タトゥーがあっても入れますか">🔊 문신 있어도 들어갈 수 있나요? <span class="muted">(タトゥーがあっても入れますか)</span></button> <button type="button" class="sayb" data-say="タオルを借りられますか">🔊 수건 빌릴 수 있나요? <span class="muted">(タオルを借りられますか)</span></button></p>
+<dl class="kv">
+<dt>수건 빌릴 수 있나요?</dt><dd><button type="button" class="sayb" data-say="タオルを借りられますか">🔊 타오루오 카리라레마스카? <span class="muted">(タオルを借りられますか)</span></button></dd>
+<dt>수건 살 수 있나요?</dt><dd><button type="button" class="sayb" data-say="タオルは買えますか">🔊 타오루와 카에마스카? <span class="muted">(タオルは買えますか)</span></button></dd>
+<dt>입욕료는 얼마예요?</dt><dd><button type="button" class="sayb" data-say="入浴料はいくらですか">🔊 뉴-요쿠료-와 이쿠라데스카? <span class="muted">(入浴料はいくらですか)</span></button></dd>
+<dt>로커는 어디예요?</dt><dd><button type="button" class="sayb" data-say="ロッカーはどこですか">🔊 록카-와 도코데스카? <span class="muted">(ロッカーはどこですか)</span></button></dd>
+<dt>전세탕 비어 있나요?</dt><dd><button type="button" class="sayb" data-say="貸切風呂は空いていますか">🔊 카시키리부로와 아이테이마스카? <span class="muted">(貸切風呂は空いていますか)</span></button></dd>
+</dl>
 
 <h3>추운 날 휴대폰·사진</h3>
 <ul class="tips">
