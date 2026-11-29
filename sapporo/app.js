@@ -854,12 +854,12 @@ function renderWallet() {
     (fxTrendHtml() ? '<div class="box"><h4>환율 흐름</h4>' + fxTrendHtml() + '</div>' : '') + '<div class="box"><h4>지출 기록</h4><form id="exf"><div class="row2"><label class="fld"><span>금액 (엔)</span><input id="ex_y" inputmode="numeric" required placeholder="1230"></label><label class="fld"><span>분류</span><select id="ex_c">' + CATS.map(c => '<option>' + c + '</option>').join('') + '</select></label></div><label class="fld"><span>내용</span><input id="ex_t" placeholder="예: 다루마 징기스칸"></label><div class="row2"><label class="fld"><span>누가 냈나요</span><select id="ex_w"><option>근민</option><option>호원</option></select></label><label class="fld"><span>나눠 내기</span><select id="ex_s"><option value="1">반반</option><option value="0">각자 (정산 제외)</option></select></label><label class="fld"><span>면세 구매</span><select id="ex_tf"><option value="0">아니오</option><option value="1">예 (출국 때 세관 확인)</option></select></label></div><div class="btns"><button class="btn pri" type="submit">기록</button></div></form></div>' +
     (() => { const est = TRIP.days.map((_, i) => { const d = getDay(i); return dayItems(d).reduce((a, it) => a + (it.cost || 0), 0) * 2; }); const all = est.reduce((a, b) => a + b, 0); return '<div class="box"><h4>현지 예상 경비 (2인, 쇼핑 제외)</h4>' + est.map((v, i) => '<div class="bar"><span>' + (i + 1) + '일차</span><i style="width:' + (v / Math.max(1, ...est) * 100).toFixed(1) + '%;background:var(--iceink)"></i><b>' + yen(v) + '</b></div>').join('') + '<p style="margin:8px 0 0"><b>합계 ' + yen(all) + ' · 약 ' + won(all * rate) + '</b><br><span class="muted">지금까지 쓴 돈 ' + yen(tot) + ' (' + (all ? Math.round(tot / all * 100) : 0) + '%)</span></p></div>'; })() +
     '<div class="box"><h4>합계 ' + yen(tot) + ' · ' + won(tot * rate) + '</h4>' + (byCat.length ? byCat.map(([c, v]) => '<div class="bar"><span>' + c + '</span><i style="width:' + (v / max * 100).toFixed(1) + '%"></i><b>' + yen(v) + '</b></div>').join('') : '<p class="muted" style="margin:0">아직 기록이 없어요.</p>') + '<p style="margin:10px 0 0"><b>정산:</b> ' + settle + '</p></div>' + budgetBox(tot) +
-    taxFreeBox(ex) + giftHtml() + docsHtml() +
+    taxFreeBox(ex) + giftHtml() + bagHtml() + docsHtml() +
     (ex.length ? '<div class="box"><h4>기록 ' + ex.length + '건</h4><div class="tbl"><table><tbody>' + ex.slice().reverse().map(e => '<tr><td>' + esc(e.d.slice(5).replace('-', '/')) + '</td><td>' + esc(e.t || e.cat) + '<br><span class="muted">' + esc(e.cat) + ' · ' + esc(e.who) + (e.split ? ' · 반반' : '') + (e.tf ? ' · 면세' : '') + '</span></td><td style="text-align:right;white-space:nowrap">' + yen(e.jpy) + '<br><span class="muted">' + won(e.jpy * rate) + '</span></td><td><button class="btn" type="button" data-exdel="' + esc(e.id) + '" aria-label="삭제">×</button></td></tr>').join('') + '</tbody></table></div></div>' : '') +
     (ex.length ? '<div class="btns"><button type="button" class="btn" id="exCsv">지출 기록 엑셀(CSV)로 저장</button></div>' : '') +
     '<p class="muted">사전 결제한 항공권·보험은 결제내역 엑셀에 있어요. 여기는 현지에서 쓴 돈만 적어요.</p></div>';
   const bf = $('#bdForm'); if (bf) bf.addEventListener('submit', e => { e.preventDefault(); const v = Number($('#bd_y').value.replace(/[^\d.]/g, '')); if (v) S.budget = v; else delete S.budget; save(); renderWallet(); toast(v ? '예산을 저장했어요' : '예산을 지웠어요'); });
-  bindGifts();
+  bindGifts(); bindBag();
   const cb = $('#exCsv'); if (cb) cb.onclick = () => {
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const rows = [['날짜', '내용', '분류', '낸 사람', '반반', '엔', '원(환산)']].concat(ex.map(e => [e.d, e.t || '', e.cat, e.who, e.split ? 'O' : '', e.jpy, Math.round(e.jpy * rate)]));
@@ -876,6 +876,20 @@ function renderWallet() {
     save(); renderWallet(); toast('기록했어요');
   });
   $('#viewWallet').querySelectorAll('[data-exdel]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '삭제?'; return; } S.exp = (S.exp || []).filter(e => e.id !== b.dataset.exdel); save(); renderWallet(); });
+}
+
+/* ---------- 짐 무게 ---------- */
+const BAG_LIM = { c: 10, k: 15 };
+function bagHtml() {
+  const b = S.bag || {};
+  const row = (who, k) => { const v = Number(b[who + k]) || 0, lim = BAG_LIM[k], pct = Math.min(100, v / lim * 100);
+    return '<div class="bagr"><span>' + who + ' ' + (k === 'c' ? '기내' : '위탁') + '</span><input inputmode="decimal" data-bag="' + who + k + '" value="' + (v || '') + '" placeholder="kg"><i><em style="width:' + pct.toFixed(0) + '%' + (v > lim ? ';background:var(--red)' : '') + '"></em></i><b' + (v > lim ? ' style="color:var(--red)"' : '') + '>' + (v ? (v > lim ? '+' + (v - lim).toFixed(1) + 'kg 초과' : (lim - v).toFixed(1) + 'kg 남음') : lim + 'kg') + '</b></div>'; };
+  return '<div class="box bag"><h4>짐 무게 (1인 기내 10kg · 위탁 15kg)</h4>' + ['근민', '호원'].map(w => row(w, 'c') + row(w, 'k')).join('') +
+    '<p class="muted" style="margin:8px 0 0">호텔 프런트에서 저울을 빌릴 수 있는지 물어보세요: "はかりを借りられますか?" 위탁 추가는 에어부산 1/24 16:30까지(트립닷컴).</p>' +
+    '<details><summary>기내·위탁 헷갈리는 것</summary><ul style="margin:6px 0 0;padding-left:18px"><li>잼·소스·수프카레 레토르트·요구르트는 <b>액체</b>예요. 100ml 넘으면 위탁으로</li><li>보조배터리·전자담배는 <b>기내만</b> (위탁 금지). 에어부산은 선반 대신 몸 가까이 보관</li><li>면세로 산 물건은 세관 확인 전까지 위탁에 넣지 않기</li><li>로이스 생초콜릿은 보냉백에 넣어 위탁해도 돼요 (기내도 가능)</li><li>스프레이·라이터는 개수 제한이 있어요. 칼·가위는 위탁으로</li></ul></details></div>';
+}
+function bindBag() {
+  $('#viewWallet').querySelectorAll('[data-bag]').forEach(i => i.onchange = () => { const v = Number(i.value.replace(/[^\d.]/g, '')); S.bag = S.bag || {}; if (v) S.bag[i.dataset.bag] = v; else delete S.bag[i.dataset.bag]; save(); renderWallet(); });
 }
 
 /* ---------- 선물 장부 ---------- */
