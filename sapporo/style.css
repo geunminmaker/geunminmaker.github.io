@@ -174,3 +174,11 @@ ul.tips li{margin:4px 0}
 .taxi .tj{font:700 clamp(32px,10vw,48px)/1.25 "Noto Sans JP","Hiragino Sans","Noto Sans KR",sans-serif;margin:24px 0;word-break:keep-all}
 .taxi .tq{font-size:22px;font-weight:700}
 .taxi .btns{justify-content:center}
+.hrs{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px;scrollbar-width:thin}
+.hrs div{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px;min-width:48px}
+.hrs b{font-size:15px;font-variant-numeric:tabular-nums}
+.hrs span{color:var(--mut)}
+.costline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 2px;margin:14px 0 0;font-size:15px}
+.costline span{color:var(--mut)}
+.costline b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn.sm{min-height:38px;font-size:14px;padding:6px 12px}
