@@ -1321,6 +1321,8 @@ function sayJa(t) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 0.9; const v = speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (x) { toast('읽어 주기를 못 했어요'); }
 }
 document.addEventListener('click', e => { const sb = e.target.closest('[data-say]'); if (sb) sayJa(sb.dataset.say); });
+document.addEventListener('input', e => { if (e.target.id !== 'sayq') return; const q = e.target.value.trim().toLowerCase(); const dl = e.target.closest('label').nextElementSibling; if (!dl) return; dl.querySelectorAll('dt').forEach(dt => { const dd = dt.nextElementSibling, hit = !q || (dt.textContent + ' ' + (dd ? dd.textContent : '')).toLowerCase().includes(q); dt.hidden = !hit; if (dd) dd.hidden = !hit; }); });
+
 document.addEventListener('click', e => { if (e.target.closest('[data-indoor]')) { S.pf = 'in'; save(); document.querySelector('.tabs [data-view="viewSaved"]').click(); } });
 $('#issueSlot') && document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) detail(o.dataset.open); });
 $('#dayHead').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (!b) return; S.plan[getDay(cur).id] = b.dataset.plan; save(); render(); });

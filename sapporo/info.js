@@ -254,6 +254,7 @@ window.INFO_HTML = `
 </ul>
 
 <h3>쓸모 있는 일본어 <span class="muted" style="font-size:14px">누르면 일본어로 읽어 줘요</span></h3>
+<label class="fld"><span>문장 찾기</span><input id="sayq" type="search" placeholder="예: 화장실, 온천, 약"></label>
 <dl class="kv say">
 <dt>두 명이에요</dt><dd><button type="button" class="sayb" data-say="二人です">🔊 후타리데스 <span class="muted">(二人です)</span></button></dd>
 <dt>기다리면 몇 분?</dt><dd><button type="button" class="sayb" data-say="何分くらい待ちますか">🔊 난푼 구라이 마치마스카? <span class="muted">(何分くらい待ちますか)</span></button></dd>
@@ -279,5 +280,29 @@ window.INFO_HTML = `
 <dt>호텔: 아침은 몇 시부터예요?</dt><dd><button type="button" class="sayb" data-say="朝食は何時からですか">🔊 쵸쇼쿠와 난지카라 데스카 <span class="muted">(朝食は何時からですか)</span></button></dd>
 <dt>호텔: 와이파이 비밀번호가 뭐예요?</dt><dd><button type="button" class="sayb" data-say="Wi-Fiのパスワードは何ですか">🔊 와이파이노 파스와도와 난데스카 <span class="muted">(Wi-Fiのパスワードは何ですか)</span></button></dd>
 <dt>충전해 주세요 (교통카드)</dt><dd><button type="button" class="sayb" data-say="チャージをお願いします">🔊 챠지오 오네가이시마스 <span class="muted">(チャージをお願いします)</span></button></dd>
+<dt>식당: 한국어(영어) 메뉴 있어요?</dt><dd><button type="button" class="sayb" data-say="韓国語か英語のメニューはありますか">🔊 칸코쿠고카 에이고노 메뉴와 아리마스카? <span class="muted">(韓国語か英語のメニューはありますか)</span></button></dd>
+<dt>식당: 2인분이요</dt><dd><button type="button" class="sayb" data-say="二人前お願いします">🔊 니닌마에 오네가이시마스 <span class="muted">(二人前お願いします)</span></button></dd>
+<dt>식당: 둘이 나눠 먹어도 돼요?</dt><dd><button type="button" class="sayb" data-say="二人でシェアしてもいいですか">🔊 후타리데 셰아시테모 이이데스카? <span class="muted">(二人でシェアしてもいいですか)</span></button></dd>
+<dt>식당: 덜 맵게 해 주세요</dt><dd><button type="button" class="sayb" data-say="辛さ控えめでお願いします">🔊 카라사 히카에메데 오네가이시마스 <span class="muted">(辛さ控えめでお願いします)</span></button></dd>
+<dt>식당: 물 주세요</dt><dd><button type="button" class="sayb" data-say="お水をください">🔊 오미즈오 쿠다사이 <span class="muted">(お水をください)</span></button></dd>
+<dt>식당: 앞접시 주세요</dt><dd><button type="button" class="sayb" data-say="取り皿をください">🔊 토리자라오 쿠다사이 <span class="muted">(取り皿をください)</span></button></dd>
+<dt>식당: 식권은 어떻게 사요?</dt><dd><button type="button" class="sayb" data-say="食券はどうやって買いますか">🔊 쇼켄와 도얏테 카이마스카? <span class="muted">(食券はどうやって買いますか)</span></button></dd>
+<dt>식당: 맛있었어요, 잘 먹었습니다</dt><dd><button type="button" class="sayb" data-say="ごちそうさまでした、おいしかったです">🔊 고치소사마데시타, 오이시캇타데스 <span class="muted">(ごちそうさまでした、おいしかったです)</span></button></dd>
+<dt>온천: 수건 빌릴 수 있어요?</dt><dd><button type="button" class="sayb" data-say="タオルを借りられますか">🔊 타오루오 카리라레마스카? <span class="muted">(タオルを借りられますか)</span></button></dd>
+<dt>온천: 대절탕 예약하고 싶어요</dt><dd><button type="button" class="sayb" data-say="貸切風呂を予約したいです">🔊 카시키리부로오 요야쿠시타이데스 <span class="muted">(貸切風呂を予約したいです)</span></button></dd>
+<dt>온천: 몇 시까지 들어갈 수 있어요?</dt><dd><button type="button" class="sayb" data-say="何時まで入れますか">🔊 난지마데 하이레마스카? <span class="muted">(何時まで入れますか)</span></button></dd>
+<dt>길: ○○ 어떻게 가요? (화면 보여 주며)</dt><dd><button type="button" class="sayb" data-say="ここへはどうやって行きますか">🔊 코코에와 도얏테 이키마스카? <span class="muted">(ここへはどうやって行きますか)</span></button></dd>
+<dt>길: 몇 번 출구예요?</dt><dd><button type="button" class="sayb" data-say="何番出口ですか">🔊 난반 데구치데스카? <span class="muted">(何番出口ですか)</span></button></dd>
+<dt>길: 걸어서 갈 수 있어요?</dt><dd><button type="button" class="sayb" data-say="歩いて行けますか">🔊 아루이테 이케마스카? <span class="muted">(歩いて行けますか)</span></button></dd>
+<dt>쇼핑: 입어 봐도 돼요?</dt><dd><button type="button" class="sayb" data-say="試着してもいいですか">🔊 시차쿠시테모 이이데스카? <span class="muted">(試着してもいいですか)</span></button></dd>
+<dt>쇼핑: 선물용으로 포장해 주세요</dt><dd><button type="button" class="sayb" data-say="プレゼント用に包んでください">🔊 푸레젠토요니 츠츤데 쿠다사이 <span class="muted">(プレゼント用に包んでください)</span></button></dd>
+<dt>쇼핑: 유통기한이 언제까지예요?</dt><dd><button type="button" class="sayb" data-say="賞味期限はいつまでですか">🔊 쇼미키겐와 이츠마데데스카? <span class="muted">(賞味期限はいつまでですか)</span></button></dd>
+<dt>아플 때: 감기약 있어요?</dt><dd><button type="button" class="sayb" data-say="風邪薬はありますか">🔊 카제구스리와 아리마스카? <span class="muted">(風邪薬はありますか)</span></button></dd>
+<dt>아플 때: 열이 있어요</dt><dd><button type="button" class="sayb" data-say="熱があります">🔊 네츠가 아리마스 <span class="muted">(熱があります)</span></button></dd>
+<dt>아플 때: 넘어져서 다쳤어요</dt><dd><button type="button" class="sayb" data-say="転んでけがをしました">🔊 코론데 케가오 시마시타 <span class="muted">(転んでけがをしました)</span></button></dd>
+<dt>아플 때: 병원에 가고 싶어요</dt><dd><button type="button" class="sayb" data-say="病院に行きたいです">🔊 뵤인니 이키타이데스 <span class="muted">(病院に行きたいです)</span></button></dd>
+<dt>급할 때: 도와주세요</dt><dd><button type="button" class="sayb" data-say="助けてください">🔊 타스케테 쿠다사이 <span class="muted">(助けてください)</span></button></dd>
+<dt>급할 때: 한국어 하는 사람 있어요?</dt><dd><button type="button" class="sayb" data-say="韓国語を話せる人はいますか">🔊 칸코쿠고오 하나세루 히토와 이마스카? <span class="muted">(韓国語を話せる人はいますか)</span></button></dd>
+<dt>급할 때: 휴대폰을 잃어버렸어요</dt><dd><button type="button" class="sayb" data-say="携帯電話をなくしました">🔊 케이타이덴와오 나쿠시마시타 <span class="muted">(携帯電話をなくしました)</span></button></dd>
 </dl>
 `;
