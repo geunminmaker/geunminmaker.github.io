@@ -218,8 +218,8 @@ function render() {
   const w = wxDay(day), nm = TRIP.normals[day.area.key];
   const plan = planOf(day), p = S.plan[day.id] || 'auto';
   let wxHtml;
-  if (w && w.hi != null) wxHtml = '<div class="wx"><div class="big">' + WXI(w.code) + ' ' + Math.round(w.hi) + '°/' + Math.round(w.lo) + '°</div><div class="t">' + esc(nm.name) + ' 예보 · ' + (WX[w.code] || '') + '</div><div class="s">강수확률 ' + (w.pop ?? '-') + '% · 적설 ' + w.snow.toFixed(1) + 'cm · 돌풍 ' + w.gust.toFixed(0) + 'm/s' + (w.sunset ? ' · 일몰 ' + w.sunset : '') + '</div></div>';
-  else wxHtml = '<div class="wx"><div class="big">❄ ' + nm.hi + '°/' + nm.lo + '°</div><div class="t">' + esc(nm.name) + ' 1월 평년 기온</div><div class="s">실제 예보는 여행 16일 전(1월 7일경)부터 자동으로 떠요.</div></div>';
+  if (w && w.hi != null) wxHtml = '<div class="wx"><div class="big">' + WXI(w.code) + ' ' + Math.round(w.hi) + '°/' + Math.round(w.lo) + '°</div><div class="t">' + esc(nm.name) + ' 예보 · ' + (WX[w.code] || '') + '</div><div class="s">강수확률 ' + (w.pop ?? '-') + '% · 적설 ' + w.snow.toFixed(1) + 'cm · 돌풍 ' + w.gust.toFixed(0) + 'm/s' + (w.sunset ? ' · 일몰 ' + w.sunset : '') + '</div>' + wxLinks() + '</div>';
+  else wxHtml = '<div class="wx"><div class="big">❄ ' + nm.hi + '°/' + nm.lo + '°</div><div class="t">' + esc(nm.name) + ' 1월 평년 기온</div><div class="s">실제 예보는 여행 16일 전(1월 7일경)부터 자동으로 떠요.</div>' + wxLinks() + '</div>';
   const hrs = (wx.hours[day.area.key + '|' + day.date] || []).filter(x => x.h >= 6 && x.h <= 23 && x.h % 2 === 0);
   if (hrs.length) wxHtml += '<div class="hrs">' + hrs.map(x => '<div><span>' + x.h + '시</span><b>' + WXI(x.code) + '</b><b>' + Math.round(x.t) + '°</b><span>' + (x.pp ?? '-') + '%</span></div>').join('') + '</div>';
   let alert = '';
@@ -447,9 +447,15 @@ function bingoHtml() {
   return '<h3>커플 빙고</h3><p class="muted" style="margin-top:0">여행하면서 해 본 칸을 눌러 채워요. 지금 ' + got + '/9칸 · <b>' + n + '줄 빙고</b>' + (got === 9 ? ' 🎉 올 클리어!' : '') + '</p><div class="bingo">' + BINGO.map((t, i) => '<button type="button" class="bg' + (B[i] ? ' on' : '') + '" data-bingo="' + i + '" aria-pressed="' + !!B[i] + '">' + esc(t) + '</button>').join('') + '</div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-bingo]'); if (!b) return; S.bingo = S.bingo || {}; const i = b.dataset.bingo; const before = BINGO_LINES.filter(l => l.every(k => S.bingo[k])).length; if (S.bingo[i]) delete S.bingo[i]; else S.bingo[i] = 1; save(); const y = window.scrollY; renderInfo(); window.scrollTo(0, y); const after = BINGO_LINES.filter(l => l.every(k => S.bingo[k])).length; if (after > before) toast('빙고! ' + after + '줄 완성'); });
+function wxLinks() { return '<div class="wxl"><a href="' + esc(TRIP.links.jma) + '" target="_blank" rel="noopener">일본 기상청 예보</a><a href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener">눈·비 레이더</a><a href="https://www.jma.go.jp/bosai/snow/" target="_blank" rel="noopener">쌓인 눈·내릴 눈</a></div>'; }
+/* 화면 설정: 테마, 글자 크기 */
+function applyUi() { const u = S.ui || {}; const r = document.documentElement; if (u.theme) r.dataset.theme = u.theme; else delete r.dataset.theme; r.classList.toggle('big', !!u.big); }
+applyUi();
+function uiHtml() { const u = S.ui || {}; const seg = (k, opts) => '<div class="seg">' + opts.map(([v, t]) => '<button type="button" data-ui="' + k + ':' + v + '" class="' + (String(u[k] || '') === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'; return '<h3>화면 설정</h3><div class="uiset"><span>화면 밝기</span>' + seg('theme', [['', '휴대폰 설정 따라'], ['light', '밝게'], ['dark', '어둡게']]) + '<span>글자 크기</span>' + seg('big', [['', '보통'], ['1', '크게']]) + '</div>'; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-ui]'); if (!b) return; const [k, v] = b.dataset.ui.split(':'); S.ui = S.ui || {}; if (v) S.ui[k] = v; else delete S.ui[k]; save(); applyUi(); const y = window.scrollY; renderInfo(); window.scrollTo(0, y); });
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
-  $('#viewInfo').innerHTML = '<div class="info">' + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') +
+  $('#viewInfo').innerHTML = '<div class="info">' + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') + uiHtml() +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
