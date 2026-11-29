@@ -263,7 +263,7 @@ function render() {
   const items = dayItems(day).map(it => resolve(day, it));
   let nowIdx = -1;
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
-  $('#nowSlot').innerHTML = whatsNewHtml() + queueHtml() + nowCard(day, items) + tomorrowHtml(day); bindQueue();
+  $('#nowSlot').innerHTML = whatsNewHtml() + meetHtml() + queueHtml() + nowCard(day, items) + tomorrowHtml(day); bindQueue();
   { const ok = $('#wnOk'); if (ok) ok.onclick = () => { S.seenNew = WHATS_NEW.v; save(); render(); }; const gd = $('#wnGuide'); if (gd) gd.onclick = () => { S.seenNew = WHATS_NEW.v; save(); document.querySelector('.tabs [data-view="viewInfo"]').click(); setTimeout(() => { const g = document.querySelector('#viewInfo .guide'); if (g) { g.open = true; g.scrollIntoView({ behavior: 'smooth' }); } }, 200); }; }
   $('#nowSlot').querySelectorAll('[data-tmr]').forEach(b => b.onclick = () => { const r = document.querySelector('#route [data-day="' + b.dataset.tmr + '"]'); if (r) { r.click(); scrollTo(0, 0); } });
   const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
@@ -380,6 +380,7 @@ function detail(id) {
   if (['food', 'dessert', 'shop'].includes(it.type)) h += '<div class="box"><h4>메뉴판·가격표 번역</h4><p class="muted" style="margin:0 0 6px">일본어 메뉴판을 사진으로 찍으면 한국어로 바꿔 줘요. 파파고 앱은 \'이미지\' 메뉴에서 바로 카메라로 쓸 수 있어요.</p><div class="btns"><a class="btn" href="https://translate.google.com/?sl=ja&tl=ko&op=images" target="_blank" rel="noopener">구글 번역 (사진)</a><a class="btn" href="https://papago.naver.com/?sk=ja&tk=ko" target="_blank" rel="noopener">파파고</a></div></div>';
   if (['food', 'dessert'].includes(it.type)) { const q = S.queue && S.queue.id === it.id; const ql = S.qlog && S.qlog[it.id];
     h += '<div class="box"><h4>줄 서기 타이머' + (ql != null ? ' <span class="muted">지난번 ' + ql + '분 기다림</span>' : '') + '</h4><p class="muted" style="margin:0 0 6px">줄 서기 시작을 누르면 일정 탭 위에 기다린 시간과 다른 후보가 떠요. 30분이 넘으면 다른 곳을 생각해 보라고 알려 드려요.</p><div class="btns"><button type="button" class="btn" id="qBtn">' + (q ? '줄 서기 멈추기' : '줄 서기 시작') + '</button></div></div>'; }
+  if (/onsen|shop|sight|activity/.test(it.type) && !isPlace) { const mm = S.meet && S.meet.id === it.id; h += '<details class="box meetb"' + (mm ? ' open' : '') + '><summary><b>따로 다니다 만나기</b> <span class="muted">남녀 탕·쇼핑할 때</span></summary><div class="row2" style="margin-top:8px"><label class="fld"><span>만날 시각</span><input id="mt_t" type="time" value="' + esc(mm ? S.meet.t : (it.time ? fmt(Math.min(toMin(it.time) + (it.type === 'onsen' ? 90 : 60), 1439)) : '')) + '"></label><label class="fld"><span>만날 곳</span><input id="mt_p" value="' + esc(mm ? S.meet.p : (it.place || it.title).replace(/\s*\(.*\)\s*$/, '').slice(0, 30) + ' 입구') + '"></label></div><div class="btns"><button type="button" class="btn sm pri" id="mtSet">' + (mm ? '약속 바꾸기' : '약속 잡기') + '</button>' + (mm ? '<button type="button" class="btn sm" id="mtDel">약속 지우기</button>' : '') + '</div></details>'; }
   h += '<div class="btns"><button type="button" class="btn" id="shareBtn">이 일정 링크 복사</button></div>';
   h += '<div class="btns">' + (isPlace ? (it.type === 'hotel' ? '<button type="button" class="btn pri" id="hotelBtn">우리 숙소로 정하기</button>' : '') + '<button type="button" class="btn' + (it.type === 'hotel' ? '' : ' pri') + '" id="addPlBtn">일정에 추가</button>' : '<button type="button" class="btn" id="editBtn">일정 수정</button>') + '<label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
   openSheet(h, () => {
@@ -392,6 +393,8 @@ function detail(id) {
     const qf = $('#qexf'); if (qf) qf.addEventListener('submit', ev => { ev.preventDefault(); const v = Number($('#qx_y').value.replace(/[^\d]/g, '')); if (!v) { toast('금액을 넣어 주세요'); return; }
       const cat = { food: '식비', dessert: '디저트·간식', shop: '쇼핑', train: '교통', bus: '교통', subway: '교통', tram: '교통', taxi: '교통', flight: '교통', sight: '입장료·체험', activity: '입장료·체험', onsen: '입장료·체험', hotel: '숙소' }[it.type] || '기타';
       (S.exp = S.exp || []).push({ id: Date.now().toString(36), d: jstDate(), jpy: v, cat, t: it.title.slice(0, 40), who: $('#qx_w').value, split: true, iid: it.id, pay: $('#qx_p').value }); save(); toast(yen(v) + ' 기록했어요 (' + cat + ')'); detail(it.id); });
+    const ms = $('#mtSet'); if (ms) ms.onclick = () => { const t = $('#mt_t').value, pl = $('#mt_p').value.trim(); if (!t) { toast('만날 시각을 넣어 주세요'); return; } S.meet = { id: it.id, t, p: pl || it.title, d: jstDate() }; save(); closeSheet(); render(); toast(t + ' ' + (pl || '') + '에서 만나요'); };
+    const md = $('#mtDel'); if (md) md.onclick = () => { delete S.meet; save(); closeSheet(); render(); };
     const qb = $('#qBtn'); if (qb) qb.onclick = () => { if (S.queue && S.queue.id === it.id) delete S.queue; else S.queue = { id: it.id, t: Date.now(), name: it.place || it.title }; save(); closeSheet(); render(); toast(S.queue ? '타이머 시작! 일정 탭 위에서 볼 수 있어요' : '타이머를 껐어요'); };
     const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
     $('#shareBtn').onclick = async () => { const u = location.origin + location.pathname + '#i=' + it.id; try { await navigator.clipboard.writeText(it.title + ' ' + u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { toast(u); } };
@@ -1025,6 +1028,27 @@ document.addEventListener('click', e => {
   if (e.target.closest('#talkBtn')) { let i; do { i = Math.floor(Math.random() * TALK.length); } while (TALK.length > 1 && i === talkHtml.last); talkHtml.last = i; $('#talkQ').textContent = TALK[i]; }
   if (e.target.closest('#wordBtn')) { const i = Math.floor(Math.random() * WORDS.length); talkHtml.w = i; $('#wordQ').textContent = WORDS[i][0]; const a = $('#wordA'); a.hidden = true; a.textContent = WORDS[i][1] + ' (' + WORDS[i][2] + ')'; }
   if (e.target.closest('#wordAns')) { const a = $('#wordA'); if (talkHtml.w == null) return; a.hidden = false; }
+});
+
+/* ---------- 만날 약속 · 내 위치 보내기 ---------- */
+function meetHtml() {
+  const m = S.meet; if (!m) return '';
+  const left = toMin(m.t) - jstMin();
+  if (m.d !== jstDate() || left < -30) { delete S.meet; save(); return ''; }
+  return '<div class="nowcard meet' + (left <= 5 ? ' soon' : '') + '"><span class="lbl">만날 약속</span><b>' + esc(m.t) + ' · ' + esc(m.p) + '</b><div>' + (left > 0 ? left + '분 남았어요' : left === 0 ? '지금이에요' : (-left) + '분 지났어요') + '</div><div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="meLoc">내 위치 보내기</button><button type="button" class="btn sm" id="meetDone">만났어요</button></div></div>';
+}
+function sendMyLoc() {
+  if (!navigator.geolocation) { toast('위치를 쓸 수 없는 기기예요'); return; }
+  toast('위치 찾는 중…');
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const la = pos.coords.latitude.toFixed(5), lo = pos.coords.longitude.toFixed(5), url = 'https://maps.google.com/?q=' + la + ',' + lo, txt = '나 여기 있어 (' + fmt(jstMin()) + ')';
+    try { if (navigator.share) { await navigator.share({ title: '내 위치', text: txt, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(txt + ' ' + url); toast('위치 링크를 복사했어요. 카톡에 붙여 넣기'); } catch (e) { openSheet('<div class="box"><h4>이 링크를 보내 주세요</h4><p style="word-break:break-all">' + esc(txt + ' ' + url) + '</p></div>'); }
+  }, () => toast('위치 권한이 필요해요'), { enableHighAccuracy: true, timeout: 15000 });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#meLoc')) sendMyLoc();
+  if (e.target.closest('#meetDone')) { delete S.meet; save(); render(); toast('반가워요!'); }
 });
 
 /* ---------- 저장 공간 ---------- */
