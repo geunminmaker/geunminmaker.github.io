@@ -290,3 +290,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 #ltAt{display:flex;flex-direction:column}#ltAt button{text-align:left}
 .wx.gimhae{margin-top:6px;padding:8px 12px}
 .dayex{margin-top:10px}.dayex summary{cursor:pointer;font-weight:600;padding:4px 0}.bar.est{margin-top:-4px}
+.chgl{list-style:none;padding:0;margin:8px 0 0}.chgl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.chgl li>div{min-width:0;overflow-wrap:anywhere}.chgl .btn{flex:none}
