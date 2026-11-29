@@ -478,7 +478,7 @@ function uiHtml() { const u = S.ui || {}; const seg = (k, opts) => '<div class="
 document.addEventListener('click', e => { const b = e.target.closest('[data-ui]'); if (!b) return; const [k, v] = b.dataset.ui.split(':'); S.ui = S.ui || {}; if (v) S.ui[k] = v; else delete S.ui[k]; save(); applyUi(); const y = window.scrollY; renderInfo(); window.scrollTo(0, y); });
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
-  $('#viewInfo').innerHTML = '<div class="info">' + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') + uiHtml() +
+  $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') + uiHtml() +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
@@ -831,6 +831,15 @@ const CHECKS = {
   eat: { t: '홋카이도 먹킷리스트', items: ['징기스칸 (양고기 불고기)', '수프카레', '삿포로 미소라멘', '아사히카와 쇼유라멘', '시메 파르페 (밤 디저트)', '카이센동 (해산물 덮밥)', '게 (털게·대게)', '신코야키 (닭 반 마리 구이)', '잔기 (홋카이도식 닭튀김)', '홋카이도 우유 소프트크림', '롯카테이 버터샌드', '르타오 치즈케이크', '시로이 코이비토', '로이스 생초콜릿', '세이코마트 핫셰프 가츠동', '가라나 음료 (홋카이도 탄산)', '삿포로 클래식 맥주 (홋카이도 한정)', '자가포쿠루 (감자 과자)', '온천 만쥬'] },
   buy: { t: '기념품·선물 리스트', items: ['부모님: 롯카테이 마르세이 버터샌드', '부모님: 로이스 생초콜릿 (보냉백)', '친구들: 시로이 코이비토', '친구들: 자가포쿠루 (공항 인기, 품절 잦음)', '우리: 유리 공예 커플 컵 (오타루 갈 때)', '우리: 스노우 미쿠·홋카이도 한정 굿즈', '돈키호테: 화장품·약·간식', '면세 환급 서류·영수증 챙기기'] }
 };
+/* 출발 전 할 일을 날짜순으로 (CHECKS.before 순서와 같은 번호) */
+const DUE = { 1: ['2026-12-10', '빨리 할수록 좋음'], 3: ['2026-12-20', 'JR 지정석 열리기 전에'], 11: ['2026-12-25', '이날 10시 예약 시작'], 2: ['2027-01-17', '12/24부터 예약 가능'], 13: ['2027-01-10', ''], 8: ['2027-01-15', '동물원 홈페이지'], 4: ['2027-01-20', ''], 5: ['2027-01-20', ''], 6: ['2027-01-20', ''], 15: ['2027-01-20', ''], 10: ['2027-01-20', ''], 0: ['2027-01-22', '출발 전날까지'], 7: ['2027-01-22', ''], 9: ['2027-01-22', ''], 12: ['2027-01-24', ''], 14: ['2027-01-26', '출발 24시간 전(1/26 12:30)부터'] };
+function dueHtml() {
+  const today = jstDate(); if (today > TRIP.end) return '';
+  const left = Object.entries(DUE).filter(([i]) => !(S.check || {})['before' + i]).sort((a, b) => a[1][0] < b[1][0] ? -1 : 1);
+  if (!left.length) return '';
+  const dd = d => { const n = Math.round((new Date(d + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5); return n < 0 ? '<b class="no">' + (-n) + '일 지남</b>' : n === 0 ? '<b class="no">오늘</b>' : 'D-' + n; };
+  return '<h3>날짜순 할 일</h3><div class="due">' + left.slice(0, 6).map(([i, [d, note]]) => '<label class="ck"><input type="checkbox" data-ck="before' + i + '"><span><span class="dd">' + d.slice(5).replace('-', '/') + ' · ' + dd(d) + '</span> ' + esc(CHECKS.before.items[i]) + (note ? ' <span class="muted">(' + esc(note) + ')</span>' : '') + '</span></label>').join('') + (left.length > 6 ? '<p class="muted" style="margin:4px 0 0">그 밖에 ' + (left.length - 6) + '개는 아래 \'출발 전 할 일\'에 있어요.</p>' : '') + '</div>';
+}
 function checklistHtml() {
   S.check = S.check || {};
   return Object.entries(CHECKS).map(([k, c]) => { const done = c.items.filter((_, i) => S.check[k + i]).length; const head = c.t + ' <span class="muted" style="font-size:14px">' + done + '/' + c.items.length + '</span>'; const body = '<div class="cl">' + c.items.map((t, i) => '<label class="ck"><input type="checkbox" data-ck="' + k + i + '"' + (S.check[k + i] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>').join('') + '</div>'; return k === 'before' || k === 'pack' ? '<h3>' + head + '</h3>' + body : '<details class="ckd"' + (S.open && S.open[k] ? ' open' : '') + ' data-ckd="' + k + '"><summary><h3>' + head + '</h3></summary>' + body + '</details>'; }).join('');

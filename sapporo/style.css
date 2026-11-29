@@ -251,3 +251,4 @@ body>*:not(#printArea){display:none!important}
 .cmp table{font-size:14px}.cmp th,.cmp td{vertical-align:top}.cmp td .ok{color:var(--jr)}.cmp td .no{color:var(--red)}.planbar #cmpBtn{margin-left:auto}
 .cmpc.cur{border-color:var(--jr)}.cmpc .ok{color:var(--jr)}.cmpc .no{color:var(--red)}
 #timeline.hidepast .it.done{display:none}.pastbar{list-style:none;margin:0 0 10px;padding-left:76px}
+.due .dd{font-weight:700;color:var(--jr);margin-right:2px}.due .no{color:var(--red)}
