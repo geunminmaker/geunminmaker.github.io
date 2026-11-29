@@ -68,8 +68,8 @@ window.PLACES = [
     { id: 'h_jrinn', type: 'hotel', title: 'JR 인 삿포로역 남쪽 (JR イン)', sub: '역 도보 약 7분 · 대욕장 · 라운지', desc: '대욕장과 라운지가 있는 비즈니스 호텔. 정확한 지점 이름은 예약 사이트에서 확인하세요.', lat: 43.0640, lon: 141.3500, wiki: '札幌駅', check: true }
   ] },
   { g: '신치토세 공항', items: [
-    { id: 'p_royce', type: 'shop', title: '로이스 초콜릿 월드', sub: '국내선-국제선 연결동 · 공장 견학 창', lat: 42.7895, lon: 141.6815, wiki: 'ロイズコンフェクト', check: true },
+    { id: 'p_royce', type: 'shop', title: '로이스 초콜릿 월드', sub: '국내선-국제선 연결동 · 공장 견학 창', desc: '연결 시설 3층이 2026.9~2027.6 리뉴얼 공사 중이에요. 로이스 초콜릿 월드 너머 국제선 쪽 구간이 공사 범위로 알려져 있어 영업·통행은 현지 확인.', lat: 42.7895, lon: 141.6815, wiki: 'ロイズコンフェクト', check: true },
     { id: 'p_ramendojo', type: 'food', title: '홋카이도 라멘 도장', sub: '국내선 3층 · 홋카이도 라멘 10곳', lat: 42.7877, lon: 141.6810, wiki: '新千歳空港', hours: { o: '10:00', c: '20:00' }, check: true },
-    { id: 'p_cts_onsen', type: 'onsen', title: '신치토세 공항 온천', sub: '국제선 4층 · 비행기 기다리며 온천', lat: 42.7926, lon: 141.6812, wiki: '新千歳空港', hours: { o: '10:00', c: '23:00' }, check: true }
+    { id: 'p_cts_onsen', type: 'onsen', title: '신치토세 공항 온천', sub: '국제선 4층 · 비행기 기다리며 온천', desc: '연결 시설 3층 리뉴얼 공사(2026.9~2027.6) 기간이라 가는 길이 바뀌었을 수 있어요. 영업 여부 현지 확인.', lat: 42.7926, lon: 141.6812, wiki: '新千歳空港', hours: { o: '10:00', c: '23:00' }, check: true }
   ] }
 ];
