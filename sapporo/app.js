@@ -542,6 +542,20 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-fng]'); if (b) { S.foodng = S.foodng || {}; const i = b.dataset.fng; if (S.foodng[i]) delete S.foodng[i]; else S.foodng[i] = 1; save(); const y = window.scrollY; renderInfo(); window.scrollTo(0, y); return; }
   if (e.target.closest('#fngShow')) { const F = S.foodng || {}, list = FOODNG.filter((_, i) => F[i]); const ja = list.map(x => x[1]).join('・'); openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 주문할 때 보여 주세요.</p><p class="tj" style="font-size:clamp(24px,7vw,34px);word-break:normal;overflow-wrap:anywhere">' + esc(ja) + 'が食べられません。<br>これらが入っていない料理はありますか？</p><p class="muted">' + esc(list.map(x => x[0]).join(', ')) + '를 못 먹어요. 이게 안 들어간 메뉴가 있나요?</p><div class="btns"><button type="button" class="btn sayb" data-say="' + esc(ja) + 'が食べられません。これらが入っていない料理はありますか">🔊 일본어로 읽어 주기</button></div></div>'); }
 });
+/* 정보 탭 안에서 찾기: h3 단위로 묶어 맞는 묶음만 보여 줌 */
+function infoSearch(box, nav) {
+  const w = document.createElement('label'); w.className = 'fld isq'; w.innerHTML = '<span>정보 탭에서 찾기</span><input id="infoQ" type="search" placeholder="예: 택시, 면세, 약국, 환불">';
+  nav.after(w);
+  const groups = []; let cur = null;
+  [...box.children].forEach(el => { if (el === nav || el === w) return; if (el.tagName === 'H3' || !cur) { cur = { els: [] }; groups.push(cur); } cur.els.push(el); });
+  const msg = document.createElement('p'); msg.className = 'muted'; msg.hidden = true; w.after(msg);
+  const inp = w.querySelector('input');
+  inp.oninput = () => {
+    const q = inp.value.trim().toLowerCase(); let n = 0;
+    groups.forEach(g => { const hit = !q || g.els.some(e => e.textContent.toLowerCase().includes(q)); g.els.forEach(e => { e.hidden = !hit; if (hit && q && e.tagName === 'DETAILS' && e.textContent.toLowerCase().includes(q)) e.open = true; }); if (hit && q) n++; });
+    nav.hidden = !!q; msg.hidden = !q; msg.textContent = q ? (n ? n + '개 묶음에서 찾았어요' : '찾는 내용이 없어요. 다른 말로 찾아 보세요') : '';
+  };
+}
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
   $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + talkHtml() + (window.INFO_HTML || '') + foodHtml() + uiHtml() +
@@ -571,7 +585,7 @@ function renderInfo() {
   };
   $('#impIn').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || typeof j !== 'object' || !j.edits) throw 0; S = Object.assign(S, j); save(); render(); renderInfo(); toast('가져왔어요'); }).catch(() => toast('이 앱에서 내보낸 파일이 아니에요')); };
   $('#undelBtn').onclick = () => { S.deleted = {}; save(); render(); renderInfo(); toast('되살렸어요'); };
-  { const box = $('#viewInfo .info'), hs = [...box.querySelectorAll('h3')]; const nav = document.createElement('div'); nav.className = 'toc'; nav.innerHTML = '<b>바로 가기</b>' + hs.map((h, i) => { h.id = 'ih' + i; return '<button type="button" class="tocb" data-toc="ih' + i + '">' + esc((h.firstChild && h.firstChild.textContent || h.textContent).replace(/\s*\(.*\)\s*$/, '').replace(/\s*\d+\/\d+\s*$/, '').trim()) + '</button>'; }).join(''); box.insertBefore(nav, box.firstChild); nav.onclick = e => { const b = e.target.closest('[data-toc]'); if (!b) return; const t = document.getElementById(b.dataset.toc), d = t.closest('details'); if (d) d.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
+  { const box = $('#viewInfo .info'), hs = [...box.querySelectorAll('h3')]; const nav = document.createElement('div'); nav.className = 'toc'; nav.innerHTML = '<b>바로 가기</b>' + hs.map((h, i) => { h.id = 'ih' + i; return '<button type="button" class="tocb" data-toc="ih' + i + '">' + esc((h.firstChild && h.firstChild.textContent || h.textContent).replace(/\s*\(.*\)\s*$/, '').replace(/\s*\d+\/\d+\s*$/, '').trim()) + '</button>'; }).join(''); box.insertBefore(nav, box.firstChild); infoSearch(box, nav); nav.onclick = e => { const b = e.target.closest('[data-toc]'); if (!b) return; const t = document.getElementById(b.dataset.toc), d = t.closest('details'); if (d) d.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
   $('#resetBtn').onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 전부 지워져요'; return; } S = { edits: {}, added: {}, deleted: {}, choice: {}, photos: {}, plan: {}, memo: {}, done: {}, check: {} }; save(); render(); renderInfo(); toast('초기화했어요'); };
   $('#viewInfo').querySelectorAll('[data-swap]').forEach(b => b.onclick = () => {
     if (b.dataset.swap === 'reset') delete S.order; else { const o = order().slice(); const [x, y] = b.dataset.swap.split(',').map(Number); [o[x], o[y]] = [o[y], o[x]]; S.order = o; }
