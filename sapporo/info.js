@@ -227,5 +227,13 @@ window.INFO_HTML = `
 <dt>면세 되나요?</dt><dd><button type="button" class="sayb" data-say="免税できますか">🔊 멘제이 데키마스카? <span class="muted">(免税できますか)</span></button></dd>
 <dt>봉투 필요 없어요</dt><dd><button type="button" class="sayb" data-say="袋いりません">🔊 후쿠로 이리마센 <span class="muted">(袋いりません)</span></button></dd>
 <dt>해산물 알레르기가 있어요</dt><dd><button type="button" class="sayb" data-say="海産物アレルギーがあります">🔊 카이산부츠 아레루기가 아리마스 <span class="muted">(海産物アレルギーがあります)</span></button></dd>
+<dt>대기 명단에 이름 적으면 돼요?</dt><dd><button type="button" class="sayb" data-say="名前を書けばいいですか">🔊 나마에오 카케바 이이데스카 <span class="muted">(名前を書けばいいですか)</span></button></dd>
+<dt>호텔: 체크인 부탁해요</dt><dd><button type="button" class="sayb" data-say="チェックインをお願いします">🔊 첵쿠인오 오네가이시마스 <span class="muted">(チェックインをお願いします)</span></button></dd>
+<dt>호텔: 짐 맡아 주실 수 있나요?</dt><dd><button type="button" class="sayb" data-say="荷物を預かってもらえますか">🔊 니모츠오 아즈캇테 모라에마스카 <span class="muted">(荷物を預かってもらえますか)</span></button></dd>
+<dt>호텔: 가습기 빌릴 수 있나요? (겨울엔 방이 건조)</dt><dd><button type="button" class="sayb" data-say="加湿器を借りられますか">🔊 카시츠키오 카리라레마스카 <span class="muted">(加湿器を借りられますか)</span></button></dd>
+<dt>호텔: 택시 불러 주세요</dt><dd><button type="button" class="sayb" data-say="タクシーを呼んでください">🔊 타쿠시오 욘데 쿠다사이 <span class="muted">(タクシーを呼んでください)</span></button></dd>
+<dt>호텔: 아침은 몇 시부터예요?</dt><dd><button type="button" class="sayb" data-say="朝食は何時からですか">🔊 쵸쇼쿠와 난지카라 데스카 <span class="muted">(朝食は何時からですか)</span></button></dd>
+<dt>호텔: 와이파이 비밀번호가 뭐예요?</dt><dd><button type="button" class="sayb" data-say="Wi-Fiのパスワードは何ですか">🔊 와이파이노 파스와도와 난데스카 <span class="muted">(Wi-Fiのパスワードは何ですか)</span></button></dd>
+<dt>충전해 주세요 (교통카드)</dt><dd><button type="button" class="sayb" data-say="チャージをお願いします">🔊 챠지오 오네가이시마스 <span class="muted">(チャージをお願いします)</span></button></dd>
 </dl>
 `;
