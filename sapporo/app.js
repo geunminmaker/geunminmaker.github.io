@@ -1086,7 +1086,14 @@ function helloText() {
   const kst = fmt(m);
   return '[삿포로 여행 ' + (cur + 1) + '일차] 한국 시간 ' + kst + ' 기준이에요.\n' + (curIt ? '지금: ' + (curIt.place || curIt.title) + '\n' : '') + (next ? '다음: ' + next.time + ' ' + (next.place || next.title) + '\n' : '오늘 일정은 끝났어요.\n') + (w && w.hi != null ? '오늘 삿포로 날씨 ' + Math.round(w.hi) + '°/' + Math.round(w.lo) + '°\n' : '') + '둘 다 잘 다니고 있어요! - ' + TRIP.people;
 }
-document.addEventListener('click', async e => { if (!e.target.closest('[data-hello]')) return; const t = helloText(); if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (x) { if (x && x.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(t); toast('복사했어요. 카톡에 붙여넣기 하세요'); } catch (x) { openSheet('<h2>안부 문장</h2><p class="muted">길게 눌러 복사하세요.</p><pre class="hello">' + esc(t) + '</pre>'); } });
+function summaryText() {
+  const day = getDay(cur), items = dayItems(day), m = jstMin(), past = jstDate() > day.date;
+  const seen = items.filter(it => ['sight', 'food', 'dessert', 'onsen', 'activity', 'shop'].includes(it.type) && (past || toMin(it.time) <= m));
+  const spent = (S.exp || []).filter(e => e.d === day.date).reduce((a, e) => a + e.jpy, 0), di = ((S.diary || {})[day.id] || {}).text || '';
+  return '[삿포로 여행 ' + (cur + 1) + '일차 정리] ' + day.title + '\n' + (seen.length ? seen.map(it => '· ' + it.time + ' ' + (it.place || it.title).replace(/\s*\(.*$/, '') + (rateAvg(it.id) ? ' ★' + rateAvg(it.id) : '')).join('\n') + '\n' : '') +
+    '걸은 거리(추정) ' + walkEst(items) + (spent ? '\n오늘 쓴 돈 ' + yen(spent) + ' (약 ' + won(spent * rate) + ')' : '') + (di.trim() ? '\n한 줄: ' + di.trim().split('\n')[0] : '') + '\n- ' + TRIP.people;
+}
+document.addEventListener('click', async e => { const hb = e.target.closest('[data-hello]'); if (!hb) return; const t = hb.dataset.hello === 'sum' ? summaryText() : helloText(); if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (x) { if (x && x.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(t); toast('복사했어요. 카톡에 붙여넣기 하세요'); } catch (x) { openSheet('<h2>안부 문장</h2><p class="muted">길게 눌러 복사하세요.</p><pre class="hello">' + esc(t) + '</pre>'); } });
 /* ---------- 내일 준비 (저녁 7시 이후) ---------- */
 function tomorrowHtml(day) {
   const i = TRIP.days.findIndex(x => x.id === day.id), today = jstDate();
@@ -1103,7 +1110,7 @@ function tomorrowHtml(day) {
     (ride ? '<li>첫 이동 ' + esc(ride.time) + ' ' + esc(ride.title) + (ride.ride.fare ? ' (' + esc(ride.ride.fare) + ')' : '') + '</li>' : '') +
     (nd.bring && nd.bring.length ? '<li>챙길 것: ' + nd.bring.slice(0, 4).map(esc).join(', ') + '</li>' : '') +
     '<li>휴대폰·보조배터리 충전, 젖은 신발은 신문지 넣어 말리기</li></ul>' +
-    '<div class="btns"><button type="button" class="btn sm" data-tmr="' + ni + '">내일 일정 보기</button></div></div>';
+    '<div class="btns"><button type="button" class="btn sm" data-tmr="' + ni + '">내일 일정 보기</button>' + (dayBefore ? '' : '<button type="button" class="btn sm" data-hello="sum">오늘 하루 정리 보내기</button>') + '</div></div>';
 }
 function nowCard(day, items) {
   const days = Math.ceil((new Date(TRIP.start + 'T00:00:00Z') - new Date(jstDate() + 'T00:00:00Z')) / 864e5);
