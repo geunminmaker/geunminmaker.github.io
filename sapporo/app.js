@@ -1016,6 +1016,16 @@ document.addEventListener('change', async e => {
   try { const u = await shrink(e.target.files[0], 1400, 0.85); S.docs = S.docs || {}; const old = S.docs[k]; S.docs[k] = u; if (!save()) { if (old) S.docs[k] = old; else delete S.docs[k]; return; } toast('저장했어요'); if (!$('#sheet').hidden) closeSheet(); renderWallet(); } catch (x) { toast('이미지를 읽지 못했어요'); }
 });
 /* 가격표 계산기: 일본 가격표는 세금 별도(税抜·本体価格)인 곳이 많아요 */
+/* 숫자 → 일본어 읽는 소리(한글). 점원이 말하는 금액 알아듣기용 */
+function jaNum(n) {
+  n = Math.floor(n); if (!n) return '제로';
+  const D = ['', '이치', '니', '산', '욘', '고', '로쿠', '나나', '하치', '큐'];
+  const H = { 1: '햐쿠', 3: '산뱌쿠', 6: '롯퍄쿠', 8: '핫퍄쿠' }, T = { 1: '센', 3: '산젠', 8: '핫센' };
+  const four = x => { let r = ''; const th = Math.floor(x / 1000), hu = Math.floor(x / 100) % 10, te = Math.floor(x / 10) % 10, on = x % 10;
+    if (th) r += T[th] || D[th] + '센'; if (hu) r += H[hu] || D[hu] + '햐쿠'; if (te) r += (te === 1 ? '' : D[te]) + '쥬'; if (on) r += D[on]; return r; };
+  const man = Math.floor(n / 10000), rest = n % 10000;
+  return (man ? four(man) + '만' : '') + (rest ? (man ? ' ' : '') + four(rest) : '');
+}
 function priceCalcHtml() {
   return '<div class="box"><h4>가격표 계산기 (세금 포함 얼마?)</h4><p class="muted" style="margin:0 0 8px">가격표에 <b>税抜</b>·<b>本体価格</b>라고 쓰여 있으면 세금 별도예요. 먹을 것(식품·음료, 술 제외)은 8%, 나머지는 10%. 매장 안에서 먹으면 10%.</p>' +
     '<div class="row2"><label class="fld"><span>가격표 금액 (엔)</span><input id="pc_y" inputmode="numeric" placeholder="예: 1980"></label><label class="fld"><span>개수</span><input id="pc_n" inputmode="numeric" value="1"></label></div>' +
@@ -1028,7 +1038,7 @@ function bindPriceCalc() {
     const y = Number(f[0].value.replace(/[^\d.]/g, '')), n = Math.max(1, Number(f[1].value.replace(/[^\d]/g, '')) || 1), t = Number(f[2].value), d = Math.min(100, Number(f[3].value.replace(/[^\d.]/g, '')) || 0);
     if (!y) { $('#pc_out').innerHTML = '<span class="muted">금액을 넣으면 세금 포함 가격과 원화가 나와요.</span>'; return; }
     const base = y * n * (1 - d / 100), inc = Math.floor(base * (1 + t / 100));
-    $('#pc_out').innerHTML = '내는 돈 <b>' + yen(inc) + '</b> · 약 <b>' + won(inc * rate) + '</b>' + (t ? ' <span class="muted">(세금 ' + yen(inc - Math.floor(base)) + ')</span>' : '') + (base >= 5000 && t ? '<br><span class="muted">같은 가게 하루 세전 ¥5,000 이상이면 면세 환급 대상이 될 수 있어요</span>' : '');
+    $('#pc_out').innerHTML = '내는 돈 <b>' + yen(inc) + '</b> · 약 <b>' + won(inc * rate) + '</b>' + '<br><span class="muted">점원은</span> <b>' + jaNum(inc) + '엔</b><span class="muted">이라고 말해요</span> <button type="button" class="sayb" data-say="' + inc + '円">🔊 듣기</button>' + (t ? ' <span class="muted">(세금 ' + yen(inc - Math.floor(base)) + ')</span>' : '') + (base >= 5000 && t ? '<br><span class="muted">같은 가게 하루 세전 ¥5,000 이상이면 면세 환급 대상이 될 수 있어요</span>' : '');
   };
   f.forEach(x => { x.oninput = run; x.onchange = run; }); run();
 }
