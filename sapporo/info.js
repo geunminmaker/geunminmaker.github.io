@@ -299,6 +299,10 @@ window.INFO_HTML = `
 <dt>기다리면 몇 분?</dt><dd><button type="button" class="sayb" data-say="何分くらい待ちますか">🔊 난푼 구라이 마치마스카? <span class="muted">(何分くらい待ちますか)</span></button></dd>
 <dt>이거 주세요</dt><dd><button type="button" class="sayb" data-say="これください">🔊 코레 쿠다사이 <span class="muted">(これください)</span></button></dd>
 <dt>추천 메뉴가 뭐예요?</dt><dd><button type="button" class="sayb" data-say="おすすめは何ですか">🔊 오스스메와 난데스카? <span class="muted">(おすすめは何ですか)</span></button></dd>
+<dt>한국어 메뉴 있어요?</dt><dd><button type="button" class="sayb" data-say="韓国語のメニューはありますか">🔊 칸코쿠고노 메뉴와 아리마스카? <span class="muted">(韓国語のメニューはありますか)</span></button></dd>
+<dt>라스트 오더 몇 시예요?</dt><dd><button type="button" class="sayb" data-say="ラストオーダーは何時ですか">🔊 라스토 오다와 난지데스카? <span class="muted">(ラストオーダーは何時ですか)</span></button></dd>
+<dt>곱빼기 되나요?</dt><dd><button type="button" class="sayb" data-say="大盛りにできますか">🔊 오오모리니 데키마스카? <span class="muted">(大盛りにできますか)</span></button></dd>
+<dt>밥 더 받을 수 있나요?</dt><dd><button type="button" class="sayb" data-say="ご飯のおかわりはできますか">🔊 고항노 오카와리와 데키마스카? <span class="muted">(ご飯のおかわりはできますか)</span></button></dd>
 <dt>계산해 주세요</dt><dd><button type="button" class="sayb" data-say="お会計お願いします">🔊 오카이케 오네가이시마스 <span class="muted">(お会計お願いします)</span></button></dd>
 <dt>카드 되나요?</dt><dd><button type="button" class="sayb" data-say="カード使えますか">🔊 카도 츠카에마스카? <span class="muted">(カード使えますか)</span></button></dd>
 <dt>따로 계산할게요</dt><dd><button type="button" class="sayb" data-say="別々でお願いします">🔊 베츠베츠데 오네가이시마스 <span class="muted">(別々でお願いします)</span></button></dd>
