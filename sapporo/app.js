@@ -305,6 +305,7 @@ function render() {
     if (it.options) chips.push('<span class="chip">후보 ' + it.options.length + '곳</span>');
     if (it.check) chips.push('<span class="chip chk">출발 전 확인</span>');
     if (it.edited) chips.push('<span class="chip mine">내가 수정</span>');
+    if ((S.seat || {})[it.id]) chips.push('<span class="chip ride">🎫 ' + esc(S.seat[it.id]) + '</span>');
     if (S.memo[it.id]) chips.push('<span class="chip">메모</span>');
     const rt = rateAvg(it.id); if (rt) chips.push('<span class="chip star">★ ' + rt + '</span>');
     const ph = S.photos[it.id];
@@ -374,6 +375,7 @@ function detail(id) {
   if (!it.ride && it.lat) h += '<div class="mini" id="miniMap"></div>';
   if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '<button type="button" class="btn" data-compass="' + it.lat + ',' + it.lon + '" data-cname="' + esc(it.place || it.title) + '">방향 화살표</button></div>';
   if (/food|dessert|sight|onsen|activity|shop|hotel/.test(it.type) && !isPlace) { S.rate = S.rate || {}; const rr = S.rate[it.id] || {}; h += '<div class="box"><h4>우리 별점</h4>' + [['g', '근민'], ['h', '호원']].map(([k, n]) => '<div class="stars"><span>' + n + '</span>' + [1, 2, 3, 4, 5].map(v => '<button type="button" class="st' + ((rr[k] || 0) >= v ? ' on' : '') + '" data-rate="' + k + v + '" aria-label="' + n + ' ' + v + '점">★</button>').join('') + '</div>').join('') + '</div>'; }
+  if (/train|bus|flight/.test(it.type) && !isPlace) { const sv = (S.seat || {})[it.id] || ''; h += '<div class="box"><h4>내 좌석</h4><label class="fld"><span>호차·좌석 (예: 3호차 5A·5B)</span><input id="seatIn" maxlength="40" value="' + esc(sv) + '" placeholder="예약하면 적어 두기"></label><p class="muted" style="margin:6px 0 0">일정 목록과 "지금" 카드에 보여요. 예약 번호 같은 개인 정보는 적지 마세요.</p></div>'; }
   h += '<div class="box"><h4>우리 메모</h4><textarea id="memoTxt" class="fld" style="width:100%;min-height:70px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="예약번호, 먹고 싶은 메뉴, 주의할 점…">' + esc(S.memo[it.id] || '') + '</textarea></div>';
   { const mine = (S.exp || []).filter(e => e.iid === it.id), sp = mine.reduce((a, e) => a + e.jpy, 0);
     h += '<div class="box qex"><h4>여기서 쓴 돈' + (sp ? ' <span class="muted">' + yen(sp) + ' · ' + won(sp * rate) + '</span>' : '') + '</h4><form id="qexf" class="qexr"><input id="qx_y" inputmode="numeric" placeholder="엔"' + (it.cost && !sp ? ' value="' + it.cost * 2 + '"' : '') + '><select id="qx_w"><option>근민</option><option>호원</option></select><select id="qx_p"><option value="cash">현금</option><option value="card">카드</option></select><button class="btn">기록</button></form>' + (it.cost ? '<p class="muted" style="margin:4px 0 0">예상 2인 ' + yen(it.cost * 2) + '. 반반 정산으로 지갑 탭에 들어가요</p>' : '<p class="muted" style="margin:4px 0 0">반반 정산으로 지갑 탭 지출 기록에 들어가요</p>') + '</div>'; }
@@ -397,6 +399,7 @@ function detail(id) {
     const ms = $('#mtSet'); if (ms) ms.onclick = () => { const t = $('#mt_t').value, pl = $('#mt_p').value.trim(); if (!t) { toast('만날 시각을 넣어 주세요'); return; } S.meet = { id: it.id, t, p: pl || it.title, d: jstDate() }; save(); closeSheet(); render(); toast(t + ' ' + (pl || '') + '에서 만나요'); };
     const md = $('#mtDel'); if (md) md.onclick = () => { delete S.meet; save(); closeSheet(); render(); };
     const qb = $('#qBtn'); if (qb) qb.onclick = () => { if (S.queue && S.queue.id === it.id) delete S.queue; else S.queue = { id: it.id, t: Date.now(), name: it.place || it.title }; save(); closeSheet(); render(); toast(S.queue ? '타이머 시작! 일정 탭 위에서 볼 수 있어요' : '타이머를 껐어요'); };
+    const si = $('#seatIn'); if (si) si.addEventListener('change', () => { S.seat = S.seat || {}; const v = si.value.trim().slice(0, 40); if (v) S.seat[it.id] = v; else delete S.seat[it.id]; save(); render(); toast(v ? '좌석을 적어 뒀어요' : '좌석을 지웠어요'); });
     const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
     $('#shareBtn').onclick = async () => { const u = location.origin + location.pathname + '#i=' + it.id; try { await navigator.clipboard.writeText(it.title + ' ' + u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { toast(u); } };
     const tx = $('#taxiBtn'); if (tx) tx.onclick = () => openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(it.ja) + '</p><p class="tq">ここへ行ってください。<br>여기로 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(it.ja) + 'へ行ってください">🔊 일본어로 읽어 주기</button></div><p class="muted">' + esc(it.title) + (it.lat ? ' · ' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) : '') + '</p><div class="btns"><button type="button" class="btn" id="taxiBack">돌아가기</button></div></div>', () => { $('#taxiBack').onclick = () => detail(it.id); });
@@ -595,7 +598,7 @@ function renderInfo() {
 }
 
 /* ---------- 공유 링크 (수정 내용만 압축) ---------- */
-const SHARE_KEYS = ['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'order', 'fav', 'check', 'rate', 'bingo', 'gifts'];
+const SHARE_KEYS = ['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'seat', 'order', 'fav', 'check', 'rate', 'bingo', 'gifts'];
 let qrLib = null;
 function loadQr() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
@@ -1368,7 +1371,7 @@ function nowCard(day, items) {
   if (curIt) h += '<b>' + esc(curIt.title) + '</b>';
   if (next) {
     const left = toMin(next.time) - m;
-    h += '<div>다음: <b>' + esc(next.time) + ' ' + esc(next.title) + '</b> · ' + dur(left) + ' 남음</div>';
+    h += '<div>다음: <b>' + esc(next.time) + ' ' + esc(next.title) + '</b> · ' + dur(left) + ' 남음' + ((S.seat || {})[next.id] ? ' · 🎫 ' + esc(S.seat[next.id]) : '') + '</div>';
     if (left >= 75) { const here = meP || (curIt && curIt.lat ? curIt : null); if (here) { const sug = (window.PLACES || []).flatMap(g => g.items).filter(p => p.lat && p.type !== 'hotel').map(p => ({ p, km: distKm(here.lat, here.lon, p.lat, p.lon) })).filter(x => x.km < 1.5 && x.km > 0.12 && (!x.p.hours || (openState(x.p.hours, m, jstDate()) || {}).open)).sort((a, b) => a.km - b.km).slice(0, 3); if (sug.length) h += '<div class="gap">빈 시간 ' + dur(left) + ' · 근처에서 갈 만한 곳: ' + sug.map(x => '<button type="button" class="lnk" data-gap="' + esc(x.p.id) + '">' + esc(x.p.title) + ' (' + (x.km < 1 ? Math.round(x.km * 1000) + 'm' : x.km.toFixed(1) + 'km') + ')</button>').join(', ') + '</div>'; } }
     if (next.ride && next.ride.freq) { const d = nextDeps(next.ride, m, 1)[0]; if (d != null) h += '<div>' + esc(next.ride.line) + ' 다음 출발 약 ' + fmt(d) + ' (' + (d - m) + '분 후, 추정)</div>'; }
     const tgt = next.ride ? { lat: next.ride.to.lat, lon: next.ride.to.lon } : (next.lat ? next : null);
