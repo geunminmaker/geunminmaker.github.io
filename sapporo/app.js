@@ -51,7 +51,7 @@ function dayItems(day) {
     const J = window.JA || {};
     const C = window.COST || {};
     o.cost = it.options ? C[it.id + '#' + (ci ?? 0)] : (C[it.id] ?? C[it.from]);
-    o.ja = it.options ? (J[it.id + '#' + (ci ?? 0)] || J[it.id]) : (J[it.id] || J[it.from] || it.ja);
+    o.ja = (e && e.ja) || (it.options ? (J[it.id + '#' + (ci ?? 0)] || J[it.id]) : (J[it.id] || J[it.from] || it.ja));
     return o;
   });
   return list.sort((a, b) => toMin(a.time) - toMin(b.time));
@@ -324,7 +324,7 @@ function detail(id) {
   if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '</div>';
   h += '<div class="box"><h4>우리 메모</h4><textarea id="memoTxt" class="fld" style="width:100%;min-height:70px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="예약번호, 먹고 싶은 메뉴, 주의할 점…">' + esc(S.memo[it.id] || '') + '</textarea></div>';
   h += '<div class="btns"><button type="button" class="btn" id="shareBtn">이 일정 링크 복사</button></div>';
-  h += '<div class="btns">' + (isPlace ? '<button type="button" class="btn pri" id="addPlBtn">일정에 추가</button>' : '<button type="button" class="btn" id="editBtn">일정 수정</button>') + '<label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
+  h += '<div class="btns">' + (isPlace ? (it.type === 'hotel' ? '<button type="button" class="btn pri" id="hotelBtn">우리 숙소로 정하기</button>' : '') + '<button type="button" class="btn' + (it.type === 'hotel' ? '' : ' pri') + '" id="addPlBtn">일정에 추가</button>' : '<button type="button" class="btn" id="editBtn">일정 수정</button>') + '<label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
   openSheet(h, () => {
     const mm = $('#miniMap');
     if (mm) {
@@ -334,6 +334,7 @@ function detail(id) {
     const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
     $('#shareBtn').onclick = async () => { const u = location.origin + location.pathname + '#i=' + it.id; try { await navigator.clipboard.writeText(it.title + ' ' + u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { toast(u); } };
     const tx = $('#taxiBtn'); if (tx) tx.onclick = () => openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(it.ja) + '</p><p class="tq">ここへ行ってください。<br>여기로 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(it.ja) + 'へ行ってください">🔊 일본어로 읽어 주기</button></div><p class="muted">' + esc(it.title) + (it.lat ? ' · ' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) : '') + '</p><div class="btns"><button type="button" class="btn" id="taxiBack">돌아가기</button></div></div>', () => { $('#taxiBack').onclick = () => detail(it.id); });
+    const hb = $('#hotelBtn'); if (hb) hb.onclick = () => setHotel(raw);
     if (isPlace) $('#addPlBtn').onclick = () => addPlaceForm(raw.id); else $('#editBtn').onclick = () => editForm(day, raw);
     $('#photoIn').onchange = e => addPhoto(it.id, e.target.files[0]);
     const pd = $('#photoDel'); if (pd) pd.onclick = () => { delete S.photos[it.id]; save(); render(); detail(it.id); };
@@ -595,6 +596,13 @@ function renderSaved() {
   $('#viewSaved').innerHTML = '<div class="info"><h2>가 볼 만한 곳</h2><label class="fld"><span>검색</span><input id="plq" type="search" placeholder="예: 라멘, 야경, 오타루" value="' + esc(S.q || '') + '"></label><div class="pfs" role="group" aria-label="걸러 보기">' + PF.map(([k, t]) => '<button type="button" class="pfb' + (pf === k ? ' on' : '') + '" data-pf="' + k + '" aria-pressed="' + (pf === k) + '">' + t + '</button>').join('') + '</div><p class="muted">일정에 없지만 시간이 남거나 날씨가 바뀌면 넣을 후보예요. "지금" 영업 상태는 일본 현재 시각 기준이에요.</p>' + (favs.length ? '<div class="alert note"><b>찜한 곳 ' + favs.length + '개:</b> ' + favs.map(p => esc(p.title)).join(', ') + '</div>' : '') + html + '</div>';
 }
 document.addEventListener('input', e => { if (e.target.id === 'plq') { S.q = e.target.value; const pos = e.target.selectionStart; renderSaved(); const n = $('#plq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
+function setHotel(p) {
+  const loc = { lat: p.lat, lon: p.lon, place: p.title, ja: (window.JA || {})[p.id] };
+  S.edits.d1d = Object.assign({}, S.edits.d1d || {}, loc, { title: '호텔 체크인: ' + p.title });
+  S.edits.d1h = Object.assign({}, S.edits.d1h || {}, loc, { title: '숙소 복귀: ' + p.title });
+  S.edits.d5b = Object.assign({}, S.edits.d5b || {}, loc, { title: '체크아웃: ' + p.title + ' → 삿포로역' });
+  S.hotel = p.id; save(); render(); closeSheet(); toast(p.title + '을(를) 숙소로 정했어요. 1일차·5일차 일정에 반영했어요');
+}
 function addPlaceForm(pid) {
   const p = placeById(pid); if (!p) return;
   openSheet('<h2>일정에 추가</h2><p class="sub">' + esc(p.title) + '</p><form id="apf"><div class="row2"><label class="fld"><span>날짜</span><select id="ap_day">' + TRIP.days.map((_, i) => { const d = getDay(i); return '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + d.date.slice(5).replace('-', '/') + ' (' + dayOf(d.date) + ') ' + esc(d.short || '') + '</option>'; }).join('') + '</select></label><label class="fld"><span>시간</span><input id="ap_time" type="time" value="15:00" required></label></div><div class="btns"><button class="btn pri" type="submit">추가</button></div></form>', () => {

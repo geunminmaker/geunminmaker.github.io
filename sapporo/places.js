@@ -45,6 +45,12 @@ window.PLACES = [
     { id: 'p_kenmary', type: 'sight', title: '켄과 메리의 나무', sub: '비에이 언덕의 포플러 나무 · 택시 권장', lat: 43.6020, lon: 142.4180, wiki: 'ケンとメリーの木', check: true },
     { id: 'p_shikisai', type: 'sight', title: '시키사이노오카 (겨울)', sub: '겨울엔 눈썰매·스노모빌 버기 체험', lat: 43.5240, lon: 142.4440, wiki: '四季彩の丘', check: true }
   ] },
+  { g: '숙소 후보 (삿포로역 근처, 대욕장)', items: [
+    { id: 'h_keihan', type: 'hotel', title: '호텔 게이한 삿포로', sub: 'JR 삿포로역 서쪽 출구 도보 약 4분 · 투숙객 전용 대욕장', desc: '역에서 가깝고 대욕장이 있어서 추운 날 몸 녹이기 좋아요. 조식 포함 1인 ¥5,500~ 안내가 있었어요(시기마다 달라요).', lat: 43.0690, lon: 141.3455, wiki: '札幌駅', check: true },
+    { id: 'h_cross', type: 'hotel', title: '크로스 호텔 삿포로', sub: '역 남쪽 도보 약 5분 · 18층 전망 대욕장', desc: '꼭대기 층 대욕장에서 시내 야경을 보며 목욕할 수 있어요. 오도리 쪽으로 걸어가기도 편해요.', lat: 43.0650, lon: 141.3530, wiki: '札幌駅', check: true },
+    { id: 'h_gracery', type: 'hotel', title: '호텔 그레이스리 삿포로', sub: '역 남쪽 출구 도보 약 1분 · 대욕장 없음(확인 필요)', desc: '역에서 가장 가까운 편. 공항 가는 마지막 날 이동이 제일 편해요. 대욕장은 확인되지 않았어요.', lat: 43.0675, lon: 141.3525, wiki: '札幌駅', check: true },
+    { id: 'h_jrinn', type: 'hotel', title: 'JR 인 삿포로역 남쪽 (JR イン)', sub: '역 도보 약 7분 · 대욕장 · 라운지', desc: '대욕장과 라운지가 있는 비즈니스 호텔. 정확한 지점 이름은 예약 사이트에서 확인하세요.', lat: 43.0640, lon: 141.3500, wiki: '札幌駅', check: true }
+  ] },
   { g: '신치토세 공항', items: [
     { id: 'p_royce', type: 'shop', title: '로이스 초콜릿 월드', sub: '국내선-국제선 연결동 · 공장 견학 창', lat: 42.7895, lon: 141.6815, wiki: 'ロイズコンフェクト', check: true },
     { id: 'p_ramendojo', type: 'food', title: '홋카이도 라멘 도장', sub: '국내선 3층 · 홋카이도 라멘 10곳', lat: 42.7877, lon: 141.6810, wiki: '新千歳空港', hours: { o: '10:00', c: '20:00' }, check: true },
