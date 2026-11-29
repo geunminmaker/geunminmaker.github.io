@@ -94,7 +94,7 @@ function nextDeps(r, fromMin, n) {
 const WX = { 0: '맑음', 1: '대체로 맑음', 2: '구름 조금', 3: '흐림', 45: '안개', 48: '안개', 51: '이슬비', 53: '이슬비', 55: '이슬비', 56: '어는 이슬비', 57: '어는 이슬비', 61: '비', 63: '비', 65: '강한 비', 66: '어는 비', 67: '어는 비', 71: '눈', 73: '눈', 75: '폭설', 77: '싸락눈', 80: '소나기', 81: '소나기', 82: '강한 소나기', 85: '눈보라', 86: '강한 눈보라', 95: '뇌우', 96: '뇌우·우박', 99: '뇌우·우박' };
 const WXI = c => c == null ? '' : c >= 71 && c <= 77 || c === 85 || c === 86 ? '❄' : c >= 51 && c <= 67 || c >= 80 && c <= 82 ? '☂' : c >= 95 ? '⚡' : c <= 1 ? '☀' : '☁';
 const wx = { now: null, days: {}, hours: {} };
-const AREAS = { sapporo: [43.0618, 141.3545], jozankei: [42.968, 141.166], asahikawa: [43.7627, 142.3581], biei: [43.4936, 142.6141] };
+const AREAS = { sapporo: [43.0618, 141.3545], jozankei: [42.968, 141.166], asahikawa: [43.7627, 142.3581], biei: [43.4936, 142.6141], gimhae: [35.1796, 128.9382] };
 function stormOf(d) {
   const r = [];
   if (d.gust >= 17) r.push('순간 최대풍속 ' + d.gust.toFixed(0) + 'm/s');
@@ -253,6 +253,9 @@ function render() {
   else wxHtml = '<div class="wx"><div class="big">❄ ' + nm.hi + '°/' + nm.lo + '°</div><div class="t">' + esc(nm.name) + ' 1월 평년 기온</div><div class="s">실제 예보는 여행 16일 전(1월 7일경)부터 자동으로 떠요.</div>' + wxLinks() + '</div>';
   const hrs = (wx.hours[day.area.key + '|' + day.date] || []).filter(x => x.h >= 6 && x.h <= 23 && x.h % 2 === 0);
   if (hrs.length) wxHtml += '<div class="hrs">' + hrs.map(x => '<div><span>' + x.h + '시</span><b>' + WXI(x.code) + '</b><b>' + Math.round(x.t) + '°</b><span>' + (x.pp ?? '-') + '%</span></div>').join('') + '</div>';
+  if (day.id === 'd1' || day.id === 'd5') { const g = wx.days['gimhae|' + day.date];
+    if (g && g.hi != null) { const gap = w && w.hi != null ? Math.round(g.hi - w.hi) : null;
+      wxHtml += '<div class="wx gimhae"><div class="s"><b>김해(부산) ' + (day.id === 'd1' ? '출발' : '도착') + '</b> ' + WXI(g.code) + ' ' + Math.round(g.hi) + '°/' + Math.round(g.lo) + '° · ' + (WX[g.code] || '') + (gap != null && gap >= 5 ? ' · 삿포로보다 낮 기온이 ' + gap + '° 높아요' : '') + (gap != null && gap >= 3 ? '. ' + (day.id === 'd1' ? '패딩은 들고 타서 신치토세 내리기 전에 입기' : '내리기 전에 패딩·내복 정리해서 가볍게') : '') + '</div></div>'; } }
   let alert = '';
   if (!navigator.onLine) alert += '<div class="alert amb">인터넷이 끊겨 있어요. 저장된 일정은 그대로 보이고, 날씨·지도·사진은 연결되면 다시 불러와요.</div>';
   if (w && w.storm) alert += '<div class="alert red"><b>악천후 예보:</b> ' + esc(w.reasons.join(', ')) + '. ' + (plan === 'B' ? 'Plan B 일정으로 바꿔서 보여주고 있어요.' : 'Plan B로 바꿀 수 있어요.') + ' <button type="button" class="lnk" data-indoor="1">실내 대안 장소 보기</button></div>';
