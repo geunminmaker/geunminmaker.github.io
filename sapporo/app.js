@@ -439,9 +439,17 @@ function toggleMe() {
 }
 
 /* ---------- 정보·설정 탭 ---------- */
+/* 커플 빙고 (3x3) */
+const BINGO = ['눈사람 만들기', '징기스칸 먹기', '청의호수 라이트업 커플 셀카', '펭귄 산책 보기', '온천 다녀오기', '썰매 타기', '모이와산 야경', '편의점 디저트 3개 먹기', '일본어로 주문해 보기'];
+const BINGO_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+function bingoHtml() {
+  const B = S.bingo || {}, n = BINGO_LINES.filter(l => l.every(i => B[i])).length, got = Object.keys(B).length;
+  return '<h3>커플 빙고</h3><p class="muted" style="margin-top:0">여행하면서 해 본 칸을 눌러 채워요. 지금 ' + got + '/9칸 · <b>' + n + '줄 빙고</b>' + (got === 9 ? ' 🎉 올 클리어!' : '') + '</p><div class="bingo">' + BINGO.map((t, i) => '<button type="button" class="bg' + (B[i] ? ' on' : '') + '" data-bingo="' + i + '" aria-pressed="' + !!B[i] + '">' + esc(t) + '</button>').join('') + '</div>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-bingo]'); if (!b) return; S.bingo = S.bingo || {}; const i = b.dataset.bingo; const before = BINGO_LINES.filter(l => l.every(k => S.bingo[k])).length; if (S.bingo[i]) delete S.bingo[i]; else S.bingo[i] = 1; save(); const y = window.scrollY; renderInfo(); window.scrollTo(0, y); const after = BINGO_LINES.filter(l => l.every(k => S.bingo[k])).length; if (after > before) toast('빙고! ' + after + '줄 완성'); });
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
-  $('#viewInfo').innerHTML = '<div class="info">' + checklistHtml() + (window.INFO_HTML || '') +
+  $('#viewInfo').innerHTML = '<div class="info">' + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
@@ -474,7 +482,7 @@ function renderInfo() {
 }
 
 /* ---------- 공유 링크 (수정 내용만 압축) ---------- */
-const SHARE_KEYS = ['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'order', 'fav', 'check', 'rate'];
+const SHARE_KEYS = ['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'order', 'fav', 'check', 'rate', 'bingo'];
 let qrLib = null;
 function loadQr() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
@@ -671,8 +679,23 @@ function placeById(id) { for (const g of (window.PLACES || [])) { const p = g.it
 const PF = [['all', '전체'], ['open', '지금 영업 중'], ['in', '실내 (눈·추위 피하기)'], ['night', '야경·밤'], ['fav', '찜'], ['near', '내 근처']];
 const PF_INDOOR = ['p_clock', 'p_t38', 'p_beer', 'p_shiroi', 'p_factory', 'p_tanuki', 'p_orgel', 'p_kitaichi', 'p_royce', 'p_ramendojo', 'p_cts_onsen', 'p_ramenmura', 'p_norbesa'];
 const PF_IN = p => ['food', 'dessert', 'shop'].includes(p.type) || PF_INDOOR.includes(p.id);
-const PF_NIGHT = ['p_norbesa', 'p_t38', 'p_nikka', 'p_keyaki', 'p_sumire', 'p_otaru', 'p_tanuki', 'p_kani', 'p_beergarden'];
+const PF_NIGHT = ['p_milkmura', 'p_ichigen', 'p_norbesa', 'p_t38', 'p_nikka', 'p_keyaki', 'p_sumire', 'p_otaru', 'p_tanuki', 'p_kani', 'p_beergarden'];
 let meP = null;
+/* 뭐 먹지 룰렛: 지금 영업 중인 곳 우선, 위치를 알면 3km 안쪽 우선 */
+function pickFood(kind, skip) {
+  const nowM = jstMin(), today = jstDate();
+  let all = (window.PLACES || []).flatMap(g => g.items).filter(p => kind === 'dessert' ? p.type === 'dessert' : p.type === 'food');
+  const open = all.filter(p => { const o = openState(p.hours, nowM, today); return !p.hours || (o && o.open); });
+  if (open.length) all = open;
+  if (meP) { const near = all.filter(p => distKm(meP.lat, meP.lon, p.lat, p.lon) < 3); if (near.length) all = near; }
+  if (all.length > 1 && skip) all = all.filter(p => p.id !== skip);
+  const p = all[Math.floor(Math.random() * all.length)]; if (!p) { toast('고를 곳이 없어요'); return; }
+  const os = openState(p.hours, nowM, today), km = meP ? distKm(meP.lat, meP.lon, p.lat, p.lon) : null;
+  openSheet('<div class="pick"><p class="muted">' + (kind === 'dessert' ? '오늘의 디저트는' : '오늘은 여기 어때요?') + ' (후보 ' + all.length + '곳 중)</p><h2>' + esc(p.title) + '</h2><p class="sub">' + esc(p.sub || '') + '</p>' + (os ? '<p class="' + (os.open ? 'ok' : 'no') + '">' + esc(os.txt) + '</p>' : '') + (km != null ? '<p class="muted">지금 위치에서 약 ' + km.toFixed(1) + 'km</p>' : '') + '<div class="btns"><button type="button" class="btn pri" id="pkGo">자세히 보기</button><button type="button" class="btn" id="pkAgain">다시 고르기</button></div></div>', () => {
+    $('#pkGo').onclick = () => detail(p.id); $('#pkAgain').onclick = () => pickFood(kind, p.id);
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) pickFood(b.dataset.pick); });
 function renderSaved() {
   const nowM = jstMin(), today = jstDate();
   const qq = (S.q || '').trim().toLowerCase();
@@ -688,7 +711,7 @@ function renderSaved() {
   }).join('') : ''; }).join('') || '<p class="muted">찾는 곳이 없어요.</p>';
   const favs = Object.keys(S.fav || {}).map(placeById).filter(Boolean);
   const q = (S.q || '').trim().toLowerCase();
-  $('#viewSaved').innerHTML = '<div class="info"><h2>가 볼 만한 곳</h2><label class="fld"><span>검색</span><input id="plq" type="search" placeholder="예: 라멘, 야경, 오타루" value="' + esc(S.q || '') + '"></label><div class="pfs" role="group" aria-label="걸러 보기">' + PF.map(([k, t]) => '<button type="button" class="pfb' + (pf === k ? ' on' : '') + '" data-pf="' + k + '" aria-pressed="' + (pf === k) + '">' + t + '</button>').join('') + '</div><p class="muted">일정에 없지만 시간이 남거나 날씨가 바뀌면 넣을 후보예요. "지금" 영업 상태는 일본 현재 시각 기준이에요.</p>' + (favs.length ? '<div class="alert note"><b>찜한 곳 ' + favs.length + '개:</b> ' + favs.map(p => esc(p.title)).join(', ') + '</div>' : '') + html + '</div>';
+  $('#viewSaved').innerHTML = '<div class="info"><h2>가 볼 만한 곳</h2><label class="fld"><span>검색</span><input id="plq" type="search" placeholder="예: 라멘, 야경, 오타루" value="' + esc(S.q || '') + '"></label><div class="pfs" role="group" aria-label="걸러 보기">' + PF.map(([k, t]) => '<button type="button" class="pfb' + (pf === k ? ' on' : '') + '" data-pf="' + k + '" aria-pressed="' + (pf === k) + '">' + t + '</button>').join('') + '</div><p class="muted">일정에 없지만 시간이 남거나 날씨가 바뀌면 넣을 후보예요. "지금" 영업 상태는 일본 현재 시각 기준이에요.</p><div class="btns"><button type="button" class="btn" data-pick="food">🎲 뭐 먹지? 골라 줘</button><button type="button" class="btn" data-pick="dessert">🍨 디저트 골라 줘</button></div>' + (favs.length ? '<div class="alert note"><b>찜한 곳 ' + favs.length + '개:</b> ' + favs.map(p => esc(p.title)).join(', ') + '</div>' : '') + html + '</div>';
 }
 document.addEventListener('input', e => { if (e.target.id === 'plq') { S.q = e.target.value; const pos = e.target.selectionStart; renderSaved(); const n = $('#plq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
 function setHotel(p) {
