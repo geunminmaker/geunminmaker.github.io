@@ -247,6 +247,7 @@ function render() {
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
   $('#nowSlot').innerHTML = nowCard(day, items);
   const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
+  const er = $('#endRecap'); if (er) er.onclick = printRecap;
   const gc = $('#goCheck'); if (gc) gc.onclick = () => document.querySelector('.tabs [data-view="viewInfo"]').click();
   const cost = items.reduce((a, it) => a + (it.cost || 0), 0) * 2;
   const rides = items.filter(it => it.ride), rideMin = rides.reduce((a, it) => a + (it.ride.min || 0), 0);
@@ -888,6 +889,11 @@ function nowCard(day, items) {
     S.check = S.check || {}; const n = CHECKS.before.items.length, done = CHECKS.before.items.filter((_, i) => S.check['before' + i]).length;
     const left = CHECKS.before.items.filter((_, i) => !S.check['before' + i]).slice(0, 3);
     return '<div class="nowcard"><span class="lbl">출발까지 ' + days + '일</span><b>출발 전 할 일 ' + done + '/' + n + '</b>' + (left.length ? '<div>남은 것: ' + left.map(esc).join(', ') + (n - done > 3 ? ' 외 ' + (n - done - 3) + '개' : '') + '</div>' : '<div>준비 끝! 즐거운 여행 되세요.</div>') + '<button type="button" class="btn sm" id="goCheck" style="margin-top:8px">체크리스트 열기</button></div>';
+  }
+  if (jstDate() > TRIP.end && cur === 0) {
+    const spent = (S.exp || []).reduce((a, e) => a + e.jpy, 0), B = S.bingo || {}, lines = BINGO_LINES.filter(l => l.every(i => B[i])).length;
+    const rated = Object.keys(S.rate || {}).length, pics = Object.keys(S.photos || {}).length + Object.values(S.diary || {}).reduce((a, d) => a + ((d && d.photos) || []).length, 0);
+    return '<div class="nowcard"><span class="lbl">여행 끝, 수고했어요!</span><b>삿포로 4박 5일 다녀온 기록</b><div>쓴 돈 ' + yen(spent) + ' (' + won(spent * rate) + ') · 사진 ' + pics + '장 · 별점 ' + rated + '곳 · 빙고 ' + lines + '줄</div><div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="endRecap">여행 기록 모아 보기·PDF</button></div></div>';
   }
   if (!isTripToday(day)) return '';
   const m = jstMin();
