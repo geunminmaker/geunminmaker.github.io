@@ -46,7 +46,7 @@ function dayItems(day) {
     const ci = S.choice[it.id];
     if (it.options && ci != null && it.options[ci]) {
       const op = it.options[ci];
-      o.place = op.name; o.lat = op.lat; o.lon = op.lon; o.hours = op.hours || o.hours; o.wiki = op.wiki || o.wiki; o.check = op.check;
+      o.place = op.name; o.lat = op.lat; o.lon = op.lon; o.hours = op.hours || o.hours; o.wiki = op.wiki || o.wiki; o.tel = op.tel; o.check = op.check;
     } else if (it.options) { o.place = it.options[0].name; o.hours = it.options[0].hours || o.hours; o.check = it.options[0].check || o.check; }
     const J = window.JA || {};
     const C = window.COST || {};
@@ -333,6 +333,7 @@ function detail(id) {
     h += '<div class="mini" id="miniMap"></div></div>';
   }
   if (it.tips && it.tips.length) h += '<div class="box"><h4>꿀팁</h4><ul class="tips">' + it.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
+  if (it.tel) h += '<div class="btns"><a class="btn" href="tel:' + esc(it.tel.replace(/[^\d+]/g, '')) + '">가게에 전화 ' + esc(it.tel) + '</a></div>';
   if (!it.ride && it.lat) h += '<div class="mini" id="miniMap"></div>';
   if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '</div>';
   if (/food|dessert|sight|onsen|activity|shop|hotel/.test(it.type) && !isPlace) { S.rate = S.rate || {}; const rr = S.rate[it.id] || {}; h += '<div class="box"><h4>우리 별점</h4>' + [['g', '근민'], ['h', '호원']].map(([k, n]) => '<div class="stars"><span>' + n + '</span>' + [1, 2, 3, 4, 5].map(v => '<button type="button" class="st' + ((rr[k] || 0) >= v ? ' on' : '') + '" data-rate="' + k + v + '" aria-label="' + n + ' ' + v + '점">★</button>').join('') + '</div>').join('') + '</div>'; }
@@ -720,9 +721,9 @@ function checkDay(day, items) {
 /* ---------- 찜 후보 장소 ---------- */
 function placeById(id) { for (const g of (window.PLACES || [])) { const p = g.items.find(x => x.id === id); if (p) return Object.assign({ ja: (window.JA || {})[p.id] }, p); } return null; }
 const PF = [['all', '전체'], ['open', '지금 영업 중'], ['in', '실내 (눈·추위 피하기)'], ['night', '야경·밤'], ['fav', '찜'], ['near', '내 근처']];
-const PF_INDOOR = ['p_clock', 'p_t38', 'p_beer', 'p_shiroi', 'p_factory', 'p_tanuki', 'p_orgel', 'p_kitaichi', 'p_royce', 'p_ramendojo', 'p_cts_onsen', 'p_ramenmura', 'p_norbesa'];
+const PF_INDOOR = ['p_tvtower', 'p_clock', 'p_t38', 'p_beer', 'p_shiroi', 'p_factory', 'p_tanuki', 'p_orgel', 'p_kitaichi', 'p_royce', 'p_ramendojo', 'p_cts_onsen', 'p_ramenmura', 'p_norbesa'];
 const PF_IN = p => ['food', 'dessert', 'shop'].includes(p.type) || PF_INDOOR.includes(p.id);
-const PF_NIGHT = ['p_jzlumina', 'p_illumi', 'p_akapla', 'p_nakajima', 'p_milkmura', 'p_ichigen', 'p_norbesa', 'p_t38', 'p_nikka', 'p_keyaki', 'p_sumire', 'p_otaru', 'p_tanuki', 'p_kani', 'p_beergarden'];
+const PF_NIGHT = ['p_tvtower', 'p_jzlumina', 'p_illumi', 'p_akapla', 'p_nakajima', 'p_milkmura', 'p_ichigen', 'p_norbesa', 'p_t38', 'p_nikka', 'p_keyaki', 'p_sumire', 'p_otaru', 'p_tanuki', 'p_kani', 'p_beergarden'];
 let meP = null;
 /* 뭐 먹지 룰렛: 지금 영업 중인 곳 우선, 위치를 알면 3km 안쪽 우선 */
 function pickFood(kind, skip) {
