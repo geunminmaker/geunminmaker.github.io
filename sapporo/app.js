@@ -869,6 +869,7 @@ function checkDay(day, items) {
       if (it.wx.wind && w.gust >= it.wx.wind) out.push({ id: it.id, time: it.time, title: it.title, msg: '돌풍 ' + w.gust.toFixed(0) + 'm/s 예보: ' + it.wx.msg });
       else if (it.wx.snow && w.snow >= it.wx.snow) out.push({ id: it.id, time: it.time, title: it.title, msg: '적설 ' + w.snow.toFixed(0) + 'cm 예보: ' + it.wx.msg });
       else if (it.wx.warm && w.hi >= it.wx.warm) out.push({ id: it.id, time: it.time, title: it.title, msg: '최고 ' + Math.round(w.hi) + '° 예보: ' + it.wx.msg });
+      else if (it.wx.cold != null && w.lo <= it.wx.cold) out.push({ id: it.id, time: it.time, title: it.title, msg: '최저 ' + Math.round(w.lo) + '° 예보: ' + (it.wx.cmsg || it.wx.msg) });
     }
   });
   return out;
