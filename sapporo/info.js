@@ -184,11 +184,18 @@ window.INFO_HTML = `
 
 <h3>비상 연락처</h3>
 <dl class="kv">
-<dt>경찰</dt><dd>110</dd>
-<dt>구급·화재</dt><dd>119</dd>
-<dt>주삿포로 대한민국 총영사관</dt><dd>011-218-0288 (삿포로시 주오구 기타3조 니시21)</dd>
-<dt>영사콜센터 (24시간)</dt><dd>+82-2-3210-0404</dd>
-<dt>일본 관광 안내 (JNTO)</dt><dd>050-3816-2787 (24시간, 한국어 가능)</dd>
+<dt>경찰</dt><dd><a class="tel" href="tel:110">110 전화</a></dd>
+<dt>구급·화재</dt><dd><a class="tel" href="tel:119">119 전화</a></dd>
+<dt>주삿포로 대한민국 총영사관</dt><dd><a class="tel" href="tel:0112180288">011-218-0288</a> (삿포로시 주오구 기타3조 니시21)</dd>
+<dt>영사콜센터 (24시간)</dt><dd><a class="tel" href="tel:+82232100404">+82-2-3210-0404</a></dd>
+<dt>일본 관광 안내 (JNTO)</dt><dd><a class="tel" href="tel:05038162787">050-3816-2787</a> (24시간, 한국어 가능)</dd>
+</dl>
+<p class="muted">번호를 누르면 바로 전화가 걸려요. 119에 전화하면 먼저 "火事ですか、救急ですか?(화재예요, 구급이에요?)"라고 물어요.</p>
+<dl class="kv">
+<dt>구급이에요</dt><dd><button type="button" class="sayb" data-say="救急です。">🔊 큐큐데스 <span class="muted">(救急です)</span></button></dd>
+<dt>구급차를 불러 주세요</dt><dd><button type="button" class="sayb" data-say="救急車を呼んでください。">🔊 큐큐샤오 욘데 쿠다사이 <span class="muted">(救急車を呼んでください)</span></button></dd>
+<dt>한국인 관광객이에요</dt><dd><button type="button" class="sayb" data-say="韓国人の観光客です。">🔊 칸코쿠진노 칸코캬쿠데스 <span class="muted">(韓国人の観光客です)</span></button></dd>
+<dt>일본어를 못해요</dt><dd><button type="button" class="sayb" data-say="日本語が話せません。">🔊 니혼고가 하나세마셍 <span class="muted">(日本語が話せません)</span></button></dd>
 </dl>
 
 <h3>1월 삿포로 준비물</h3>
