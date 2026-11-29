@@ -197,3 +197,21 @@ ul.tips li{margin:4px 0}
 .issues li{margin:4px 0}
 .lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-weight:700;cursor:pointer}
 .okline{font-size:13px;color:var(--jr);margin:8px 0 0}
+.diary textarea{width:100%;min-height:90px;font:16px/1.5 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:8px}
+.gp{padding:0;border:0;background:none;cursor:pointer;aspect-ratio:1;border-radius:8px;overflow:hidden}
+.gp img{width:100%;height:100%;object-fit:cover;display:block}
+.gadd{display:grid;place-items:center;aspect-ratio:1;border:2px dashed var(--line);border-radius:8px;color:var(--mut);cursor:pointer;font-size:14px}
+#printArea{display:none}
+@media print{
+body{padding:0;background:#fff;color:#000}
+body>*:not(#printArea){display:none!important}
+#printArea{display:block;font-size:12px}
+#printArea h1{font-size:20px;margin:0 0 4px}
+#printArea h2{font-size:15px;margin:14px 0 4px;border-bottom:2px solid #00965a;padding-bottom:2px}
+#printArea table{width:100%;border-collapse:collapse}
+#printArea td{border-bottom:1px solid #ddd;padding:3px 4px;vertical-align:top}
+#printArea .pt{width:46px;font-weight:700}
+#printArea span{color:#555}
+.pday{break-inside:avoid}
+}
