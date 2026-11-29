@@ -726,6 +726,9 @@ function pickFood(kind, skip) {
   });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) pickFood(b.dataset.pick); });
+/* 내 근처 찾기: 구글 지도 검색 (휴대폰 위치 기준) */
+const NEARBY = [['편의점', 'コンビニ'], ['드럭스토어', 'ドラッグストア'], ['세븐은행 ATM', 'セブン銀行 ATM'], ['코인 로커', 'コインロッカー'], ['화장실', 'トイレ'], ['라멘', 'ラーメン'], ['카페', 'カフェ'], ['지하철역', '地下鉄 駅']];
+function nearbyHtml() { return '<div class="box"><h4>내 근처 찾기 (구글 지도)</h4><div class="pfs">' + NEARBY.map(([k, q]) => '<a class="pfb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + (meP ? '' : ' ' + ({ sapporo: '札幌', jozankei: '定山渓', asahikawa: '旭川', biei: '美瑛' }[getDay(cur).area.key] || '札幌'))) + '">' + k + '</a>').join('') + '</div><p class="muted" style="margin:6px 0 0;font-size:13px">구글 지도가 휴대폰 위치 주변을 찾아 줘요.</p></div>'; }
 function renderSaved() {
   const nowM = jstMin(), today = jstDate();
   const qq = (S.q || '').trim().toLowerCase();
@@ -741,7 +744,7 @@ function renderSaved() {
   }).join('') : ''; }).join('') || '<p class="muted">찾는 곳이 없어요.</p>';
   const favs = Object.keys(S.fav || {}).map(placeById).filter(Boolean);
   const q = (S.q || '').trim().toLowerCase();
-  $('#viewSaved').innerHTML = '<div class="info"><h2>가 볼 만한 곳</h2><label class="fld"><span>검색</span><input id="plq" type="search" placeholder="예: 라멘, 야경, 오타루" value="' + esc(S.q || '') + '"></label><div class="pfs" role="group" aria-label="걸러 보기">' + PF.map(([k, t]) => '<button type="button" class="pfb' + (pf === k ? ' on' : '') + '" data-pf="' + k + '" aria-pressed="' + (pf === k) + '">' + t + '</button>').join('') + '</div><p class="muted">일정에 없지만 시간이 남거나 날씨가 바뀌면 넣을 후보예요. "지금" 영업 상태는 일본 현재 시각 기준이에요.</p><div class="btns"><button type="button" class="btn" data-pick="food">🎲 뭐 먹지? 골라 줘</button><button type="button" class="btn" data-pick="dessert">🍨 디저트 골라 줘</button></div>' + (favs.length ? '<div class="alert note"><b>찜한 곳 ' + favs.length + '개:</b> ' + favs.map(p => esc(p.title)).join(', ') + '</div>' : '') + html + '</div>';
+  $('#viewSaved').innerHTML = '<div class="info"><h2>가 볼 만한 곳</h2><label class="fld"><span>검색</span><input id="plq" type="search" placeholder="예: 라멘, 야경, 오타루" value="' + esc(S.q || '') + '"></label><div class="pfs" role="group" aria-label="걸러 보기">' + PF.map(([k, t]) => '<button type="button" class="pfb' + (pf === k ? ' on' : '') + '" data-pf="' + k + '" aria-pressed="' + (pf === k) + '">' + t + '</button>').join('') + '</div><p class="muted">일정에 없지만 시간이 남거나 날씨가 바뀌면 넣을 후보예요. "지금" 영업 상태는 일본 현재 시각 기준이에요.</p>' + nearbyHtml() + '<div class="btns"><button type="button" class="btn" data-pick="food">🎲 뭐 먹지? 골라 줘</button><button type="button" class="btn" data-pick="dessert">🍨 디저트 골라 줘</button></div>' + (favs.length ? '<div class="alert note"><b>찜한 곳 ' + favs.length + '개:</b> ' + favs.map(p => esc(p.title)).join(', ') + '</div>' : '') + html + '</div>';
 }
 document.addEventListener('input', e => { if (e.target.id === 'plq') { S.q = e.target.value; const pos = e.target.selectionStart; renderSaved(); const n = $('#plq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
 function setHotel(p) {
