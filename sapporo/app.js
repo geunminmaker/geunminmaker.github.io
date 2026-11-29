@@ -507,6 +507,7 @@ function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
   $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + (window.INFO_HTML || '') + foodHtml() + uiHtml() +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 사진·일기·지출은 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
+    storeHtml() +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
     passBox() +
@@ -525,6 +526,7 @@ function renderInfo() {
   $('#expBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-일정-' + jstDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    S.lastBackup = Date.now(); save(); setTimeout(renderInfo, 300);
   };
   $('#impIn').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || typeof j !== 'object' || !j.edits) throw 0; S = Object.assign(S, j); save(); render(); renderInfo(); toast('가져왔어요'); }).catch(() => toast('이 앱에서 내보낸 파일이 아니에요')); };
   $('#undelBtn').onclick = () => { S.deleted = {}; save(); render(); renderInfo(); toast('되살렸어요'); };
@@ -891,6 +893,17 @@ function renderWallet() {
   $('#viewWallet').querySelectorAll('[data-exdel]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '삭제?'; return; } S.exp = (S.exp || []).filter(e => e.id !== b.dataset.exdel); save(); renderWallet(); });
 }
 
+/* ---------- 저장 공간 ---------- */
+function storeHtml() {
+  let len = 0; try { len = (localStorage.getItem(KEY) || '').length; } catch (e) {}
+  const lim = 5e6, pct = Math.min(100, len / lim * 100), mb = (len / 1e6).toFixed(1);
+  const nPh = Object.keys(S.photos || {}).length, nDoc = Object.keys(S.docs || {}).length;
+  const lb = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) : null;
+  return '<div class="box store"><h4>이 휴대폰 저장 공간</h4><div class="bar"><span>사용</span><i style="width:' + pct.toFixed(1) + '%' + (pct > 80 ? ';background:var(--red)' : '') + '"></i><b>' + Math.round(pct) + '%</b></div>' +
+    '<p class="muted" style="margin:6px 0 0">약 ' + mb + 'MB / 5MB · 일정 사진 ' + nPh + '장' + (nDoc ? ' · 캡처 ' + nDoc + '장' : '') + '. 사진이 많아지면 꽉 찰 수 있어요. 80%가 넘으면 파일로 내보내고 오래된 사진을 지워 주세요.</p>' +
+    '<p style="margin:6px 0 0">' + (lb == null ? '<b>아직 백업한 적이 없어요.</b> 아래 "내보내기"로 파일을 한 번 저장해 두세요.' : '마지막 백업: ' + (lb === 0 ? '오늘' : lb + '일 전')) + '</p></div>';
+}
+
 /* ---------- 줄 서기 타이머 ---------- */
 function queueHtml() {
   const q = S.queue; if (!q) return '';
@@ -1146,6 +1159,7 @@ try { const m = location.hash.match(/^#i=([\w-]+)$/); if (m) { const f = findIte
 loadRate().then(render);
 checkShareLink();
 loadWeather();
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 setInterval(() => { renderTop(); if ($('#sheet').hidden) render(); notifyTick(); }, 30e3);
 setInterval(loadWeather, 30 * 60e3);
 addEventListener('online', () => { loadWeather(); render(); }); addEventListener('offline', render);
