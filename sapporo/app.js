@@ -243,6 +243,7 @@ function render() {
   let nowIdx = -1;
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
   $('#nowSlot').innerHTML = nowCard(day, items);
+  const gc = $('#goCheck'); if (gc) gc.onclick = () => document.querySelector('.tabs [data-view="viewInfo"]').click();
   const cost = items.reduce((a, it) => a + (it.cost || 0), 0) * 2;
   const rides = items.filter(it => it.ride), rideMin = rides.reduce((a, it) => a + (it.ride.min || 0), 0);
   const ss = w && w.sunset ? w.sunset : '16:40경';
@@ -598,6 +599,12 @@ function checklistHtml() {
 
 /* ---------- 지금 카드 (여행 당일) ---------- */
 function nowCard(day, items) {
+  const days = Math.ceil((new Date(TRIP.start + 'T00:00:00Z') - new Date(jstDate() + 'T00:00:00Z')) / 864e5);
+  if (days > 0 && cur === 0) {
+    S.check = S.check || {}; const n = CHECKS.before.items.length, done = CHECKS.before.items.filter((_, i) => S.check['before' + i]).length;
+    const left = CHECKS.before.items.filter((_, i) => !S.check['before' + i]).slice(0, 3);
+    return '<div class="nowcard"><span class="lbl">출발까지 ' + days + '일</span><b>출발 전 할 일 ' + done + '/' + n + '</b>' + (left.length ? '<div>남은 것: ' + left.map(esc).join(', ') + (n - done > 3 ? ' 외 ' + (n - done - 3) + '개' : '') + '</div>' : '<div>준비 끝! 즐거운 여행 되세요.</div>') + '<button type="button" class="btn sm" id="goCheck" style="margin-top:8px">체크리스트 열기</button></div>';
+  }
   if (!isTripToday(day)) return '';
   const m = jstMin();
   const next = items.find(it => toMin(it.time) > m);
@@ -627,7 +634,7 @@ $('#addBtn').onclick = () => editForm(getDay(cur), null);
 $('#scrim').onclick = closeSheet; $('#sheetClose').onclick = closeSheet;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tabs button').forEach(x => { x.classList.toggle('on', x === b); if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== b.dataset.view; });
   if (b.dataset.view === 'viewMap') renderMap();
   if (b.dataset.view === 'viewInfo') renderInfo();
@@ -646,5 +653,10 @@ loadWeather();
 setInterval(() => { renderTop(); if ($('#sheet').hidden) render(); }, 30e3);
 setInterval(loadWeather, 30 * 60e3);
 addEventListener('online', () => { loadWeather(); render(); }); addEventListener('offline', render);
-if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => { const nw = reg.installing; if (!nw) return; nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) { const t = document.createElement('button'); t.type = 'button'; t.className = 'upd'; t.textContent = '새 버전이 있어요. 눌러서 새로고침'; t.onclick = () => location.reload(); document.body.appendChild(t); } }); });
+    setInterval(() => reg.update().catch(() => {}), 60 * 60e3);
+  }).catch(() => {});
+}
 }
