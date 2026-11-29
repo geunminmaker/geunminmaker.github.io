@@ -1503,6 +1503,8 @@ function nowCard(day, items) {
   const next = items.find(it => toMin(it.time) > m);
   const curIt = items.filter(it => toMin(it.time) <= m).pop();
   let h = '<div class="nowcard"><span class="lbl">지금 ' + fmt(m) + '</span>';
+  { const fl = jstDate() === TRIP.start ? { t: 14 * 60 + 10, n: 'ZE951 김해 출발', ck: 'Visit Japan Web QR·여권 챙겼는지' } : jstDate() === TRIP.end ? { t: 12 * 60 + 30, n: 'BX524 신치토세 출발', ck: '체크인 카운터는 출발 1시간 전(11:30)에 닫혀요' } : null;
+    if (fl && m < fl.t) { const l = fl.t - m; h += '<div class="flcd"><b>✈ ' + fl.n + '까지 ' + dur(l) + '</b><span>' + esc(fl.ck) + (jstDate() === TRIP.end && m < 11 * 60 + 30 ? ' · 마감까지 ' + dur(11 * 60 + 30 - m) : '') + '</span></div>'; } }
   if (curIt) h += '<b>' + esc(curIt.title) + '</b>';
   if (next) {
     const left = toMin(next.time) - m;
