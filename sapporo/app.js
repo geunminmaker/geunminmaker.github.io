@@ -491,7 +491,8 @@ function shrink(file, max, q) {
 }
 function renderDiary(day) {
   S.diary = S.diary || {}; const d = S.diary[day.id] || { text: '', photos: [] };
-  $('#diarySlot').innerHTML = '<div class="box diary"><h4>오늘의 기록</h4><textarea id="diaryTxt" placeholder="오늘 좋았던 것, 맛있었던 것, 다음에 또 오고 싶은 곳…">' + esc(d.text || '') + '</textarea><div class="gal">' + (d.photos || []).map((p, i) => '<button type="button" class="gp" data-gp="' + i + '"><img alt="" src="' + esc(p) + '"></button>').join('') + '<label class="gadd">+ 사진<input type="file" accept="image/*" multiple id="diaryIn" hidden></label></div><p class="muted" style="font-size:13px;margin:6px 0 0">이 휴대폰에만 저장돼요. 사진은 작게 줄여서 저장해요.</p></div>';
+  $('#diarySlot').innerHTML = '<div class="box diary"><h4>오늘의 기록</h4><textarea id="diaryTxt" placeholder="오늘 좋았던 것, 맛있었던 것, 다음에 또 오고 싶은 곳…">' + esc(d.text || '') + '</textarea><div class="gal">' + (d.photos || []).map((p, i) => '<button type="button" class="gp" data-gp="' + i + '"><img alt="" src="' + esc(p) + '"></button>').join('') + '<label class="gadd">+ 사진<input type="file" accept="image/*" multiple id="diaryIn" hidden></label></div><p class="muted" style="font-size:13px;margin:6px 0 0">이 휴대폰에만 저장돼요. 사진은 작게 줄여서 저장해요.</p><div class="btns"><button type="button" class="btn sm" id="recapBtn">여행 기록 모아 인쇄·PDF (5일 전체)</button></div></div>';
+  $('#recapBtn').onclick = printRecap;
   $('#diaryTxt').onchange = e => { d.text = e.target.value; S.diary[day.id] = d; save(); };
   $('#diaryIn').onchange = async e => {
     for (const f of e.target.files) { try { (d.photos = d.photos || []).push(await shrink(f, 700, 0.65)); } catch (x) {} }
@@ -548,6 +549,20 @@ function saveIcs() {
   const blob = new Blob([makeIcs()], { type: 'text/calendar;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-trip.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('캘린더 파일을 저장했어요');
+}
+function printRecap() {
+  S.diary = S.diary || {}; S.photos = S.photos || {}; S.memo = S.memo || {};
+  const html = TRIP.days.map((_, i) => {
+    const d = getDay(i), its = dayItems(d), di = S.diary[d.id] || {};
+    const spent = (S.exp || []).filter(e => e.d === d.date).reduce((a, e) => a + e.jpy, 0);
+    const pics = its.filter(it => S.photos[it.id]).map(it => '<figure><img alt="" src="' + esc(S.photos[it.id]) + '"><figcaption>' + esc(it.time + ' ' + it.title) + '</figcaption></figure>').concat((di.photos || []).map(src => '<figure><img alt="" src="' + esc(src) + '"></figure>')).join('');
+    const memos = its.filter(it => S.memo[it.id]).map(it => '<li><b>' + esc(it.title) + '</b> ' + esc(S.memo[it.id]) + '</li>').join('');
+    return '<section class="pday"><h2>' + (i + 1) + '일차 · ' + esc(d.date.replace(/-/g, '.')) + ' (' + dayOf(d.date) + ') ' + esc(d.title) + '</h2><p class="route">' + its.map(it => esc(it.place || it.title)).join(' → ') + '</p>' + (di.text ? '<p class="diaryp">' + esc(di.text) + '</p>' : '') + (memos ? '<ul>' + memos + '</ul>' : '') + (pics ? '<div class="pgal">' + pics + '</div>' : '') + (spent ? '<p><span>이 날 쓴 돈 ' + yen(spent) + ' (' + won(spent * rate) + ')</span></p>' : '') + '</section>';
+  }).join('');
+  const ate = (CHECKS.eat ? CHECKS.eat.items.filter((_, i) => S.check && S.check['eat' + i]) : []);
+  let pa = $('#printArea'); if (!pa) { pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
+  pa.innerHTML = '<h1>' + esc(TRIP.title) + ' 여행 기록 · ' + esc(TRIP.people) + '</h1><p>2027.1.23(토) ~ 1.27(수)</p>' + html + (ate.length ? '<h2>먹어 본 것 ' + ate.length + '가지</h2><p>' + ate.map(esc).join(' · ') + '</p>' : '');
+  try { window.print(); } catch (e) { toast('인쇄를 지원하지 않는 화면이에요'); }
 }
 function printPlan() {
   const html = TRIP.days.map((_, i) => { const d = getDay(i); const its = dayItems(d); return '<section class="pday"><h2>' + (i + 1) + '일차 · ' + esc(d.date.replace(/-/g, '.')) + ' (' + dayOf(d.date) + ') ' + esc(d.title) + '</h2><table><tbody>' + its.map(it => '<tr><td class="pt">' + esc(it.time) + '</td><td><b>' + esc(it.title) + '</b>' + (it.place ? ' · ' + esc(it.place) : '') + (it.sub ? '<br><span>' + esc(it.sub) + '</span>' : '') + (it.ja ? '<br><span>' + esc(it.ja) + '</span>' : '') + (S.memo[it.id] ? '<br><i>메모: ' + esc(S.memo[it.id]) + '</i>' : '') + '</td></tr>').join('') + '</tbody></table></section>'; }).join('');
