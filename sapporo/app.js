@@ -425,7 +425,12 @@ function detail(id) {
     const si = $('#seatIn'); if (si) si.addEventListener('change', () => { S.seat = S.seat || {}; const v = si.value.trim().slice(0, 40); if (v) S.seat[it.id] = v; else delete S.seat[it.id]; save(); render(); toast(v ? '좌석을 적어 뒀어요' : '좌석을 지웠어요'); });
     const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
     $('#shareBtn').onclick = async () => { const u = location.origin + location.pathname + '#i=' + it.id; try { await navigator.clipboard.writeText(it.title + ' ' + u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { toast(u); } };
-    const tx = $('#taxiBtn'); if (tx) tx.onclick = () => openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(it.ja) + '</p><p class="tq">ここへ行ってください。<br>여기로 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(it.ja) + 'へ行ってください">🔊 일본어로 읽어 주기</button></div><p class="muted">' + esc(it.title) + (it.lat ? ' · ' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) : '') + '</p><div class="btns"><button type="button" class="btn" id="taxiBack">돌아가기</button></div></div>', () => { $('#taxiBack').onclick = () => detail(it.id); });
+    const tx = $('#taxiBtn'); if (tx) tx.onclick = () => openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(it.ja) + '</p><p class="tq">ここへ行ってください。<br>여기로 가 주세요.</p><div class="btns"><button type="button" class="btn" id="taxiSay" data-say="' + esc(it.ja) + 'へ行ってください">🔊 일본어로 읽어 주기</button><button type="button" class="btn" id="taxiAsk">길 묻기로 바꾸기</button></div><p class="muted">' + esc(it.title) + (it.lat ? ' · ' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) : '') + '</p><div class="btns"><button type="button" class="btn" id="taxiBack">돌아가기</button></div></div>', () => { $('#taxiBack').onclick = () => detail(it.id);
+      let ask = false; $('#taxiAsk').onclick = () => { ask = !ask; const q = $('.taxi .tq'), sb = $('#taxiSay');
+        q.innerHTML = ask ? 'ここに行きたいです。<br>どう行けばいいですか？<br>歩いて行けますか？<br><span style="font-size:.7em">여기 가고 싶어요. 어떻게 가요? 걸어서 갈 수 있어요?</span>' : 'ここへ行ってください。<br>여기로 가 주세요.';
+        sb.dataset.say = ask ? it.ja + 'に行きたいです。どう行けばいいですか' : it.ja + 'へ行ってください';
+        $('.taxi > p.muted').textContent = ask ? '일본어 화면이에요. 길 가는 분이나 역무원께 보여 주세요.' : '일본어 화면이에요. 기사님께 보여 주세요.';
+        $('#taxiAsk').textContent = ask ? '택시용으로 바꾸기' : '길 묻기로 바꾸기'; }; });
     const hb = $('#hotelBtn'); if (hb) hb.onclick = () => setHotel(raw);
     if (isPlace) $('#addPlBtn').onclick = () => addPlaceForm(raw.id); else $('#editBtn').onclick = () => editForm(day, raw);
     $('#photoIn').onchange = e => addPhoto(it.id, e.target.files[0]);
@@ -1239,7 +1244,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#talkBtn')) { let i; do { i = Math.floor(Math.random() * TALK.length); } while (TALK.length > 1 && i === talkHtml.last); talkHtml.last = i; $('#talkQ').textContent = TALK[i]; }
   if (e.target.closest('#wordBtn')) { const i = Math.floor(Math.random() * WORDS.length); talkHtml.w = i; $('#wordQ').textContent = WORDS[i][0]; const a = $('#wordA'); a.hidden = true; a.textContent = WORDS[i][1] + ' (' + WORDS[i][2] + ')'; }
   if (e.target.closest('#prPlay')) { if (talkHtml.p == null || talkHtml.pDone) { talkHtml.p = newPrice(); talkHtml.pDone = false; $('#prA').textContent = ''; $('#prQ').value = ''; } sayJa(talkHtml.p + '円'); }
-  if (e.target.closest('#prChk')) { const p = talkHtml.p, a = $('#prA'); if (p == null) { a.textContent = '먼저 "듣기"를 눌러요'; return; } const v = Number($('#prQ').value.replace(/[^\d]/g, '')); talkHtml.pDone = true; a.innerHTML = (v === p ? '✅ 정답! ' : '❌ 정답은 ') + '<b>' + yen(p) + '</b> · ' + jaYomi(p) + ' <span class="muted">(다시 "듣기"를 누르면 새 문제)</span>'; }
+  if (e.target.closest('#prChk')) { const p = talkHtml.p, a = $('#prA'); if (p == null) { a.textContent = '먼저 "듣기"를 눌러요'; return; } const v = Number($('#prQ').value.replace(/[^\d]/g, '')); talkHtml.pDone = true; a.innerHTML = (v === p ? '✅ 정답! ' : '❌ 정답은 ') + '<b>' + yen(p) + '</b> · ' + jaYomi(p) + ' (' + jaNum(p) + '엔) <span class="muted">(다시 "듣기"를 누르면 새 문제)</span>'; }
   if (e.target.closest('#wordAns')) { const a = $('#wordA'); if (talkHtml.w == null) return; a.hidden = false; }
 });
 
