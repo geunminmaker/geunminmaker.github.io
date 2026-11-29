@@ -271,6 +271,7 @@ function render() {
     if (it.check) chips.push('<span class="chip chk">출발 전 확인</span>');
     if (it.edited) chips.push('<span class="chip mine">내가 수정</span>');
     if (S.memo[it.id]) chips.push('<span class="chip">메모</span>');
+    const rt = rateAvg(it.id); if (rt) chips.push('<span class="chip star">★ ' + rt + '</span>');
     const ph = S.photos[it.id];
     const cls = ['it', i === nowIdx ? 'now' : '', today && i < nowIdx ? 'done' : '', it.isAlt ? (it.isAlt === 'Plan B' ? 'alt' : 'alt var') : ''].join(' ');
     return '<li class="' + cls + '" style="--c:' + T.c + '" data-id="' + esc(it.id) + '" tabindex="0"><div class="tm">' + esc(it.time) + '</div><div class="rail"><span class="dot"></span></div><div class="bd"><div class="kind">' + esc(T.k) + (it.isAlt ? ' · ' + esc(it.isAlt) : '') + (i === nowIdx ? ' · 지금' : '') + '</div><h3>' + esc(it.title) + '</h3>' + (it.place ? '<div class="sub">' + esc(it.place) + '</div>' : it.sub ? '<div class="sub">' + esc(it.sub) + '</div>' : '') + (chips.length ? '<div class="chips">' + chips.join('') + '</div>' : '') + (ph ? '<img class="thumb" alt="" src="' + esc(ph) + '">' : '') + '</div></li>';
@@ -324,6 +325,7 @@ function detail(id) {
   if (it.tips && it.tips.length) h += '<div class="box"><h4>꿀팁</h4><ul class="tips">' + it.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
   if (!it.ride && it.lat) h += '<div class="mini" id="miniMap"></div>';
   if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '</div>';
+  if (/food|dessert|sight|onsen|activity|shop|hotel/.test(it.type) && !isPlace) { S.rate = S.rate || {}; const rr = S.rate[it.id] || {}; h += '<div class="box"><h4>우리 별점</h4>' + [['g', '근민'], ['h', '호원']].map(([k, n]) => '<div class="stars"><span>' + n + '</span>' + [1, 2, 3, 4, 5].map(v => '<button type="button" class="st' + ((rr[k] || 0) >= v ? ' on' : '') + '" data-rate="' + k + v + '" aria-label="' + n + ' ' + v + '점">★</button>').join('') + '</div>').join('') + '</div>'; }
   h += '<div class="box"><h4>우리 메모</h4><textarea id="memoTxt" class="fld" style="width:100%;min-height:70px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="예약번호, 먹고 싶은 메뉴, 주의할 점…">' + esc(S.memo[it.id] || '') + '</textarea></div>';
   h += '<div class="btns"><button type="button" class="btn" id="shareBtn">이 일정 링크 복사</button></div>';
   h += '<div class="btns">' + (isPlace ? (it.type === 'hotel' ? '<button type="button" class="btn pri" id="hotelBtn">우리 숙소로 정하기</button>' : '') + '<button type="button" class="btn' + (it.type === 'hotel' ? '' : ' pri') + '" id="addPlBtn">일정에 추가</button>' : '<button type="button" class="btn" id="editBtn">일정 수정</button>') + '<label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
@@ -333,6 +335,7 @@ function detail(id) {
       const pts = it.ride ? [{ lat: it.ride.from.lat, lon: it.ride.from.lon, n: '출', label: it.ride.from.name }, { lat: it.ride.to.lat, lon: it.ride.to.lon, n: '도', label: it.ride.to.name, c: '#d93a2b' }] : [{ lat: it.lat, lon: it.lon, n: '●', label: it.place || it.title }];
       makeMap(mm, pts, !!it.ride).then(m => { sheetMap = m; }).catch(() => { mm.outerHTML = '<p class="nomap">지도를 불러오지 못했어요. 인터넷이 연결되면 다시 열어 주세요.</p>'; });
     }
+    $('#sheetBody').querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { const k = b.dataset.rate[0], v = Number(b.dataset.rate.slice(1)); S.rate = S.rate || {}; const r = S.rate[it.id] = S.rate[it.id] || {}; if (r[k] === v) delete r[k]; else r[k] = v; if (!r.g && !r.h) delete S.rate[it.id]; save(); render(); detail(it.id); });
     const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
     $('#shareBtn').onclick = async () => { const u = location.origin + location.pathname + '#i=' + it.id; try { await navigator.clipboard.writeText(it.title + ' ' + u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { toast(u); } };
     const tx = $('#taxiBtn'); if (tx) tx.onclick = () => openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(it.ja) + '</p><p class="tq">ここへ行ってください。<br>여기로 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(it.ja) + 'へ行ってください">🔊 일본어로 읽어 주기</button></div><p class="muted">' + esc(it.title) + (it.lat ? ' · ' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) : '') + '</p><div class="btns"><button type="button" class="btn" id="taxiBack">돌아가기</button></div></div>', () => { $('#taxiBack').onclick = () => detail(it.id); });
@@ -470,7 +473,7 @@ function renderInfo() {
 }
 
 /* ---------- 공유 링크 (수정 내용만 압축) ---------- */
-const SHARE_KEYS = ['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'order', 'fav', 'check'];
+const SHARE_KEYS = ['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'order', 'fav', 'check', 'rate'];
 let qrLib = null;
 function loadQr() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
@@ -617,6 +620,7 @@ function saveIcs() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-trip.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('캘린더 파일을 저장했어요');
 }
+function rateAvg(id) { const r = (S.rate || {})[id]; if (!r) return ''; const v = [r.g, r.h].filter(Boolean); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1).replace('.0', '') : ''; }
 function printRecap() {
   S.diary = S.diary || {}; S.photos = S.photos || {}; S.memo = S.memo || {};
   const html = TRIP.days.map((_, i) => {
@@ -626,9 +630,11 @@ function printRecap() {
     const memos = its.filter(it => S.memo[it.id]).map(it => '<li><b>' + esc(it.title) + '</b> ' + esc(S.memo[it.id]) + '</li>').join('');
     return '<section class="pday"><h2>' + (i + 1) + '일차 · ' + esc(d.date.replace(/-/g, '.')) + ' (' + dayOf(d.date) + ') ' + esc(d.title) + '</h2><p class="route">' + its.map(it => esc(it.place || it.title)).join(' → ') + '</p>' + (di.text ? '<p class="diaryp">' + esc(di.text) + '</p>' : '') + (memos ? '<ul>' + memos + '</ul>' : '') + (pics ? '<div class="pgal">' + pics + '</div>' : '') + (spent ? '<p><span>이 날 쓴 돈 ' + yen(spent) + ' (' + won(spent * rate) + ')</span></p>' : '') + '</section>';
   }).join('');
+  const rated = []; TRIP.days.forEach((_, i) => dayItems(getDay(i)).forEach(it => { const a = rateAvg(it.id); if (a) rated.push([Number(a), it.title]); }));
+  rated.sort((a, b) => b[0] - a[0]);
   const ate = (CHECKS.eat ? CHECKS.eat.items.filter((_, i) => S.check && S.check['eat' + i]) : []);
   let pa = $('#printArea'); if (!pa) { pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
-  pa.innerHTML = '<h1>' + esc(TRIP.title) + ' 여행 기록 · ' + esc(TRIP.people) + '</h1><p>2027.1.23(토) ~ 1.27(수)</p>' + html + (ate.length ? '<h2>먹어 본 것 ' + ate.length + '가지</h2><p>' + ate.map(esc).join(' · ') + '</p>' : '');
+  pa.innerHTML = '<h1>' + esc(TRIP.title) + ' 여행 기록 · ' + esc(TRIP.people) + '</h1><p>2027.1.23(토) ~ 1.27(수)</p>' + html + (rated.length ? '<h2>우리 별점 순위</h2><ol>' + rated.slice(0, 10).map(r => '<li>★' + r[0] + ' ' + esc(r[1]) + '</li>').join('') + '</ol>' : '') + (ate.length ? '<h2>먹어 본 것 ' + ate.length + '가지</h2><p>' + ate.map(esc).join(' · ') + '</p>' : '');
   try { window.print(); } catch (e) { toast('인쇄를 지원하지 않는 화면이에요'); }
 }
 function printPlan() {
