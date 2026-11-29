@@ -274,3 +274,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .kv a.tel{display:inline-block;padding:4px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
 .rsv summary{cursor:pointer;list-style:none}.rsv summary::-webkit-details-marker{display:none}.rsv .ja{font-size:17px;line-height:1.6;margin:0;padding:10px;border-radius:10px;background:var(--bg);overflow-wrap:anywhere}
 .fxtab{margin-top:8px}.fxtab summary{cursor:pointer;font-size:14px;color:var(--mut)}.fxg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.fxg span{display:flex;flex-direction:column;padding:6px 8px;border-radius:8px;background:var(--bg);font-size:13px}.fxg b{font-size:15px}
+.guide{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.guide summary{cursor:pointer}.guide h4{margin:12px 0 4px}
