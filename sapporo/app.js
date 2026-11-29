@@ -586,7 +586,7 @@ function infoSearch(box, nav) {
 }
 function renderInfo() {
   const del = Object.keys(S.deleted).length, ed = Object.keys(S.edits).length, ad = Object.values(S.added).reduce((a, b) => a + b.length, 0);
-  $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + talkHtml() + (window.INFO_HTML || '') + foodHtml() + uiHtml() +
+  $('#viewInfo').innerHTML = '<div class="info">' + dueHtml() + checklistHtml() + bingoHtml() + talkHtml() + letterHtml() + (window.INFO_HTML || '') + foodHtml() + uiHtml() +
     '<h3>내 수정 내용 공유·백업</h3><p>수정한 내용은 이 휴대폰에만 저장돼요. 둘이 같이 쓰려면 "공유 링크 복사"로 링크를 카톡에 보내고, 받은 사람이 링크를 열어 "적용"을 누르면 돼요. 지출 기록은 링크로 서로 합쳐지고(겹치는 건 한 번만), 사진·일기는 링크에 안 들어가서 파일 내보내기로 옮겨요.</p><div class="btns"><button class="btn pri" type="button" id="shareLink">공유 링크 복사</button><button class="btn" type="button" id="qrApp">앱 QR 코드</button><button class="btn" type="button" id="qrShare">내 수정 포함 QR</button></div><p class="muted">지금 수정 ' + ed + '개 · 추가 ' + ad + '개 · 삭제 ' + del + '개 · 사진 ' + Object.keys(S.photos).length + '장</p>' +
     storeHtml() +
     '<div class="btns"><button class="btn pri" type="button" id="expBtn">내보내기 (파일)</button><label class="btn">가져오기<input type="file" accept="application/json,.json" id="impIn" hidden></label><button class="btn" type="button" id="undelBtn">삭제한 일정 되살리기</button><button class="btn dng" type="button" id="resetBtn">모두 초기화</button></div>' +
@@ -1144,6 +1144,35 @@ function talkHtml() {
     '<div class="box talk"><h4>일본어 한 단어 퀴즈</h4><p id="wordQ" class="talkq">한국어를 보고 일본어로 말해 봐요</p><p id="wordA" class="muted" hidden></p><div class="btns"><button type="button" class="btn sm pri" id="wordBtn">문제</button><button type="button" class="btn sm" id="wordAns">정답 보기</button></div></div>' +
     '<div class="box talk"><h4>계산대 금액 듣기 연습</h4><p class="muted" style="margin:0 0 6px">점원이 말하는 금액을 듣고 숫자로 적어 봐요. 소리가 안 나면 무음 모드를 꺼 주세요.</p><div class="row2"><label class="fld"><span>들은 금액 (엔)</span><input id="prQ" inputmode="numeric" placeholder="예: 1280"></label><div class="btns" style="align-self:end"><button type="button" class="btn sm pri" id="prPlay">듣기</button><button type="button" class="btn sm" id="prChk">확인</button></div></div><p id="prA" aria-live="polite" style="margin:6px 0 0"></p></div>';
 }
+/* 서로에게 쓰는 편지 (타임캡슐). 이 휴대폰에만 저장, 공유 동기화에 넣지 않음 */
+const LETTER_AT = [['2027-01-27T20:00', '마지막 날 밤 (1/27 20시)'], ['2027-02-03T20:00', '다녀오고 1주일 (2/3)'], ['2027-02-27T20:00', '다녀오고 한 달 (2/27)']];
+function letterHtml() {
+  const L = S.letter || {}, at = L.at ? Date.parse(L.at + ':00+09:00') : 0, now = Date.now();
+  let body;
+  if (L.sealed && now < at && !L.edit) { const d = Math.ceil((at - now) / 864e5);
+    body = '<p class="talkq">🔒 ' + esc(L.from || '') + '의 편지가 봉인돼 있어요</p><p class="muted" style="margin:0 0 6px">' + esc((LETTER_AT.find(x => x[0] === L.at) || [, L.at])[1]) + '에 열려요 · ' + (d <= 1 ? '곧 열려요' : d + '일 남음') + '. 그때 이 앱을 열면 읽고 상대에게 보낼 수 있어요.</p><div class="btns"><button type="button" class="btn sm" id="ltEdit">고쳐 쓰기</button></div>'; }
+  else if (L.sealed && now >= at) body = '<p class="muted" style="margin:0 0 6px">💌 ' + esc(L.from || '') + '의 편지가 열렸어요</p><p class="ltxt">' + esc(L.text || '').replace(/\n/g, '<br>') + '</p><div class="btns"><button type="button" class="btn sm pri" id="ltSend">상대에게 보내기</button><button type="button" class="btn sm" id="ltNew">새로 쓰기</button></div>';
+  else body = '<p class="muted" style="margin:0 0 6px">여행 중에 상대에게 하고 싶은 말을 적고 봉인하면, 정한 날까지 내용이 안 보여요. 이 휴대폰에만 저장되고 일정 공유에는 안 들어가요.</p>' +
+    '<div class="seg" id="ltFrom">' + ['근민', '호원'].map(w => '<button type="button" data-ltfrom="' + w + '" class="' + (L.from === w ? 'on' : '') + '">' + w + '이 씀</button>').join('') + '</div>' +
+    '<label class="fld"><span>편지</span><textarea id="ltText" rows="5" maxlength="2000" placeholder="오늘 고마웠던 것, 하고 싶은 말">' + esc(L.text || '') + '</textarea></label>' +
+    '<div class="seg" id="ltAt">' + LETTER_AT.map(([v, t]) => '<button type="button" data-ltat="' + v + '" class="' + ((L.at || LETTER_AT[0][0]) === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' +
+    '<div class="btns"><button type="button" class="btn sm pri" id="ltSeal">봉인하기</button></div>';
+  return '<div class="box talk letter"><h4>타임캡슐 편지</h4>' + body + '</div>';
+}
+function letterRerender() { const y = window.scrollY; renderInfo(); window.scrollTo(0, y); }
+document.addEventListener('click', async e => {
+  const L = S.letter = S.letter || {};
+  const keep = () => { const t = $('#ltText'); if (t) L.text = t.value; };
+  const f = e.target.closest('[data-ltfrom]'); if (f) { keep(); L.from = f.dataset.ltfrom; save(); letterRerender(); return; }
+  const a = e.target.closest('[data-ltat]'); if (a) { keep(); L.at = a.dataset.ltat; save(); letterRerender(); return; }
+  if (e.target.closest('#ltSeal')) { keep(); if (!(L.text || '').trim()) { toast('편지를 먼저 적어 주세요'); return; } if (!L.from) { toast('누가 쓰는지 골라 주세요'); return; } L.at = L.at || LETTER_AT[0][0]; L.sealed = 1; delete L.edit; save(); toast('봉인했어요 🔒'); letterRerender(); return; }
+  if (e.target.closest('#ltEdit')) { L.edit = 1; L.sealed = 0; save(); letterRerender(); return; }
+  if (e.target.closest('#ltNew')) { S.letter = { from: L.from }; save(); letterRerender(); return; }
+  if (e.target.closest('#ltSend')) { const t = '[삿포로 타임캡슐 편지 · ' + (L.from || '') + ']\n' + (L.text || '');
+    if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(t); toast('복사했어요. 카톡에 붙여넣기 하세요'); } catch (x) { openSheet('<h2>편지</h2><pre class="hello">' + esc(t) + '</pre>'); } }
+});
+document.addEventListener('input', e => { if (e.target.id === 'ltText') { S.letter = S.letter || {}; S.letter.text = e.target.value; save(); } });
 /* 일본어 숫자 읽기 (0~99,999) */
 function jaYomi(n) {
   const D = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];

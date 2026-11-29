@@ -286,3 +286,5 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .fxtg{margin:0 0 8px}.fxtg summary{cursor:pointer;font-size:14px;color:var(--mut)}.okmsg{color:var(--head);font-weight:700}
 .dphr{margin:8px 0 0;padding:4px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.dphr .lbl{font-size:12px;color:var(--mut);display:block;margin-top:4px}
 @media (max-width:360px){.brief div{padding:8px 7px}.brief b{font-size:13.5px;white-space:normal}}
+.letter .seg{margin:0 0 8px;flex-wrap:wrap}.ltxt{white-space:normal;line-height:1.6;font-size:16px;margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:var(--bg2,rgba(127,127,127,.08))}.letter textarea{width:100%;box-sizing:border-box}
+#ltAt{display:flex;flex-direction:column}#ltAt button{text-align:left}
