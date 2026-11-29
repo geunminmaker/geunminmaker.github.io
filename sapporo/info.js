@@ -57,6 +57,24 @@ window.INFO_HTML = `
 <li>택시 기본요금 약 ¥670~. 일정 상세 화면의 "택시·현지인에게 보여주기"로 일본어 목적지 보여주기</li>
 </ul>
 
+<h3>지하철·노면전차 한눈에</h3>
+<div class="subway"><svg viewBox="0 0 340 312" role="img" aria-label="삿포로 지하철 노선 개념도">
+<line x1="20" y1="150" x2="320" y2="150" stroke="#f08300" stroke-width="7" stroke-linecap="round"/>
+<line x1="160" y1="20" x2="160" y2="290" stroke="#00965a" stroke-width="7" stroke-linecap="round"/>
+<path d="M176 20 L176 150 L200 205 L200 290" fill="none" stroke="#1e88d8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M152 205 L140 178 L60 178 L60 245 L140 245 L152 212" fill="none" stroke="#888" stroke-width="4" stroke-dasharray="7 4"/>
+<g class="st"><circle cx="168" cy="62" r="9"/><circle cx="168" cy="150" r="11"/><circle cx="160" cy="205" r="7"/><circle cx="200" cy="205" r="7"/><circle cx="160" cy="268" r="7"/><circle cx="60" cy="150" r="7"/><circle cx="215" cy="150" r="7"/><circle cx="140" cy="178" r="5"/><circle cx="60" cy="245" r="5"/></g>
+<g class="lb"><text x="186" y="58">삿포로역 (난보쿠·도호)</text><text x="186" y="140">오도리 (3개 노선 환승)</text><text x="100" y="224" text-anchor="middle">스스키노 →</text><text x="210" y="222">호스이스스키노</text><text x="150" y="290" text-anchor="end">나카지마코엔</text><text x="60" y="135" text-anchor="middle">마루야마코엔</text><text x="225" y="170">버스센터마에</text><text x="100" y="194" text-anchor="middle">니시4초메</text><text x="60" y="264" text-anchor="middle">로프웨이이리구치</text><text x="160" y="307" text-anchor="middle" class="m">↓ 마코마나이</text></g>
+</svg>
+<p class="legend"><b><span style="background:#00965a"></span> 난보쿠선</b><b><span style="background:#f08300"></span> 도자이선</b><b><span style="background:#1e88d8"></span> 도호선</b><b><span style="background:#888"></span> 노면전차 (순환)</b></p></div>
+<ul class="tips">
+<li>마루야마코엔: 홋카이도 신궁·롯카테이 마루야마 쪽 (도자이선)</li>
+<li>버스센터마에: 니조 시장·TV탑 동쪽 (도자이선). 니조 시장은 오도리역에서 걸어도 돼요</li>
+<li>나카지마코엔: 나카지마 공원 일루미네이션 (난보쿠선)</li>
+<li>로프웨이이리구치: 모이와산 로프웨이 (노면전차, 내려서 무료 셔틀 또는 도보)</li>
+<li>그림은 위치 관계만 보여주는 개념도예요. 실제 거리·방향은 지도 탭에서 확인</li>
+</ul>
+
 <h3>온천 매너 (2일차 전에 한 번 읽기)</h3>
 <ul class="tips">
 <li>탕에 들어가기 전에 몸을 먼저 씻어요(가케유: 바가지로 몸에 물 끼얹기라도). 수영복은 안 입어요.</li>
