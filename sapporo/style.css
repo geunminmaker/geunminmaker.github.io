@@ -289,3 +289,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .letter .seg{margin:0 0 8px;flex-wrap:wrap}.ltxt{white-space:normal;line-height:1.6;font-size:16px;margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:var(--bg2,rgba(127,127,127,.08))}.letter textarea{width:100%;box-sizing:border-box}
 #ltAt{display:flex;flex-direction:column}#ltAt button{text-align:left}
 .wx.gimhae{margin-top:6px;padding:8px 12px}
+.dayex{margin-top:10px}.dayex summary{cursor:pointer;font-weight:600;padding:4px 0}.bar.est{margin-top:-4px}
