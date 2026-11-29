@@ -368,6 +368,8 @@ function detail(id) {
     const call = 'もしもし、予約をお願いしたいです。' + md + '、' + tm + '、2名です。名前は＿＿＿です。電話番号は＿＿＿です。';
     h += '<details class="box rsv"><summary><b>예약 도움 (일본어)</b> <span class="muted">호텔 프런트에 부탁하거나 직접 전화</span></summary><p class="muted" style="margin:8px 0 4px">① 호텔 프런트에 보여 주기 (대신 전화해 달라는 부탁)</p><p class="ja">' + esc(front) + '</p><p class="muted" style="margin:8px 0 4px">② 직접 전화할 때 (＿＿＿에 이름·번호 넣어 말하기)</p><p class="ja">' + esc(call) + '</p><div class="btns"><button type="button" class="btn sm" data-say="' + esc(call.replace(/＿＿＿/g, '')) + '">🔊 들어 보기</button></div><p class="muted" style="margin:6px 0 0">인기 가게는 전화 예약을 안 받거나 줄 서기만 되는 곳도 있어요.</p></details>'; }
   if (it.tel) h += '<div class="btns"><a class="btn" href="tel:' + esc(it.tel.replace(/[^\d+]/g, '')) + '">가게에 전화 ' + esc(it.tel) + '</a></div>';
+  const txh = S.hotel && placeById(S.hotel);
+  if (it.lat && txh && txh.lat && txh.id !== it.id && inSapporo(it) && inSapporo(txh)) { const km = distKm(txh.lat, txh.lon, it.lat, it.lon) * 1.3; if (km >= 0.5) { const f = taxiYen(km); h += '<div class="box taxie"><h4>숙소에서 택시로 가면</h4><p style="margin:0">약 ' + km.toFixed(1) + 'km · <b>' + yen(f) + '</b> <span class="muted">(겨울 할증 붙으면 ' + yen(Math.round(f * 1.2 / 10) * 10) + ')</span></p><p class="muted" style="margin:6px 0 0;font-size:13px">2025.12 개정 요금(첫 1.05km ¥600, 272m마다 ¥100)으로 거리만 계산했어요. 막히거나 신호 대기가 길면 더 나와요. 겨울 할증(2할)은 택시 회사마다 붙이기도 하고 안 붙이기도 해요. 밤 22시~새벽 5시도 2할이고 둘은 겹치지 않아요. 둘이 타면 1인 ' + yen(Math.round(f / 20) * 10) + '쯤.</p></div>'; } }
   if (!it.ride && it.lat) h += '<div class="mini" id="miniMap"></div>';
   if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '</div>';
   if (/food|dessert|sight|onsen|activity|shop|hotel/.test(it.type) && !isPlace) { S.rate = S.rate || {}; const rr = S.rate[it.id] || {}; h += '<div class="box"><h4>우리 별점</h4>' + [['g', '근민'], ['h', '호원']].map(([k, n]) => '<div class="stars"><span>' + n + '</span>' + [1, 2, 3, 4, 5].map(v => '<button type="button" class="st' + ((rr[k] || 0) >= v ? ' on' : '') + '" data-rate="' + k + v + '" aria-label="' + n + ' ' + v + '점">★</button>').join('') + '</div>').join('') + '</div>'; }
@@ -501,6 +503,8 @@ function walkEst(items) {
   const steps = Math.round(km * 1400 / 500) * 500;
   return km.toFixed(1) + 'km · 약 ' + steps.toLocaleString() + '보';
 }
+function taxiYen(km) { const m = km * 1000; return m <= 1050 ? 600 : 600 + Math.ceil((m - 1050) / 272) * 100; }
+function inSapporo(p) { return p.lat > 42.95 && p.lat < 43.2 && p.lon > 141.2 && p.lon < 141.5; }
 function distKm(a, b, c, d) { const R = 6371, r = Math.PI / 180; const x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
 function toggleMe() {
   if (meWatch != null) { navigator.geolocation.clearWatch(meWatch); meWatch = null; meLast = null; if (meMarker) { meMarker.remove(); meMarker = null; } $('#meInfo').textContent = ''; renderMap(); return; }
