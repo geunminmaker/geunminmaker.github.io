@@ -186,3 +186,14 @@ ul.tips li{margin:4px 0}
 .meinfo{font-size:14px;color:var(--iceink);font-weight:700}
 .wear{margin:12px 0 0;font-size:14px;color:var(--mut)}
 .wear b{color:var(--ink);margin-right:6px}
+.brief{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 0}
+.brief div{background:var(--card);padding:8px 10px;display:flex;flex-direction:column}
+.brief .wide{grid-column:1/-1;flex-direction:row;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.brief span{font-size:12.5px;color:var(--mut)}
+.brief b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.issues{background:var(--ambbg);color:var(--amb);border-radius:12px;padding:10px 14px;margin:10px 0 0;font-size:14px}
+.issues summary{font-weight:700;cursor:pointer}
+.issues ul{margin:8px 0 0;padding-left:18px}
+.issues li{margin:4px 0}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-weight:700;cursor:pointer}
+.okline{font-size:13px;color:var(--jr);margin:8px 0 0}
