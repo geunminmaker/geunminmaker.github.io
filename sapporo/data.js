@@ -411,5 +411,23 @@ TRIP.variants = {
         lat: 43.3270, lon: 142.3560, wiki: '道央自動車道',
         ride: { mode: 'bus', line: '라이트업 버스투어', from: { name: '닝구르 테라스', lat: 43.3270, lon: 142.3560 }, to: { name: '삿포로 TV탑', lat: 43.0611, lon: 141.3564 }, min: 140, fare: '투어 요금에 포함', official: null } }
     ]
+  } },
+  d4: { O: {
+    label: '오타루',
+    why: '썰매 대신 오타루 반나절+저녁 버전이에요. 삿포로역에서 JR 쾌속으로 약 35~45분(약 ¥750). 운하·사카이마치 거리·유리공예·오르골당·르타오를 돌고, 해 질 녘 운하 가스등을 본 뒤 삿포로로 돌아와요. 가게는 대부분 18시쯤 닫아요.',
+    items: [
+      { id: 'o4a', time: '08:30', type: 'food', title: '아침: 호텔 조식 또는 역 카페', lat: 43.0687, lon: 141.3508, wiki: '札幌駅' },
+      { id: 'o4b', time: '09:30', type: 'train', title: 'JR 쾌속 → 오타루', sub: '약 35~45분 · 진행방향 오른쪽 창가에 바다', lat: 43.0687, lon: 141.3508, wiki: '小樽駅', check: true,
+        ride: { mode: 'train', line: 'JR 하코다테선 쾌속', from: { name: '삿포로', lat: 43.0687, lon: 141.3508 }, to: { name: '오타루', lat: 43.1975, lon: 140.9940 }, min: 40, fare: '약 ¥750', freq: 15, first: '06:00', last: '23:00', official: 'jrInfo' } },
+      { id: 'o4c', time: '10:30', type: 'sight', title: '오타루 운하 산책', sub: '역에서 도보 약 10분 · 눈 덮인 창고 거리', lat: 43.1990, lon: 141.0020, wiki: '小樽運河' },
+      { id: 'o4d', time: '11:30', type: 'food', title: '점심: 오타루 초밥', sub: '스시야 거리(寿司屋通り) · 런치 세트가 저렴', desc: '오타루는 초밥의 도시. 스시야 거리의 가게들은 점심 세트가 저녁보다 훨씬 싸요. 가게마다 휴무일이 달라서 화요일 영업 여부 확인.', lat: 43.1950, lon: 141.0000, wiki: '小樽市', check: true },
+      { id: 'o4e', time: '13:00', type: 'shop', title: '사카이마치 거리 · 기타이치 가라스', sub: '유리공예 · 석유 램프 카페', lat: 43.1928, lon: 141.0045, wiki: '北一硝子', hours: { o: '09:00', c: '18:00' }, check: true },
+      { id: 'o4f', time: '14:30', type: 'dessert', title: '르타오 본점 · 더블 프로마주', sub: '치즈케이크 · 전망 타워', lat: 43.1923, lon: 141.0078, wiki: 'ルタオ', hours: { o: '09:00', c: '18:00' }, check: true },
+      { id: 'o4g', time: '15:15', type: 'shop', title: '오타루 오르골당 본관 · 증기 시계', sub: '15분마다 증기 시계가 울려요', lat: 43.1925, lon: 141.0073, wiki: '小樽オルゴール堂', hours: { o: '09:00', c: '18:00' }, check: true },
+      { id: 'o4h', time: '16:30', type: 'sight', title: '해 질 녘 운하 가스등', sub: '일몰 16:40경 · 아사쿠사바시 쪽 사진 명소', desc: '해가 지면 운하를 따라 가스등이 켜져요. 아사쿠사바시(浅草橋) 쪽에서 창고와 가스등이 한 번에 나와요.', lat: 43.1990, lon: 141.0020, wiki: '小樽運河' },
+      { id: 'o4i', time: '17:30', type: 'train', title: 'JR 쾌속 → 삿포로', sub: '약 35~45분', lat: 43.1975, lon: 140.9940, wiki: '小樽駅', check: true,
+        ride: { mode: 'train', line: 'JR 하코다테선 쾌속', from: { name: '오타루', lat: 43.1975, lon: 140.9940 }, to: { name: '삿포로', lat: 43.0687, lon: 141.3508 }, min: 40, fare: '약 ¥750', freq: 15, first: '06:00', last: '23:00', official: 'jrInfo' } },
+      { id: 'o4j', time: '19:00', type: 'food', title: '저녁: 스프카레', sub: '1일차·4일차 후보 중 안 간 곳', lat: 43.0585, lon: 141.3590, wiki: 'スープカレー', hours: { o: '17:00', c: '21:00' }, check: true }
+    ]
   } }
 };
