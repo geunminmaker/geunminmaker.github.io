@@ -263,7 +263,8 @@ function render() {
   const items = dayItems(day).map(it => resolve(day, it));
   let nowIdx = -1;
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
-  $('#nowSlot').innerHTML = queueHtml() + nowCard(day, items) + tomorrowHtml(day); bindQueue();
+  $('#nowSlot').innerHTML = whatsNewHtml() + queueHtml() + nowCard(day, items) + tomorrowHtml(day); bindQueue();
+  { const ok = $('#wnOk'); if (ok) ok.onclick = () => { S.seenNew = WHATS_NEW.v; save(); render(); }; const gd = $('#wnGuide'); if (gd) gd.onclick = () => { S.seenNew = WHATS_NEW.v; save(); document.querySelector('.tabs [data-view="viewInfo"]').click(); setTimeout(() => { const g = document.querySelector('#viewInfo .guide'); if (g) { g.open = true; g.scrollIntoView({ behavior: 'smooth' }); } }, 200); }; }
   $('#nowSlot').querySelectorAll('[data-tmr]').forEach(b => b.onclick = () => { const r = document.querySelector('#route [data-day="' + b.dataset.tmr + '"]'); if (r) { r.click(); scrollTo(0, 0); } });
   const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
   $('#nowSlot').querySelectorAll('[data-gap]').forEach(b => b.onclick = () => detail(b.dataset.gap));
@@ -977,6 +978,13 @@ function storeHtml() {
   return '<div class="box store"><h4>이 휴대폰 저장 공간</h4><div class="bar"><span>사용</span><i style="width:' + pct.toFixed(1) + '%' + (pct > 80 ? ';background:var(--red)' : '') + '"></i><b>' + Math.round(pct) + '%</b></div>' +
     '<p class="muted" style="margin:6px 0 0">약 ' + mb + 'MB / 5MB · 일정 사진 ' + nPh + '장' + (nDoc ? ' · 캡처 ' + nDoc + '장' : '') + '. 사진이 많아지면 꽉 찰 수 있어요. 80%가 넘으면 파일로 내보내고 오래된 사진을 지워 주세요.</p>' +
     '<p style="margin:6px 0 0">' + (lb == null ? '<b>아직 백업한 적이 없어요.</b> 아래 "내보내기"로 파일을 한 번 저장해 두세요.' : '마지막 백업: ' + (lb === 0 ? '오늘' : lb + '일 전')) + '</p></div>';
+}
+
+/* ---------- 새로 생긴 기능 (한 번만) ---------- */
+const WHATS_NEW = { v: '2026-11-30', items: ['지갑: 선물 장부, 짐 무게, 교통카드 잔액 계획, 지갑 속 현금, 정산 내역 보내기, 엔·원 금액표', '일정 상세: 가게 전화, 메뉴판 번역, 예약 일본어, 줄 서기 타이머, 여기서 쓴 돈 바로 기록', '일정 탭: 저녁 "내일 준비" 카드, 잠금화면용 일정 이미지, 일정 읽어 주기, 하루 사진 콜라주', '정보 탭: 기능 안내, 지하철 개념도, 비상 전화 버튼, 지도 파일(KML) 저장, 귀국 전날 짐 정리', '확인한 정보: 맥주박물관 유료(¥1,000), 신치토세 연결 시설 3층 공사, 아사히야마 1/25 개원, 시계탑 ¥350'] };
+function whatsNewHtml() {
+  if (S.seenNew === WHATS_NEW.v) return '';
+  return '<div class="nowcard wnew"><span class="lbl">새로 생긴 기능</span><ul>' + WHATS_NEW.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><div class="btns"><button type="button" class="btn sm" id="wnOk">확인했어요</button><button type="button" class="btn sm" id="wnGuide">기능 안내 보기</button></div></div>';
 }
 
 /* ---------- 줄 서기 타이머 ---------- */
