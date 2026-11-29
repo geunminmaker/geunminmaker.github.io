@@ -241,7 +241,11 @@ function render() {
   if (today) items.forEach((it, i) => { if (toMin(it.time) <= nowM) nowIdx = i; });
   $('#nowSlot').innerHTML = nowCard(day, items);
   const cost = items.reduce((a, it) => a + (it.cost || 0), 0) * 2;
-  $('#costSlot').innerHTML = cost ? '<div class="costline"><span>이 날 예상 경비 (2인, 쇼핑 제외)</span><b>' + yen(cost) + ' · 약 ' + won(cost * rate) + '</b></div>' : '';
+  const rides = items.filter(it => it.ride), rideMin = rides.reduce((a, it) => a + (it.ride.min || 0), 0);
+  const ss = w && w.sunset ? w.sunset : '16:40경';
+  $('#costSlot').innerHTML = '<div class="brief"><div><span>시작</span><b>' + esc(items[0] ? items[0].time : '-') + '</b></div><div><span>끝</span><b>' + esc(items.length ? items[items.length - 1].time : '-') + '</b></div><div><span>이동</span><b>' + rides.length + '회 · ' + dur(rideMin) + '</b></div><div><span>일몰</span><b>' + esc(ss) + '</b></div><div class="wide"><span>예상 경비 (2인, 쇼핑 제외)</span><b>' + yen(cost) + ' · 약 ' + won(cost * rate) + '</b></div></div>';
+  const iss = checkDay(day, items);
+  $('#issueSlot').innerHTML = iss.length ? '<details class="issues"><summary>일정 점검: 확인할 것 ' + iss.length + '개</summary><ul>' + iss.map(x => '<li><button type="button" class="lnk" data-open="' + esc(x.id) + '">' + esc(x.time + ' ' + x.title) + '</button> ' + esc(x.msg) + '</li>').join('') + '</ul></details>' : '<p class="okline">일정 점검: 영업시간·막차·이동시간 문제 없음</p>';
   $('#copySlot').innerHTML = copyBtn;
   $('#copyDay').onclick = async () => { const t = day.date + ' (' + dayOf(day.date) + ') ' + day.title + '\n' + items.map(it => it.time + ' ' + it.title + (it.place ? ' - ' + it.place : '')).join('\n'); try { await navigator.clipboard.writeText(t); toast('복사했어요'); } catch (e) { toast('복사가 안 되는 브라우저예요'); } };
   $('#timeline').innerHTML = items.map((it, i) => {
@@ -439,6 +443,22 @@ function toast(msg) {
   t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400);
 }
 
+/* ---------- 일정 점검 ---------- */
+function checkDay(day, items) {
+  const out = [];
+  items.forEach((it, i) => {
+    const t = toMin(it.time), nx = items[i + 1];
+    if (it.hours) { const os = openState(it.hours, t, day.date); if (os && !os.open) out.push({ id: it.id, time: it.time, title: it.title, msg: '예정 시각에 ' + os.txt }); }
+    if (it.ride && it.ride.freq) {
+      if (t > toMin(it.ride.last)) out.push({ id: it.id, time: it.time, title: it.title, msg: '막차(' + it.ride.last + ') 이후예요' });
+      else if (t < toMin(it.ride.first)) out.push({ id: it.id, time: it.time, title: it.title, msg: '첫차(' + it.ride.first + ') 전이에요' });
+    }
+    if (it.ride && nx) { const arr = t + (it.ride.min || 0); if (arr > toMin(nx.time)) out.push({ id: it.id, time: it.time, title: it.title, msg: '도착 예상 ' + fmt(arr) + '인데 다음 일정이 ' + nx.time + '예요' }); }
+    if (nx && nx.time === it.time) out.push({ id: nx.id, time: nx.time, title: nx.title, msg: '앞 일정과 시각이 같아요' });
+  });
+  return out;
+}
+
 /* ---------- 찜 후보 장소 ---------- */
 function placeById(id) { for (const g of (window.PLACES || [])) { const p = g.items.find(x => x.id === id); if (p) return Object.assign({ ja: (window.JA || {})[p.id] }, p); } return null; }
 function renderSaved() {
@@ -542,6 +562,7 @@ $('#viewSaved').addEventListener('click', e => {
 $('#route').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; cur = Number(b.dataset.day); try { history.replaceState(null, '', '#d' + (cur + 1)); } catch (x) {} renderTop(); render(); window.scrollTo({ top: 0 }); });
 $('#timeline').addEventListener('click', e => { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); });
 $('#timeline').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = e.target.closest('[data-id]'); if (li) detail(li.dataset.id); } });
+$('#issueSlot') && document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) detail(o.dataset.open); });
 $('#dayHead').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (!b) return; S.plan[getDay(cur).id] = b.dataset.plan; save(); render(); });
 $('#addBtn').onclick = () => editForm(getDay(cur), null);
 $('#scrim').onclick = closeSheet; $('#sheetClose').onclick = closeSheet;
