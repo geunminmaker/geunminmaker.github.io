@@ -342,9 +342,10 @@ function openSheet(html, after) {
   $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; $('#scrim').hidden = false;
   $('#sheet').scrollTop = 0; document.body.style.overflow = 'hidden';
   hydratePhotos($('#sheetBody'));
+  if ($('#sheetBody').querySelector('.taxi, .docbig, .qrbig')) awake(true, 'sheet');
   if (after) after();
 }
-function closeSheet() { if (window.__compStop) { window.__compStop(); window.__compStop = null; } $('#sheet').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; if (sheetMap) { sheetMap.remove(); sheetMap = null; } }
+function closeSheet() { awake(false, 'sheet'); if (window.__compStop) { window.__compStop(); window.__compStop = null; } $('#sheet').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; if (sheetMap) { sheetMap.remove(); sheetMap = null; } }
 function findItem(id) {
   for (let i = 0; i < TRIP.days.length; i++) { const day = getDay(i); const it = dayItems(day).find(x => x.id === id); if (it) return { day, it: resolve(day, it), raw: it }; }
   const p = placeById(id); if (p) return { day: getDay(cur), it: p, raw: p, isPlace: true };
@@ -546,9 +547,18 @@ function bingoHtml() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-bingo]'); if (!b) return; S.bingo = S.bingo || {}; const i = b.dataset.bingo; const before = BINGO_LINES.filter(l => l.every(k => S.bingo[k])).length; if (S.bingo[i]) delete S.bingo[i]; else S.bingo[i] = 1; save(); const y = window.scrollY; renderInfo(); window.scrollTo(0, y); const after = BINGO_LINES.filter(l => l.every(k => S.bingo[k])).length; if (after > before) toast('빙고! ' + after + '줄 완성'); });
 function wxLinks() { return '<div class="wxl"><a href="' + esc(TRIP.links.jma) + '" target="_blank" rel="noopener">일본 기상청 예보</a><a href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener">눈·비 레이더</a><a href="https://www.jma.go.jp/bosai/snow/" target="_blank" rel="noopener">쌓인 눈·내릴 눈</a><a href="https://www.jma.go.jp/bosai/warning/#area_type=offices&amp;area_code=016000" target="_blank" rel="noopener">경보·주의보 (삿포로)</a><a href="https://www.jma.go.jp/bosai/warning/#area_type=offices&amp;area_code=012000" target="_blank" rel="noopener">경보·주의보 (아사히카와·비에이)</a></div>'; }
 /* 화면 설정: 테마, 글자 크기 */
-function applyUi() { const u = S.ui || {}; const r = document.documentElement; if (u.theme) r.dataset.theme = u.theme; else delete r.dataset.theme; r.classList.toggle('big', !!u.big); }
+/* 화면 안 꺼지게 (Wake Lock). 설정에서 켜거나, QR·일본어 카드를 띄운 동안 자동 */
+let wakeL = null; const wakeWhy = new Set();
+async function awake(on, why) {
+  if (on) wakeWhy.add(why); else wakeWhy.delete(why);
+  if (!('wakeLock' in navigator)) return;
+  try { if (wakeWhy.size && !wakeL) { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); }
+    else if (!wakeWhy.size && wakeL) { const l = wakeL; wakeL = null; await l.release(); } } catch (e) { wakeL = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeWhy.size && !wakeL) { const w = [...wakeWhy]; wakeWhy.clear(); w.forEach(x => awake(true, x)); } });
+function applyUi() { const u = S.ui || {}; const r = document.documentElement; if (u.theme) r.dataset.theme = u.theme; else delete r.dataset.theme; r.classList.toggle('big', !!u.big); awake(!!u.awake, 'ui'); }
 applyUi();
-function uiHtml() { const u = S.ui || {}; const seg = (k, opts) => '<div class="seg">' + opts.map(([v, t]) => '<button type="button" data-ui="' + k + ':' + v + '" class="' + (String(u[k] || '') === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'; return '<h3>화면 설정</h3><div class="uiset"><span>화면 밝기</span>' + seg('theme', [['', '휴대폰 설정 따라'], ['light', '밝게'], ['dark', '어둡게']]) + '<span>글자 크기</span>' + seg('big', [['', '보통'], ['1', '크게']]) + '</div>'; }
+function uiHtml() { const u = S.ui || {}; const seg = (k, opts) => '<div class="seg">' + opts.map(([v, t]) => '<button type="button" data-ui="' + k + ':' + v + '" class="' + (String(u[k] || '') === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'; return '<h3>화면 설정</h3><div class="uiset"><span>화면 밝기</span>' + seg('theme', [['', '휴대폰 설정 따라'], ['light', '밝게'], ['dark', '어둡게']]) + '<span>글자 크기</span>' + seg('big', [['', '보통'], ['1', '크게']]) + '<span>화면 안 꺼지게</span>' + seg('awake', [['', '끄기'], ['1', '켜기']]) + '</div><p class="muted" style="margin:4px 0 0">' + ('wakeLock' in navigator ? '켜면 앱을 보는 동안 화면이 자동으로 꺼지지 않아요(배터리를 더 써요). 끄기여도 QR·택시·일본어 카드를 띄운 동안에는 자동으로 안 꺼져요.' : '이 브라우저는 화면 꺼짐 방지를 지원하지 않아요. iOS·안드로이드를 최신 버전으로 올리면 될 수 있어요.') + '</p>'; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ui]'); if (!b) return; const [k, v] = b.dataset.ui.split(':'); S.ui = S.ui || {}; if (v) S.ui[k] = v; else delete S.ui[k]; save(); applyUi(); const y = window.scrollY; renderInfo(); window.scrollTo(0, y); });
 /* 못 먹는 음식 카드 (식당에서 보여 주기) */
 const FOODNG = [['새우', 'えび'], ['게', 'かに'], ['조개·굴', '貝類'], ['생선 알', '魚卵'], ['날생선(회)', '生魚'], ['돼지고기', '豚肉'], ['소고기', '牛肉'], ['양고기', 'ラム肉'], ['땅콩', 'ピーナッツ'], ['견과류', 'ナッツ類'], ['달걀', '卵'], ['우유·유제품', '乳製品'], ['밀', '小麦'], ['메밀', 'そば'], ['고수', 'パクチー'], ['매운 것', '辛いもの'], ['술(알코올)', 'アルコール']];
