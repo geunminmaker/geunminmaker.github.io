@@ -292,3 +292,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .dayex{margin-top:10px}.dayex summary{cursor:pointer;font-weight:600;padding:4px 0}.bar.est{margin-top:-4px}
 .chgl{list-style:none;padding:0;margin:8px 0 0}.chgl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.chgl li>div{min-width:0;overflow-wrap:anywhere}.chgl .btn{flex:none}
 .coins{margin-top:8px}.coins summary{cursor:pointer;font-weight:600;padding:4px 0}.coing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.coing label{display:flex;flex-direction:column;gap:2px;font-size:13px}.coing input{width:100%;box-sizing:border-box;min-height:40px;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.wmore summary{cursor:pointer;font-weight:600;margin:2px 0 6px}.wmore ul{margin-top:0}
