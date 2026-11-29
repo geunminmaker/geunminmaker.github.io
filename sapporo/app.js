@@ -47,7 +47,7 @@ function dayItems(day) {
     if (it.options && ci != null && it.options[ci]) {
       const op = it.options[ci];
       o.place = op.name; o.lat = op.lat; o.lon = op.lon; o.hours = op.hours || o.hours; o.wiki = op.wiki || o.wiki; o.tel = op.tel; o.check = op.check;
-    } else if (it.options) { o.place = it.options[0].name; o.hours = it.options[0].hours || o.hours; o.check = it.options[0].check || o.check; }
+    } else if (it.options) { o.place = it.options[0].name; o.hours = it.options[0].hours || o.hours; o.check = it.options[0].check || o.check; o.tel = it.options[0].tel; }
     const J = window.JA || {};
     const C = window.COST || {};
     o.cost = it.options ? C[it.id + '#' + (ci ?? 0)] : (C[it.id] ?? C[it.from]);
@@ -720,9 +720,9 @@ function printRecap() {
   try { window.print(); } catch (e) { toast('인쇄를 지원하지 않는 화면이에요'); }
 }
 function printPlan() {
-  const html = TRIP.days.map((_, i) => { const d = getDay(i); const its = dayItems(d); return '<section class="pday"><h2>' + (i + 1) + '일차 · ' + esc(d.date.replace(/-/g, '.')) + ' (' + dayOf(d.date) + ') ' + esc(d.title) + '</h2><table><tbody>' + its.map(it => '<tr><td class="pt">' + esc(it.time) + '</td><td><b>' + esc(it.title) + '</b>' + (it.place ? ' · ' + esc(it.place) : '') + (it.sub ? '<br><span>' + esc(it.sub) + '</span>' : '') + (it.ja ? '<br><span>' + esc(it.ja) + '</span>' : '') + (S.memo[it.id] ? '<br><i>메모: ' + esc(S.memo[it.id]) + '</i>' : '') + '</td></tr>').join('') + '</tbody></table></section>'; }).join('');
+  const html = TRIP.days.map((_, i) => { const d = getDay(i); const its = dayItems(d); return '<section class="pday"><h2>' + (i + 1) + '일차 · ' + esc(d.date.replace(/-/g, '.')) + ' (' + dayOf(d.date) + ') ' + esc(d.title) + '</h2><table><tbody>' + its.map(it => '<tr><td class="pt">' + esc(it.time) + '</td><td><b>' + esc(it.title) + '</b>' + (it.place ? ' · ' + esc(it.place) : '') + (it.sub ? '<br><span>' + esc(it.sub) + '</span>' : '') + (it.ja ? '<br><span>' + esc(it.ja) + '</span>' : '') + (it.hours && it.hours.o ? '<br><span>영업 ' + esc(it.hours.o + '~' + it.hours.c) + (it.hours.note ? ' · ' + esc(it.hours.note) : '') + '</span>' : '') + (it.tel ? '<br><span>☎ ' + esc(it.tel) + '</span>' : '') + (it.ride && it.ride.fare ? '<br><span>요금 ' + esc(it.ride.fare) + '</span>' : '') + (S.memo[it.id] ? '<br><i>메모: ' + esc(S.memo[it.id]) + '</i>' : '') + '</td></tr>').join('') + '</tbody></table></section>'; }).join('');
   let pa = $('#printArea'); if (!pa) { pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
-  pa.innerHTML = '<h1>' + esc(TRIP.title) + ' · ' + esc(TRIP.people) + '</h1><p>2027.1.23(토) ~ 1.27(수) · 가는 편 ZE951 김해 14:10 → 신치토세 16:40 · 오는 편 BX524 신치토세 12:30 → 김해 15:30</p>' + html;
+  pa.innerHTML = '<h1>' + esc(TRIP.title) + ' · ' + esc(TRIP.people) + '</h1><p>2027.1.23(토) ~ 1.27(수) · 가는 편 ZE951 김해 14:10 → 신치토세 16:40 · 오는 편 BX524 신치토세 12:30 → 김해 15:30</p><p>비상: 경찰 110 · 구급 119 · 주삿포로 총영사관 011-218-0288 · 영사콜센터 +82-2-3210-0404</p>' + html;
   try { window.print(); } catch (e) { toast('인쇄를 지원하지 않는 화면이에요'); }
 }
 
