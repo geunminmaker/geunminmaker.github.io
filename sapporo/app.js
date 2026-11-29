@@ -159,6 +159,23 @@ function hydratePhotos(root) {
   });
 }
 
+/* ---------- 지도 파일 (KML) ---------- */
+function saveKml() {
+  const x = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const pm = (name, desc, lat, lon) => '<Placemark><name>' + x(name) + '</name><description>' + x(desc) + '</description><Point><coordinates>' + lon + ',' + lat + ',0</coordinates></Point></Placemark>';
+  let k = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>삿포로 여행 2027</name>';
+  TRIP.days.forEach((_, i) => { const d = getDay(i), seen = new Set();
+    k += '<Folder><name>' + (i + 1) + '일차 ' + x(d.date) + ' ' + x(d.title) + '</name>';
+    dayItems(d).forEach(it => { if (it.lat == null) return; const key = it.lat.toFixed(4) + ',' + it.lon.toFixed(4); if (seen.has(key)) return; seen.add(key);
+      k += pm(it.time + ' ' + (it.place || it.title), [it.ja, it.sub, it.tel ? '☎ ' + it.tel : ''].filter(Boolean).join(' / '), it.lat, it.lon); });
+    k += '</Folder>'; });
+  (window.PLACES || []).forEach(g => { k += '<Folder><name>' + x(g.g) + '</name>'; g.items.forEach(p => { if (p.lat == null) return; k += pm(p.title, [(window.JA || {})[p.id], p.sub, p.tel ? '☎ ' + p.tel : ''].filter(Boolean).join(' / '), p.lat, p.lon); }); k += '</Folder>'; });
+  k += '</Document></kml>';
+  const blob = new Blob([k], { type: 'application/vnd.google-earth.kml+xml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sapporo-trip.kml'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('지도 파일을 저장했어요');
+}
+
 /* ---------- 지도 (Leaflet + OpenStreetMap) ---------- */
 let leafletP = null;
 function loadLeaflet() {
@@ -525,6 +542,7 @@ function renderInfo() {
     '<h3>인터넷 약할 때 대비</h3><p>호텔 와이파이에서 한 번 눌러 두면 모든 일정·장소 사진과 지도 프로그램을 미리 받아 둬요. 지도 배경(지도 조각)은 지도 서비스 이용 규칙상 한꺼번에 받지 않고, 한 번 본 곳만 저장돼요.</p><div class="btns"><button class="btn" type="button" id="preBtn">사진 미리 받아두기</button></div><p class="muted" id="preMsg"></p>' +
     passBox() +
     '<h3>다음 일정 알림</h3><p>앱이 열려 있는(화면이 켜져 있거나 백그라운드에 있는) 동안 다음 일정 10분 전에 알림을 보내요. 앱을 완전히 닫아도 알림을 받으려면 아래 캘린더 파일을 쓰세요. 아이폰은 홈 화면에 추가한 앱에서만 알림이 돼요.</p><div class="btns"><button class="btn" type="button" id="notiBtn">' + (S.notify ? '일정 알림 끄기' : '일정 알림 켜기') + '</button></div>' +
+    '<h3>지도 앱에 장소 한꺼번에 넣기</h3><p>일정(날짜별)과 가볼곳의 모든 장소를 지도 파일(.kml)로 저장해요. 구글 "내 지도(My Maps)"에서 가져오기 하거나, Organic Maps·MAPS.ME 같은 오프라인 지도 앱에서 열면 인터넷 없이도 위치를 볼 수 있어요.</p><div class="btns"><button class="btn" type="button" id="kmlBtn">지도 파일 저장 (.kml)</button></div>' +
     '<h3>휴대폰 캘린더에 넣기</h3><p>지금 보이는 일정(수정·Plan B·날짜 바꾸기 반영)을 캘린더 파일(.ics)로 저장해요. 열면 아이폰·갤럭시 캘린더에 추가할 수 있고, 각 일정 15분 전에 알림이 와요. 일정을 바꾸면 다시 저장하세요.</p><div class="btns"><button class="btn" type="button" id="icsBtn">캘린더 파일 저장 (.ics)</button></div>' +
     '<h3>날짜 맞바꾸기</h3><p>날씨가 나쁜 날과 좋은 날의 일정을 통째로 바꿀 수 있어요. 첫날·마지막 날은 비행기 때문에 고정이에요.</p><div class="btns">' + [[1, 2], [1, 3], [2, 3]].map(([x, y]) => '<button class="btn" type="button" data-swap="' + x + ',' + y + '">' + (x + 1) + '일차 ↔ ' + (y + 1) + '일차</button>').join('') + '<button class="btn" type="button" data-swap="reset">원래 순서로</button></div><p class="muted">지금 순서: ' + order().map(i => (i + 1) + '일차').join(' → ') + '</p>' +
     '<h3>날씨 자동 변경 테스트</h3><p>Plan B가 있는 날(3일차, 4일차)에 폭설 예보가 온 것처럼 가정해서 화면이 어떻게 바뀌는지 볼 수 있어요.</p><div class="btns">' + TRIP.days.filter(d => TRIP.planB && TRIP.planB[d.id]).map(d => '<button class="btn" type="button" data-force="' + d.id + '">' + (S.plan['force.' + d.id] ? '✓ ' : '') + d.date.slice(5).replace('-', '/') + ' 폭설 가정</button>').join('') + '</div></div>';
@@ -534,6 +552,7 @@ function renderInfo() {
   $('#qrShare').onclick = async () => { try { showQr(await makeShareLink(), '내 수정 포함 QR', '찍어서 열고 "적용"을 누르면 내가 바꾼 일정이 그대로 옮겨져요. 지출은 합쳐지고, 사진·일기는 안 들어가요.'); } catch (e) { toast('QR을 만들지 못했어요'); } };
   $('#shareLink').onclick = async () => { try { const u = await makeShareLink(); try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요. 카톡에 붙여넣기 하세요'); } catch (e) { openSheet('<h2>공유 링크</h2><p>길게 눌러 복사하세요.</p><textarea class="fld" style="width:100%;min-height:120px" readonly>' + esc(u) + '</textarea>'); } } catch (e) { toast('이 브라우저에서는 링크를 만들 수 없어요. 파일 내보내기를 써 주세요'); } };
   $('#icsBtn').onclick = saveIcs;
+  $('#kmlBtn').onclick = saveKml;
   $('#notiBtn').onclick = toggleNotify;
   $('#preBtn').onclick = prefetchAll;
   $('#expBtn').onclick = () => {
