@@ -277,6 +277,12 @@ function render() {
     const cls = ['it', i === nowIdx ? 'now' : '', today && i < nowIdx ? 'done' : '', it.isAlt ? (it.isAlt === 'Plan B' ? 'alt' : 'alt var') : ''].join(' ');
     return '<li class="' + cls + '" style="--c:' + T.c + '" data-id="' + esc(it.id) + '" tabindex="0"><div class="tm">' + esc(it.time) + '</div><div class="rail"><span class="dot"></span></div><div class="bd"><div class="kind">' + esc(T.k) + (it.isAlt ? ' · ' + esc(it.isAlt) : '') + (i === nowIdx ? ' · 지금' : '') + '</div><h3>' + esc(it.title) + '</h3>' + (it.place ? '<div class="sub">' + esc(it.place) + '</div>' : it.sub ? '<div class="sub">' + esc(it.sub) + '</div>' : '') + (chips.length ? '<div class="chips">' + chips.join('') + '</div>' : '') + (ph ? '<img class="thumb" alt="" src="' + esc(ph) + '">' : '') + '</div></li>';
   }).join('');
+  const nPast = today ? Math.max(0, nowIdx) : 0;
+  if (nPast >= 2) {
+    const tl = $('#timeline'); tl.classList.toggle('hidepast', !S.showPast);
+    tl.insertAdjacentHTML('afterbegin', '<li class="pastbar"><button type="button" class="btn sm" id="pastTg">' + (S.showPast ? '지난 일정 접기' : '지난 일정 ' + nPast + '개 보기') + '</button></li>');
+    $('#pastTg').onclick = e => { e.stopPropagation(); S.showPast = !S.showPast; save(); render(); };
+  } else $('#timeline').classList.remove('hidepast');
   if ($('#viewMap').hidden === false) renderMap();
 }
 
