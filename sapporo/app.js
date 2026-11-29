@@ -37,7 +37,7 @@ function getDay(i) { const c = TRIP.days[order()[i]]; return Object.assign({}, c
 function dayItems(day) {
   const pl = planOf(day);
   const B = (pl === 'B' && TRIP.planB && TRIP.planB[day.id]) || (TRIP.variants && TRIP.variants[day.id] && TRIP.variants[day.id][pl]);
-  const src = B ? B.items.map(x => Object.assign({ isAlt: true }, x)) : day.items;
+  const src = B ? B.items.map(x => Object.assign({ isAlt: pl === 'B' ? 'Plan B' : B.label }, x)) : day.items;
   const base = src.filter(it => !S.deleted[it.id]);
   const list = base.concat(S.added[day.id] || []).map(it => {
     const e = S.edits[it.id];
@@ -237,7 +237,7 @@ function render() {
   if (day.moved) alert += '<div class="alert amb">원래 ' + (order()[cur] + 1) + '일차 일정을 이 날로 옮겨 왔어요.</div>';
   const copyBtn = '<button type="button" class="btn sm" id="copyDay">이 날 일정 텍스트 복사</button>';
   $('#dayHead').innerHTML = '<div class="date">' + day.date.replace(/-/g, '.') + ' (' + dayOf(day.date) + ') · ' + (cur + 1) + '일차</div><h2>' + esc(day.title) + '</h2>' + wxHtml + alert +
-    (hasAlt ? '<div class="planbar"><span class="muted" style="font-size:14px">일정 버전</span><div class="seg" id="planSeg">' + [['auto', '자동'], ['A', 'Plan A'], ['B', 'Plan B']].concat(Object.entries((TRIP.variants || {})[day.id] || {}).map(([k, v]) => [k, v.label])).map(([v, l]) => '<button type="button" data-plan="' + v + '" class="' + (p === v ? 'on' : '') + '">' + l + (v === 'auto' ? ' (' + plan + ')' : '') + '</button>').join('') + '</div></div>' : '') +
+    (hasAlt ? '<div class="planbar"><span class="muted" style="font-size:14px">일정 버전</span><div class="seg" id="planSeg">' + [['auto', '자동'], ['A', 'Plan A'], ['B', 'Plan B']].concat(Object.entries((TRIP.variants || {})[day.id] || {}).map(([k, v]) => [k, v.label])).map(([v, l]) => '<button type="button" data-plan="' + v + '" class="' + (p === v ? 'on' : '') + '">' + l + (v === 'auto' && p === 'auto' ? ' (' + plan + ')' : '') + '</button>').join('') + '</div></div>' : '') +
     (day.note && plan !== 'B' ? '<div class="alert note">' + esc(day.note) + '</div>' : '');
   const today = isTripToday(day), nowM = jstMin();
   const items = dayItems(day).map(it => resolve(day, it));
@@ -271,8 +271,8 @@ function render() {
     if (it.edited) chips.push('<span class="chip mine">내가 수정</span>');
     if (S.memo[it.id]) chips.push('<span class="chip">메모</span>');
     const ph = S.photos[it.id];
-    const cls = ['it', i === nowIdx ? 'now' : '', today && i < nowIdx ? 'done' : '', it.isAlt ? 'alt' : ''].join(' ');
-    return '<li class="' + cls + '" style="--c:' + T.c + '" data-id="' + esc(it.id) + '" tabindex="0"><div class="tm">' + esc(it.time) + '</div><div class="rail"><span class="dot"></span></div><div class="bd"><div class="kind">' + esc(T.k) + (it.isAlt ? ' · Plan B' : '') + (i === nowIdx ? ' · 지금' : '') + '</div><h3>' + esc(it.title) + '</h3>' + (it.place ? '<div class="sub">' + esc(it.place) + '</div>' : it.sub ? '<div class="sub">' + esc(it.sub) + '</div>' : '') + (chips.length ? '<div class="chips">' + chips.join('') + '</div>' : '') + (ph ? '<img class="thumb" alt="" src="' + esc(ph) + '">' : '') + '</div></li>';
+    const cls = ['it', i === nowIdx ? 'now' : '', today && i < nowIdx ? 'done' : '', it.isAlt ? (it.isAlt === 'Plan B' ? 'alt' : 'alt var') : ''].join(' ');
+    return '<li class="' + cls + '" style="--c:' + T.c + '" data-id="' + esc(it.id) + '" tabindex="0"><div class="tm">' + esc(it.time) + '</div><div class="rail"><span class="dot"></span></div><div class="bd"><div class="kind">' + esc(T.k) + (it.isAlt ? ' · ' + esc(it.isAlt) : '') + (i === nowIdx ? ' · 지금' : '') + '</div><h3>' + esc(it.title) + '</h3>' + (it.place ? '<div class="sub">' + esc(it.place) + '</div>' : it.sub ? '<div class="sub">' + esc(it.sub) + '</div>' : '') + (chips.length ? '<div class="chips">' + chips.join('') + '</div>' : '') + (ph ? '<img class="thumb" alt="" src="' + esc(ph) + '">' : '') + '</div></li>';
   }).join('');
   if ($('#viewMap').hidden === false) renderMap();
 }
@@ -299,9 +299,9 @@ function detail(id) {
   const ph = S.photos[it.id];
   if (ph) h += '<div class="photo"><img alt="" src="' + esc(ph) + '"><div class="cr">내가 넣은 사진</div></div>';
   else if (it.wiki) h += '<div class="photo"><img alt="" hidden data-wiki="' + esc(it.wiki) + '"><div class="cr">사진 불러오는 중…</div></div>';
-  h += '<div class="kind" style="color:' + T.c + ';font-weight:700;font-size:14px">' + esc(day.date.slice(5).replace('-', '/')) + ' ' + esc(it.time) + (it.end ? '~' + esc(it.end) : '') + ' · ' + esc(T.k) + (it.isAlt ? ' · Plan B (날씨 대체)' : '') + '</div>';
+  h += '<div class="kind" style="color:' + T.c + ';font-weight:700;font-size:14px">' + esc(day.date.slice(5).replace('-', '/')) + ' ' + esc(it.time) + (it.end ? '~' + esc(it.end) : '') + ' · ' + esc(T.k) + (it.isAlt ? ' · ' + esc(it.isAlt) + (it.isAlt === 'Plan B' ? ' (날씨 대체)' : '') : '') + '</div>';
   h += '<h2>' + esc(it.title) + '</h2>' + (it.sub ? '<p class="sub">' + esc(it.sub) + '</p>' : '');
-  if (it.isAlt) h += '<div class="alert red">날씨 때문에 바뀐 Plan B 일정이에요.</div>';
+  if (it.isAlt === 'Plan B') h += '<div class="alert red">날씨 때문에 바뀐 Plan B 일정이에요.</div>'; else if (it.isAlt) h += '<div class="alert note">' + esc(it.isAlt) + ' 버전 일정이에요. 투어 시간은 예약한 투어 일정표가 우선이에요.</div>';
   if (it.desc) h += '<p>' + esc(it.desc) + '</p>';
   const hw = (wx.hours[day.area.key + '|' + day.date] || []).find(x => x.h === Math.floor(toMin(it.time) / 60));
   if (hw || it.cost != null) h += '<div class="chips" style="margin:4px 0 10px">' + (hw ? '<span class="chip ride">' + esc(it.time) + ' 예보 ' + WXI(hw.code) + ' ' + Math.round(hw.t) + '° · 강수 ' + (hw.pp ?? '-') + '%</span>' : '') + (it.cost != null ? '<span class="chip">예상 1인 ' + yen(it.cost) + ' · 2인 약 ' + won(it.cost * 2 * rate) + '</span>' : '') + '</div>';
