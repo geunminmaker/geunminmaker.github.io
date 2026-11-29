@@ -47,6 +47,8 @@ function dayItems(day) {
       const op = it.options[ci];
       o.place = op.name; o.lat = op.lat; o.lon = op.lon; o.hours = op.hours || o.hours; o.wiki = op.wiki || o.wiki; o.check = op.check;
     } else if (it.options) { o.place = it.options[0].name; o.hours = it.options[0].hours || o.hours; o.check = it.options[0].check || o.check; }
+    const J = window.JA || {};
+    o.ja = it.options ? (J[it.id + '#' + (ci ?? 0)] || J[it.id]) : (J[it.id] || J[it.from] || it.ja);
     return o;
   });
   return list.sort((a, b) => toMin(a.time) - toMin(b.time));
@@ -289,7 +291,7 @@ function detail(id) {
   }
   if (it.tips && it.tips.length) h += '<div class="box"><h4>꿀팁</h4><ul class="tips">' + it.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
   if (!it.ride && it.lat) h += '<div class="mini" id="miniMap"></div>';
-  if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.place)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a></div>';
+  if (it.lat) h += '<div class="btns"><a class="btn pri" href="' + esc(gdir(null, it, 'transit')) + '" target="_blank" rel="noopener">여기까지 길찾기</a><a class="btn" href="' + esc(gmap(it.lat, it.lon, it.ja)) + '" target="_blank" rel="noopener">구글 지도에서 보기·사진·리뷰</a>' + (it.ja ? '<button type="button" class="btn" id="taxiBtn">택시·현지인에게 보여주기</button>' : '') + '</div>';
   h += '<div class="box"><h4>우리 메모</h4><textarea id="memoTxt" class="fld" style="width:100%;min-height:70px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="예약번호, 먹고 싶은 메뉴, 주의할 점…">' + esc(S.memo[it.id] || '') + '</textarea></div>';
   h += '<div class="btns">' + (isPlace ? '<button type="button" class="btn pri" id="addPlBtn">일정에 추가</button>' : '<button type="button" class="btn" id="editBtn">일정 수정</button>') + '<label class="btn" style="cursor:pointer">사진 넣기<input type="file" accept="image/*" id="photoIn" hidden></label>' + (ph ? '<button type="button" class="btn" id="photoDel">내 사진 지우기</button>' : '') + '</div>';
   openSheet(h, () => {
@@ -299,6 +301,7 @@ function detail(id) {
       makeMap(mm, pts, !!it.ride).then(m => { sheetMap = m; }).catch(() => { mm.outerHTML = '<p class="nomap">지도를 불러오지 못했어요. 인터넷이 연결되면 다시 열어 주세요.</p>'; });
     }
     const mt = $('#memoTxt'); mt.addEventListener('change', () => { if (mt.value.trim()) S.memo[it.id] = mt.value; else delete S.memo[it.id]; save(); render(); });
+    const tx = $('#taxiBtn'); if (tx) tx.onclick = () => openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(it.ja) + '</p><p class="tq">ここへ行ってください。<br>여기로 가 주세요.</p><p class="muted">' + esc(it.title) + (it.lat ? ' · ' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) : '') + '</p><div class="btns"><button type="button" class="btn" id="taxiBack">돌아가기</button></div></div>', () => { $('#taxiBack').onclick = () => detail(it.id); });
     if (isPlace) $('#addPlBtn').onclick = () => addPlaceForm(raw.id); else $('#editBtn').onclick = () => editForm(day, raw);
     $('#photoIn').onchange = e => addPhoto(it.id, e.target.files[0]);
     const pd = $('#photoDel'); if (pd) pd.onclick = () => { delete S.photos[it.id]; save(); render(); detail(it.id); };
@@ -384,7 +387,7 @@ function toast(msg) {
 }
 
 /* ---------- 찜 후보 장소 ---------- */
-function placeById(id) { for (const g of (window.PLACES || [])) { const p = g.items.find(x => x.id === id); if (p) return p; } return null; }
+function placeById(id) { for (const g of (window.PLACES || [])) { const p = g.items.find(x => x.id === id); if (p) return Object.assign({ ja: (window.JA || {})[p.id] }, p); } return null; }
 function renderSaved() {
   const nowM = jstMin(), today = jstDate();
   const html = (window.PLACES || []).map(g => '<h3>' + esc(g.g) + '</h3>' + g.items.map(p => {
