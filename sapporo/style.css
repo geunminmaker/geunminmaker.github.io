@@ -257,3 +257,4 @@ a.pfb{text-decoration:none;display:inline-flex;align-items:center}
 .nowcard .gap{margin-top:8px;font-size:15px}.nowcard .gap .lnk{font-size:15px}
 .docs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.doc{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}.dthumb,.dadd{aspect-ratio:1;border-radius:10px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--ink);font-size:13px;padding:0;overflow:hidden;cursor:pointer}.dthumb{border-style:solid}.dthumb img{width:100%;height:100%;object-fit:cover}.docbig{display:block;width:100%;border-radius:10px;background:#fff;margin:8px 0}
 .taxi .tj{overflow-wrap:anywhere}
+.hit{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:9px 0;cursor:pointer}.hit:first-of-type{border-top:0}
