@@ -244,6 +244,7 @@ function dayPhraseHtml(day) {
   const p = DAY_PHRASE[day.id]; if (!p) return '';
   return '<div class="dphr"><span class="lbl">오늘의 일본어</span> <button type="button" class="sayb" data-say="' + esc(p[0]) + '">🔊 ' + esc(p[1]) + ' <span class="muted">' + esc(p[2]) + ' (' + esc(p[0]) + ')</span></button></div>';
 }
+function hotelTaxiSheet() { if (!S.hotel || !placeById(S.hotel)) { toast('가볼곳 탭에서 숙소를 먼저 정해 주세요'); return; } const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); }
 function render() {
   const day = getDay(cur);
   const w = wxDay(day), nm = TRIP.normals[day.area.key];
@@ -284,7 +285,7 @@ function render() {
   $('#nowSlot').innerHTML = (TRIP.days.some(d => d.date === jstDate()) ? meetHtml() + queueHtml() + nowCard(day, items) + tomorrowHtml(day) + whatsNewHtml() : whatsNewHtml() + meetHtml() + queueHtml() + nowCard(day, items) + tomorrowHtml(day)); bindQueue();
   { const ok = $('#wnOk'); if (ok) ok.onclick = () => { S.seenNew = WHATS_NEW.v; save(); render(); }; const gd = $('#wnGuide'); if (gd) gd.onclick = () => { S.seenNew = WHATS_NEW.v; save(); document.querySelector('.tabs [data-view="viewInfo"]').click(); setTimeout(() => { const g = document.querySelector('#viewInfo .guide'); if (g) { g.open = true; g.scrollIntoView({ behavior: 'smooth' }); } }, 200); }; }
   $('#nowSlot').querySelectorAll('[data-tmr]').forEach(b => b.onclick = () => { const r = document.querySelector('#route [data-day="' + b.dataset.tmr + '"]'); if (r) { r.click(); scrollTo(0, 0); } });
-  const htx = $('#hotelTaxi'); if (htx) htx.onclick = () => { const p = placeById(S.hotel), ja = (window.JA || {})[S.hotel] || p.title; openSheet('<div class="taxi"><p class="muted">일본어 화면이에요. 기사님께 보여 주세요.</p><p class="tj">' + esc(ja) + '</p><p class="tq">このホテルまでお願いします。<br>이 호텔까지 가 주세요.</p><div class="btns"><button type="button" class="btn" data-say="' + esc(ja) + 'までお願いします">🔊 일본어로 읽어 주기</button></div></div>'); };
+  const htx = $('#hotelTaxi'); if (htx) htx.onclick = hotelTaxiSheet;
   $('#nowSlot').querySelectorAll('[data-gap]').forEach(b => b.onclick = () => detail(b.dataset.gap));
   const er = $('#endRecap'); if (er) er.onclick = () => printRecap(); const ec = $('#endCard'); if (ec) ec.onclick = recapCard;
   const gc = $('#goCheck'); if (gc) gc.onclick = () => document.querySelector('.tabs [data-view="viewInfo"]').click();
@@ -1579,4 +1580,31 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     setInterval(() => reg.update().catch(() => {}), 60 * 60e3);
   }).catch(() => {});
 }
+
+/* ---------- 빠른 메뉴 (오른쪽 아래 ⚡): 현지에서 급할 때 자주 찾는 것 ---------- */
+(function quickMenu() {
+  const fab = document.createElement('button'); fab.type = 'button'; fab.id = 'qmFab'; fab.className = 'qmfab'; fab.setAttribute('aria-label', '빠른 메뉴'); fab.textContent = '⚡';
+  document.body.appendChild(fab);
+  const goInfo = h => { closeSheet(); document.querySelector('.tabs [data-view="viewInfo"]').click(); setTimeout(() => { const el = [...document.querySelectorAll('#viewInfo h3')].find(x => x.textContent.startsWith(h)); if (el) el.scrollIntoView({ block: 'start' }); }, 80); };
+  fab.onclick = () => {
+    const ht = S.hotel && placeById(S.hotel), ng = Object.keys(S.foodng || {}).length;
+    const b = (k, t, sub) => '<button type="button" class="qmb" data-qm="' + k + '"><b>' + t + '</b><span>' + sub + '</span></button>';
+    openSheet('<h2>빠른 메뉴</h2><div class="qmg">' +
+      (ht ? '<a class="qmb" target="_blank" rel="noopener" href="' + esc(gdir(null, ht, 'transit')) + '"><b>🏨 숙소로 가는 길</b><span>구글 지도 대중교통</span></a>' + b('taxi', '🚕 택시 기사님께 숙소', '일본어 화면') : b('hotel', '🏨 숙소 정하기', '가볼곳 탭 숙소 후보')) +
+      b('exp', '💴 지출 기록', '지갑 탭 입력칸') + b('loc', '📍 내 위치 보내기', '카톡으로 공유') +
+      b('food', '🍽 못 먹는 음식 카드', ng ? ng + '개 골라 둠' : '먼저 고르기') + b('ja', '🗣 쓸모 있는 일본어', '🔊 눌러서 들려 주기') +
+      b('sos', '🚑 비상 연락처', '110 · 119 · #7119 · 영사관') + b('wx', '🌨 오늘 날씨·경보', '일정 탭 맨 위') +
+      '</div>');
+  };
+  document.addEventListener('click', e => { const q = e.target.closest('[data-qm]'); if (!q) return; const k = q.dataset.qm;
+    if (k === 'taxi') hotelTaxiSheet();
+    else if (k === 'hotel') { closeSheet(); document.querySelector('.tabs [data-view="viewSaved"]').click(); setTimeout(() => { const h = document.querySelector('.hcmp'); if (h) { h.open = true; h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 80); }
+    else if (k === 'exp') { closeSheet(); document.querySelector('.tabs [data-view="viewWallet"]').click(); setTimeout(() => { const i = $('#ex_y'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 80); }
+    else if (k === 'loc') { closeSheet(); sendMyLoc(); }
+    else if (k === 'food') { if (Object.keys(S.foodng || {}).length) { closeSheet(); goInfo('못 먹는 음식'); setTimeout(() => { const f = $('#fngShow'); if (f) f.click(); }, 160); } else goInfo('못 먹는 음식'); }
+    else if (k === 'ja') goInfo('쓸모 있는 일본어');
+    else if (k === 'sos') goInfo('비상 연락처');
+    else if (k === 'wx') { closeSheet(); document.querySelector('.tabs [data-view="viewPlan"]').click(); const t = TRIP.days.findIndex(d => d.date === jstDate()); const r = t >= 0 && document.querySelector('#route [data-day="' + t + '"]'); if (r) r.click(); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 80); }
+  });
+})();
 }
