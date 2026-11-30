@@ -8,7 +8,6 @@ Layout of the published site (https://<user>.github.io/):
     /.well-known/assetlinks.json   lets the Android APK open the app full screen
     /index.html                    redirects to /split-image/
     /.nojekyll                     serve files as they are (no Jekyll processing)
-    /sapporo/...                   삿포로 여행 일정 앱 (contents of sapporo/)
 """
 from __future__ import annotations
 
@@ -64,11 +63,6 @@ def main() -> int:
         manifest["scope"] = f"/{APP_PATH}/"
         with open(manifest_path, "w", encoding="utf-8", newline="\n") as handle:
             json.dump(manifest, handle, ensure_ascii=False, indent=1)
-    # 삿포로 여행 일정 앱: a separate static PWA with its own manifest and service worker scope.
-    trip = os.path.join(ROOT, "sapporo")
-    if os.path.isdir(trip):
-        shutil.copytree(trip, os.path.join(out, "sapporo"),
-                        ignore=shutil.ignore_patterns("*.md", ".DS_Store", "Thumbs.db"))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(REDIRECT)
     with open(os.path.join(out, "404.html"), "w", encoding="utf-8", newline="\n") as handle:
