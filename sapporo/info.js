@@ -351,6 +351,17 @@ window.INFO_HTML = `
 <dt>내역서 주세요</dt><dd><button type="button" class="sayb" data-say="明細をください">🔊 메-사이오 쿠다사이 <span class="muted">(明細をください)</span></button></dd>
 </dl>
 
+<h3>눈 때문에 비행기가 결항·지연되면 (5일차)</h3>
+<ol class="tips">
+<li><b>먼저 앱·문자 확인</b>: 에어부산 앱·문자로 대체편 안내가 와요. 카운터 줄이 길면 줄 서 있는 동안 앱·고객센터로 재예약을 같이 시도</li>
+<li><b>증명서 받기</b>: 카운터에서 결항·지연 확인서를 받아 두기. 여행자 보험 청구(숙박·식비) 때 필요해요. 영수증도 전부 챙기기</li>
+<li><b>보험 확인</b>: 출발 전 가입한 여행자 보험에 '항공기 지연·결항' 보장이 있는지, 몇 시간 이상부터인지 미리 봐 두기</li>
+<li><b>숙소는 빨리</b>: 결항이 정해지면 공항 근처·치토세·삿포로 호텔이 금방 차요. 재예약과 동시에 숙소부터 잡기</li>
+<li><b>돌아갈 길</b>: 삿포로로 돌아가면 JR 쾌속 에어포트 막차 시각 확인. 공항에서 하룻밤은 춥고 불편해요</li>
+<li><b>연락</b>: 회사·학교·가족에게 바로 알리기 (일정 탭 "지금" 카드의 "가족에게 안부 보내기")</li>
+</ol>
+<p><button type="button" class="sayb" data-say="欠航証明書をください">🔊 케코 쇼메이쇼오 쿠다사이 <span class="muted">(결항 증명서 주세요)</span></button> <button type="button" class="sayb" data-say="遅延証明書をください">🔊 치엔 쇼메이쇼오 쿠다사이 <span class="muted">(지연 증명서 주세요)</span></button> <button type="button" class="sayb" data-say="次の便に変更できますか">🔊 츠기노 빈니 헨코 데키마스카 <span class="muted">(다음 편으로 바꿀 수 있어요?)</span></button></p>
+
 <h3>물건을 잃어버렸을 때</h3>
 <ul class="tips">
 <li>지하철·JR에 두고 내렸으면 바로 역무원에게. 탄 시각, 방향, 몇 번째 칸쯤인지, 물건 모양을 알려 주면 찾기 쉬워요. 일본은 분실물이 돌아올 확률이 높아요.</li>
