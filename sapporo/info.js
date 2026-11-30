@@ -283,6 +283,18 @@ window.INFO_HTML = `
 <p><button type="button" class="sayb" data-say="これと同じものはありますか">🔊 코레토 오나지 모노와 아리마스카 <span class="muted">(이거랑 같은 거 있어요?)</span></button> <button type="button" class="sayb" data-say="風邪薬はどれがいいですか">🔊 카제구스리와 도레가 이이데스카 <span class="muted">(감기약은 뭐가 좋아요?)</span></button> <button type="button" class="sayb" data-say="クーポンは使えますか">🔊 쿠폰와 츠카에마스카 <span class="muted">(쿠폰 쓸 수 있어요?)</span></button></p>
 </details>
 
+<h3>Visit Japan Web 등록 순서</h3>
+<details class="guide"><summary><b>출발 1~2주 전, 각자 휴대폰으로 (눌러서 보기)</b></summary>
+<ol class="tips">
+<li><b>계정 만들기</b>: Visit Japan Web 사이트에서 이메일로 계정 생성 (앱 아님, 웹사이트)</li>
+<li><b>본인 정보</b>: 여권을 카메라로 읽혀서 등록. 여권 정보가 틀리면 QR이 안 맞으니 한 번 더 확인</li>
+<li><b>입국·귀국 예정 등록</b>: 도착 2027.1.23, 항공편 ZE951 (이스타항공), 일본 연락처는 첫날 숙소 이름·주소·전화. 숙소를 정하면 꼭 고쳐 넣기</li>
+<li><b>입국 심사 준비</b>(외국인 입국 기록)와 <b>세관 신고 준비</b> 두 가지를 모두 입력해야 QR이 2종류 나와요</li>
+<li><b>QR 캡처</b>: 입국 심사 QR·세관 QR을 캡처해서 지갑 탭 캡처 보관함(근민·호원 칸)에 넣어 두기. 공항에서 와이파이가 안 잡혀도 보여 줄 수 있어요</li>
+<li><b>둘이 따로</b>: 각자 계정으로 하거나, 한 계정에 '동반 가족'으로 넣을 수 있는데 QR이 사람마다 따로 나와요. 헷갈리지 않게 각자 하는 걸 추천</li>
+</ol>
+</details>
+
 <h3>데이터 준비 (eSIM·로밍)</h3>
 <details class="guide"><summary><b>출발 전에 한 번 해 두기 (눌러서 보기)</b></summary>
 <ol class="tips">
