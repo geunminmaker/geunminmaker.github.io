@@ -283,6 +283,18 @@ window.INFO_HTML = `
 <p><button type="button" class="sayb" data-say="これと同じものはありますか">🔊 코레토 오나지 모노와 아리마스카 <span class="muted">(이거랑 같은 거 있어요?)</span></button> <button type="button" class="sayb" data-say="風邪薬はどれがいいですか">🔊 카제구스리와 도레가 이이데스카 <span class="muted">(감기약은 뭐가 좋아요?)</span></button> <button type="button" class="sayb" data-say="クーポンは使えますか">🔊 쿠폰와 츠카에마스카 <span class="muted">(쿠폰 쓸 수 있어요?)</span></button></p>
 </details>
 
+<h3>데이터 준비 (eSIM·로밍)</h3>
+<details class="guide"><summary><b>출발 전에 한 번 해 두기 (눌러서 보기)</b></summary>
+<ol class="tips">
+<li><b>휴대폰 확인</b>: eSIM을 쓸 수 있는 기종인지, 통신사 잠금이 없는지 설정에서 확인. 안 되면 통신사 로밍이나 유심</li>
+<li><b>설치는 한국에서</b>: eSIM은 산 뒤 QR·설치 링크로 <b>와이파이 있는 집에서 미리 설치</b>. 일본 도착 전까진 그 회선을 꺼 두거나 '데이터 사용' 선택만 안 하면 돼요 (안내문에 시작 시점이 적혀 있어요)</li>
+<li><b>도착하면</b>: 비행기 모드 끄기 → 모바일 데이터 회선을 eSIM으로 → eSIM 회선의 <b>데이터 로밍 켜기</b> (eSIM은 로밍을 켜야 되는 경우가 많아요)</li>
+<li><b>한국 번호</b>: 문자(카드 승인·항공사 알림·인증번호)는 받게 켜 두고, 한국 회선의 데이터 로밍만 꺼 두면 데이터 요금 걱정이 줄어요. 통신사 로밍 차단 설정도 확인</li>
+<li><b>둘이 나눠 쓰기</b>: 한 명만 데이터를 넉넉히 사고 핫스팟으로 나눌 수도 있지만, 떨어져 다닐 때를 생각하면 각자 하나씩이 편해요</li>
+<li><b>오프라인 대비</b>: 이 앱은 한 번 열어 두면 인터넷 없이도 일정·정보가 보여요. 구글 지도 오프라인 지도도 미리 받아 두기</li>
+</ol>
+</details>
+
 <h3>같이 깔아 두면 좋은 앱</h3>
 <ul class="tips">
 <li><b>구글 지도</b>: 지하철·JR·버스 길찾기와 실시간 위치. 오프라인 지도로 삿포로를 미리 저장해 두면 데이터가 끊겨도 위치가 보여요</li>
