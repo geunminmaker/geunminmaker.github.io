@@ -1630,7 +1630,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
       (ht ? '<a class="qmb" target="_blank" rel="noopener" href="' + esc(gdir(null, ht, 'transit')) + '"><b>🏨 숙소로 가는 길</b><span>구글 지도 대중교통</span></a>' + b('taxi', '🚕 택시 기사님께 숙소', '일본어 화면') : b('hotel', '🏨 숙소 정하기', '가볼곳 탭 숙소 후보')) +
       b('docs', '🛂 QR·예약 캡처', (() => { const n = DOCS.filter(d => (S.docs || {})[d[0]]).length; return n ? n + '장 저장됨 · 바로 보기' : '지갑 탭에서 저장'; })()) + b('exp', '💴 지출 기록', '지갑 탭 입력칸') + b('loc', '📍 내 위치 보내기', '카톡으로 공유') + b('near', '🏪 내 근처 찾기', '편의점·화장실·ATM·택시') +
       b('food', '🍽 못 먹는 음식 카드', ng ? ng + '개 골라 둠' : '먼저 고르기') + b('ja', '🗣 쓸모 있는 일본어', (S.favSay || []).length ? '★ 즐겨찾기 ' + S.favSay.length + '개' : '🔊 눌러서 들려 주기') +
-      b('sos', '🚑 비상 연락처', '110 · 119 · #7119 · 영사관') + b('wx', '🌨 오늘 날씨·경보', '일정 탭 맨 위') + b('tr', '🔤 하고 싶은 말 번역', '한국어 → 일본어') + b('big', '🔎 크게 보여 주기', '적은 글을 화면 가득') +
+      b('sos', '🚑 비상 연락처', '110 · 119 · #7119 · 영사관') + b('wx', '🌨 오늘 날씨·경보', '일정 탭 맨 위') + b('tr', '🔤 하고 싶은 말 번역', '한국어 → 일본어') + b('big', '🔎 크게 보여 주기', '적은 글을 화면 가득') + (jstDate() === TRIP.end ? b('fly', '✈ 결항·지연되면', '할 일 순서·증명서 일본어') : '') +
       '</div>');
   };
   document.addEventListener('click', e => { const dq = e.target.closest('[data-docq]'); if (dq) { docView(dq.dataset.docq); return; } });
@@ -1653,6 +1653,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
     else if (k === 'ja') { const F = S.favSay || []; if (F.length) openSheet('<h2>즐겨찾는 일본어</h2><dl class="kv">' + F.map(x => '<dt>' + esc(x.ko || '') + '</dt><dd><button type="button" class="sayb" data-say="' + esc(x.ja) + '">🔊 ' + esc(x.ja) + '</button></dd>').join('') + '</dl><div class="btns"><button type="button" class="btn" data-qm="jaall">전체 일본어 보기</button></div>'); else goInfo('쓸모 있는 일본어'); }
     else if (k === 'jaall') goInfo('쓸모 있는 일본어');
     else if (k === 'sos') goInfo('비상 연락처');
+    else if (k === 'fly') goInfo('눈 때문에 비행기가');
     else if (k === 'wx') { closeSheet(); document.querySelector('.tabs [data-view="viewPlan"]').click(); const t = TRIP.days.findIndex(d => d.date === jstDate()); const r = t >= 0 && document.querySelector('#route [data-day="' + t + '"]'); if (r) r.click(); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 80); }
   });
 })();
