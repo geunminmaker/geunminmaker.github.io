@@ -1630,7 +1630,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
       (ht ? '<a class="qmb" target="_blank" rel="noopener" href="' + esc(gdir(null, ht, 'transit')) + '"><b>🏨 숙소로 가는 길</b><span>구글 지도 대중교통</span></a>' + b('taxi', '🚕 택시 기사님께 숙소', '일본어 화면') : b('hotel', '🏨 숙소 정하기', '가볼곳 탭 숙소 후보')) +
       b('docs', '🛂 QR·예약 캡처', (() => { const n = DOCS.filter(d => (S.docs || {})[d[0]]).length; return n ? n + '장 저장됨 · 바로 보기' : '지갑 탭에서 저장'; })()) + b('exp', '💴 지출 기록', '지갑 탭 입력칸') + b('loc', '📍 내 위치 보내기', '카톡으로 공유') + b('near', '🏪 내 근처 찾기', '편의점·화장실·ATM·택시') +
       b('food', '🍽 못 먹는 음식 카드', ng ? ng + '개 골라 둠' : '먼저 고르기') + b('ja', '🗣 쓸모 있는 일본어', (S.favSay || []).length ? '★ 즐겨찾기 ' + S.favSay.length + '개' : '🔊 눌러서 들려 주기') +
-      b('sos', '🚑 비상 연락처', '110 · 119 · #7119 · 영사관') + b('wx', '🌨 오늘 날씨·경보', '일정 탭 맨 위') + b('tr', '🔤 하고 싶은 말 번역', '한국어 → 일본어') + b('big', '🔎 크게 보여 주기', '적은 글을 화면 가득') + (jstDate() === TRIP.end ? b('fly', '✈ 결항·지연되면', '할 일 순서·증명서 일본어') : '') +
+      b('sos', '🚑 비상 연락처', '110 · 119 · #7119 · 영사관') + b('wx', '🌨 오늘 날씨·경보', '일정 탭 맨 위') + b('tr', '🔤 하고 싶은 말 번역', '한국어 → 일본어') + b('big', '🔎 크게 보여 주기', '적은 글을 화면 가득') + (jstDate() === TRIP.end ? b('fly', '✈ 결항·지연되면', '할 일 순서·증명서 일본어') : '') + b('out', '🎒 나가기 전 30초 체크', (() => { const o = (S.outChk || {})[jstDate()] || {}; const n = Object.keys(o).filter(k => o[k]).length; return n ? '오늘 ' + n + '/' + OUT_LIST.length + ' 확인' : '여권·충전·장갑·카드키'; })()) +
       '</div>');
   };
   document.addEventListener('click', e => { const dq = e.target.closest('[data-docq]'); if (dq) { docView(dq.dataset.docq); return; } });
@@ -1654,6 +1654,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
     else if (k === 'jaall') goInfo('쓸모 있는 일본어');
     else if (k === 'sos') goInfo('비상 연락처');
     else if (k === 'fly') goInfo('눈 때문에 비행기가');
+    else if (k === 'out') outSheet();
     else if (k === 'wx') { closeSheet(); document.querySelector('.tabs [data-view="viewPlan"]').click(); const t = TRIP.days.findIndex(d => d.date === jstDate()); const r = t >= 0 && document.querySelector('#route [data-day="' + t + '"]'); if (r) r.click(); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 80); }
   });
 })();
@@ -1663,4 +1664,15 @@ document.addEventListener('click', e => {
   const i = TRIP.days.findIndex(d => d.date === jstDate()); if (i < 0) return;
   const day = getDay(i); shiftForm(day, dayItems(day));
 });
+/* 숙소·식당에서 나가기 전 30초 체크. 날짜별로 따로 저장 (다음 날 자동으로 비어 있음) */
+const OUT_LIST = ['여권 (면세·호텔 체크인에 필요)', '휴대폰 + 보조배터리·케이블', '지갑·교통카드·엔화 동전', '장갑·목도리·모자·핫팩', '숙소 카드키 (나갈 때 맡기는 곳도)', '오늘 쓸 QR·예약 캡처 (지갑 탭)', '앉았던 자리·옷걸이·화장실 한 번 더 보기'];
+function outSheet() {
+  S.outChk = S.outChk || {}; const d = jstDate(), o = S.outChk[d] = S.outChk[d] || {};
+  Object.keys(S.outChk).forEach(k => { if (k < d) delete S.outChk[k]; });
+  openSheet('<h2>나가기 전 30초 체크</h2><p class="muted">숙소·식당·기차에서 일어나기 전에. 오늘 날짜로만 저장되고 내일은 다시 비어 있어요.</p><div class="cl">' +
+    OUT_LIST.map((t, i) => '<label class="ck"><input type="checkbox" data-outi="' + i + '"' + (o[i] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>').join('') + '</div><div class="btns"><button type="button" class="btn" id="outReset">다시 처음부터</button></div>', () => {
+    document.querySelectorAll('[data-outi]').forEach(c => c.onchange = () => { o[c.dataset.outi] = c.checked; save(); if (OUT_LIST.every((_, i) => o[i])) toast('다 챙겼어요. 출발!'); });
+    $('#outReset').onclick = () => { S.outChk[d] = {}; save(); outSheet(); };
+  });
+}
 }
