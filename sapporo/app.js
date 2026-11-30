@@ -74,6 +74,7 @@ function openState(h, atMin, iso) {
   const close = c <= o ? c + 1440 : c;
   const t = atMin < o && close > 1440 ? atMin + 1440 : atMin;
   if (h.o === '00:00' && h.c === '24:00') return { open: true, txt: '24시간 영업' };
+  if (h.b && t >= toMin(h.b[0]) && t < toMin(h.b[1])) return { open: false, txt: '쉬는 시간 · ' + h.b[1] + ' 다시 열어요' + (toMin(h.b[1]) - t <= 120 ? ' (' + dur(toMin(h.b[1]) - t) + ' 후)' : '') };
   if (t >= o && t < close) { const left = close - t; return { open: true, txt: '영업 중 · ' + h.c + ' 마감' + (left <= 90 ? ' (' + dur(left) + ' 남음)' : '') }; }
   if (t < o) return { open: false, txt: '영업 전 · ' + h.o + ' 오픈' + (o - t <= 120 ? ' (' + dur(o - t) + ' 후)' : '') };
   return { open: false, txt: '영업 종료 · ' + h.o + '~' + h.c };
